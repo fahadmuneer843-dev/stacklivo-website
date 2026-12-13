@@ -1,55 +1,7 @@
 /* =========================================================
-   CONTACT PAGE JS — MOBILE MENU & BACKEND FORM SUBMIT
+   CONTACT PAGE JS — BACKEND FORM SUBMIT
 ========================================================= */
 document.addEventListener('DOMContentLoaded', () => {
-  // Mobile navbar toggle — the same home page code (from chatbot.js)
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  const navLinks = document.getElementById('navLinks');
-  const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
-  const allNavLinks = document.querySelectorAll('.nav-link');
-
-  if (mobileMenuBtn && navLinks) {
-    mobileMenuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = navLinks.classList.toggle('show');
-      mobileMenuBtn.classList.toggle('active', isOpen);
-      mobileMenuBtn.setAttribute('aria-expanded', isOpen);
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!navLinks.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
-        navLinks.classList.remove('show');
-        mobileMenuBtn.classList.remove('active');
-        mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
-
-  dropdownToggles.forEach((toggle) => {
-    toggle.addEventListener('click', (e) => {
-      if (window.innerWidth <= 1120) {
-        e.preventDefault();
-        const parentLi = toggle.closest('.has-dropdown');
-        const isAlreadyOpen = parentLi.classList.contains('open');
-
-        document.querySelectorAll('.has-dropdown.open').forEach((item) => {
-          item.classList.remove('open');
-        });
-
-        if (!isAlreadyOpen) {
-          parentLi.classList.add('open');
-        }
-      }
-    });
-  });
-
-  allNavLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      allNavLinks.forEach((item) => item.classList.remove('active'));
-      link.classList.add('active');
-    });
-  });
-
   // Contact form submit handler (connected directly to the /api/contact backend)
   const form = document.getElementById('contactPageForm');
   const submitBtn = document.getElementById('cpSubmitBtn');
