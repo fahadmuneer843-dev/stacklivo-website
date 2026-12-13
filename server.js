@@ -370,17 +370,19 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     ) {
       return res.status(400).json({ error: 'Please enter a valid name, email, and message.' });
     }
-    if (phone && (typeof phone !== 'string' || !/^[+0-9][0-9\s()-]{6,29}$/.test(phone.trim()))) {
-      return res.status(400).json({ error: 'Please enter a valid phone number.' });
-    }
+
+    const cleanPhone =
+      typeof phone === 'string' && /^[+0-9][0-9\s()-]{6,29}$/.test(phone.trim())
+        ? phone.trim().slice(0, 30)
+        : 'N/A';
 
     const newLead = {
       id: Date.now(),
       date: new Date().toISOString(),
       name: name.trim().slice(0, 100),
       email: email.trim().slice(0, 120),
-      phone: phone ? phone.trim().slice(0, 30) : 'N/A',
-      service: finalService.slice(0, 80),
+      phone: cleanPhone,
+      service: (finalService || 'General Inquiry').slice(0, 80),
       message: message.trim().slice(0, 1500)
     };
 

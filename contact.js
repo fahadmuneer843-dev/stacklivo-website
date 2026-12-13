@@ -1,79 +1,127 @@
 /* =========================================================
-   CONTACT FORM — STANDALONE BACKEND INTEGRATION
+   CONTACT PAGE JS — MOBILE MENU & BACKEND FORM SUBMIT
 ========================================================= */
 document.addEventListener('DOMContentLoaded', () => {
-  const contactForm = document.getElementById('contactForm');
-  const contactSubmitBtn = document.getElementById('contactSubmitBtn');
-  const contactStatus = document.getElementById('contactStatus');
+  // Mobile navbar toggle — the same home page code (from chatbot.js)
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.getElementById('navLinks');
+  const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
+  const allNavLinks = document.querySelectorAll('.nav-link');
 
-  // Show a console warning if the form is not found
-  if (!contactForm) {
-    console.warn('Contact form (#contactForm) not found on this page.');
-    return;
+  if (mobileMenuBtn && navLinks) {
+    mobileMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = navLinks.classList.toggle('show');
+      mobileMenuBtn.classList.toggle('active', isOpen);
+      mobileMenuBtn.setAttribute('aria-expanded', isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!navLinks.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+        navLinks.classList.remove('show');
+        mobileMenuBtn.classList.remove('active');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
 
-  const btnLabel = contactSubmitBtn ? contactSubmitBtn.querySelector('.btn-label') : null;
+  dropdownToggles.forEach((toggle) => {
+    toggle.addEventListener('click', (e) => {
+      if (window.innerWidth <= 1120) {
+        e.preventDefault();
+        const parentLi = toggle.closest('.has-dropdown');
+        const isAlreadyOpen = parentLi.classList.contains('open');
 
-  const CONTACT_API_URL =
+        document.querySelectorAll('.has-dropdown.open').forEach((item) => {
+          item.classList.remove('open');
+        });
+
+        if (!isAlreadyOpen) {
+          parentLi.classList.add('open');
+        }
+      }
+    });
+  });
+
+  allNavLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      allNavLinks.forEach((item) => item.classList.remove('active'));
+      link.classList.add('active');
+    });
+  });
+
+  // Contact form submit handler (connected directly to the /api/contact backend)
+  const form = document.getElementById('contactPageForm');
+  const submitBtn = document.getElementById('cpSubmitBtn');
+  const statusEl = document.getElementById('cpFormStatus');
+
+  if (!form) return;
+
+  const btnLabel = submitBtn ? submitBtn.querySelector('.btn-label') : null;
+
+  const API_URL =
     window.location.protocol === 'file:'
       ? 'http://localhost:5000/api/contact'
       : '/api/contact';
 
-  contactForm.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault(); // Prevents the page from reloading
 
-    if (contactStatus) {
-      contactStatus.textContent = '';
-      contactStatus.className = 'form-status';
+    if (statusEl) {
+      statusEl.textContent = '';
+      statusEl.className = 'cp-form-status';
     }
 
-    if (contactSubmitBtn) contactSubmitBtn.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
     if (btnLabel) btnLabel.textContent = 'Sending...';
 
+    // Payload in the existing backend (/api/contact) format
     const payload = {
-      name: document.getElementById('cName')?.value.trim() || '',
-      phone: document.getElementById('cPhone')?.value.trim() || '',
-      email: document.getElementById('cEmail')?.value.trim() || '',
-      service: document.getElementById('cService')?.value || '',
-      message: document.getElementById('cMessage')?.value.trim() || '',
-      consent: document.getElementById('cConsent')?.checked || false
+      name: document.getElementById('cpName').value.trim(),
+      email: document.getElementById('cpEmail').value.trim(),
+      phone: '',
+      service: document.getElementById('cpSubject').value.trim(),
+      message: document.getElementById('cpMessage').value.trim(),
+      consent: true
     };
 
     try {
-      const res = await fetch(CONTACT_API_URL, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        if (contactStatus) {
-          contactStatus.textContent =
-            res.status === 429
+        if (statusEl) {
+          statusEl.textContent =
+            data.error ||
+            (res.status === 429
               ? 'Too many requests. Please wait a few minutes and try again.'
-              : data.error || 'Unable to submit your inquiry. Please check all fields.';
-          contactStatus.classList.add('error');
+              : 'Unable to send your message. Please check all fields.');
+          statusEl.classList.add('error');
         }
       } else {
-        if (contactStatus) {
-          contactStatus.textContent =
-            'Thank you. Your inquiry has been received and our team will respond shortly.';
-          contactStatus.classList.add('success');
+        if (statusEl) {
+          statusEl.textContent =
+            data.message ||
+            'Thank you! Your message has been sent and our team will reply shortly.';
+          statusEl.classList.add('success');
         }
-        contactForm.reset();
+        form.reset();
       }
     } catch (err) {
-      console.error('Contact Form Error:', err);
-      if (contactStatus) {
-        contactStatus.textContent =
-          'Connection failed. Please reach out via WhatsApp (+92 327 7800839) or email.';
-        contactStatus.classList.add('error');
+      console.error('Contact Page Error:', err);
+      if (statusEl) {
+        statusEl.textContent =
+          'Connection failed. Please reach out via WhatsApp (+92 327 7800839).';
+        statusEl.classList.add('error');
       }
     } finally {
-      if (contactSubmitBtn) contactSubmitBtn.disabled = false;
-      if (btnLabel) btnLabel.textContent = 'Send Inquiry';
+      if (submitBtn) submitBtn.disabled = false;
+      if (btnLabel) btnLabel.textContent = 'Send Message';
     }
   });
 });
