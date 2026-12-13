@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1d4ed8" />
+<link rel="apple-touch-icon" href="logo-192.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="2CdYSJfFqxxioPP6S8EB9ozHoG536aJDAZ_n06Tsvus" />
+
   <title>Stacklivo Solution — Innovate. Build. Grow.</title>
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
@@ -21,6 +25,98 @@
     rel="stylesheet"
   />
 <link rel="stylesheet" href="style.css?v=6" />
+<style>
+  .pwa-install-popup {
+    position: fixed;
+    left: 12px;
+    bottom: 14px;
+    max-width: 265px;
+    z-index: 9998;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 14px;
+    background: rgba(11, 19, 38, 0.96);
+    color: #ffffff;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
+    backdrop-filter: blur(10px);
+  }
+  .pwa-install-popup.show {
+    display: flex;
+  }
+  .pwa-install-left {
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse;
+    gap: 8px;
+    min-width: 0;
+  }
+  .pwa-install-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #ffffff;
+  }
+  .pwa-install-copy {
+    min-width: 0;
+    text-align: right;
+  }
+  .pwa-install-copy strong {
+    display: block;
+    font-size: 0.82rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pwa-install-copy span {
+    display: block;
+    font-size: 0.7rem;
+    color: #cbd5e1;
+    line-height: 1.25;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pwa-install-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .pwa-install-btn {
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 0;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.76rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pwa-dismiss-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+</style>
+
+
+
 </head>
 <body>
   <section class="hero">
@@ -1568,9 +1664,97 @@
       </div>
     </div>
   </footer>
+
+  <!-- Install App Popup -->
+  <div class="pwa-install-popup" id="pwaInstallPopup" role="dialog" aria-label="Install Stacklivo App">
+    <div class="pwa-install-left">
+      <img src="logo-192.png" alt="Stacklivo Logo" class="pwa-install-logo" />
+      <div class="pwa-install-copy">
+        <strong>Install Stacklivo App</strong>
+        <span>Add to your home screen for quick access</span>
+      </div>
+    </div>
+    <div class="pwa-install-actions">
+      <button type="button" class="pwa-install-btn" id="pwaInstallConfirm">Install</button>
+      <button type="button" class="pwa-dismiss-btn" id="pwaInstallDismiss" aria-label="Dismiss">×</button>
+    </div>
+  </div>
   
   <script src="script.js"></script>
   <script src="contact.js?v=2"></script>
   <script src="site-search.js?v=1"></script>
+  <!-- Install App Popup -->
+  <div class="pwa-install-popup" id="pwaInstallPopup" role="dialog" aria-label="Install Stacklivo App">
+    <div class="pwa-install-left">
+      <img src="logo-192.png" alt="Stacklivo Logo" class="pwa-install-logo" />
+      <div class="pwa-install-copy">
+        <strong>Install Stacklivo App</strong>
+        <span>Add to home screen</span>
+      </div>
+    </div>
+    <div class="pwa-install-actions">
+      <button type="button" class="pwa-install-btn" id="pwaInstallConfirm">Install</button>
+      <button type="button" class="pwa-dismiss-btn" id="pwaInstallDismiss" aria-label="Dismiss">×</button>
+    </div>
+  </div>
+  
+  <script src="script.js"></script>
+  <script src="contact.js?v=2"></script>
+  <script src="site-search.js?v=1"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    (() => {
+      let deferredPrompt = null;
+      const popup = document.getElementById('pwaInstallPopup');
+      const installBtn = document.getElementById('pwaInstallConfirm');
+      const dismissBtn = document.getElementById('pwaInstallDismiss');
+      const subText = popup ? popup.querySelector('.pwa-install-copy span') : null;
+
+      if (!popup) return;
+
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (!isStandalone) {
+        setTimeout(() => {
+          if (!deferredPrompt) popup.classList.add('show');
+        }, 1800);
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        popup.classList.add('show');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            popup.classList.remove('show');
+          } else if (subText) {
+            subText.textContent = 'Use browser menu -> Add to Home Screen';
+          }
+        });
+      }
+
+      if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+          popup.classList.remove('show');
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        popup.classList.remove('show');
+      });
+    })();
+  </script>
 </body>
 </html>

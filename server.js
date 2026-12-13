@@ -210,7 +210,7 @@ const BROWSER_JS = new Set([
   'site-search.js',
   'web-dev.js'
 ]);
-const PUBLIC_FILES = new Set(['robots.txt', 'sitemap.xml']);
+const PUBLIC_FILES = new Set(['robots.txt', 'sitemap.xml', 'manifest.json']);
 const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.ico', '.avif']);
 const PUBLIC_EXT = new Set([...IMAGE_EXT, '.html', '.css', '.mp4', '.webm', '.woff', '.woff2', '.ttf', '.otf']);
 
