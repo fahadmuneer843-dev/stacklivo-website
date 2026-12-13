@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
+const { pool, initDB } = require('./db');
 
 const app = express();
 app.set('trust proxy', 1); // Required for Vercel & rate-limiting
@@ -21,9 +22,6 @@ if (!ADMIN_PASSWORD) {
     process.exit(1);
   }
 }
-
-// Writable directory: /tmp on Vercel (serverless), project folder locally
-const dataDir = process.env.VERCEL ? '/tmp' : __dirname;
 
 // Security headers
 app.disable('x-powered-by');
@@ -342,29 +340,17 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
 });
 
 // =========================================================
-// 2. CONTACT FORM API ROUTE (FIXED FOR 4-FIELD & FULL FORMS)
+// 2. CONTACT FORM API ROUTE (SAVES TO MYSQL)
 // =========================================================
-const leadsPath = path.join(dataDir, 'leads.json');
-
-const readLeads = () => {
-  const file = fs.existsSync(leadsPath) ? leadsPath : path.join(__dirname, 'leads.json');
-  if (!fs.existsSync(file)) return [];
-  const raw = fs.readFileSync(file, 'utf-8');
-  return raw ? JSON.parse(raw) : [];
-};
-
-const writeLeads = (leads) => {
-  fs.writeFileSync(leadsPath, JSON.stringify(leads, null, 2), 'utf-8');
-};
-
 const contactLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 15,
   message: { error: 'Too many requests sent. Please try again later.' }
 });
 
-app.post('/api/contact', contactLimiter, (req, res) => {
+app.post('/api/contact', contactLimiter, async (req, res) => {
   try {
+    await initDB();
     const { name, email, phone = '', service, subject, message, consent } = req.body || {};
     const finalService = String(service || subject || 'General Inquiry').trim();
 
@@ -388,7 +374,6 @@ app.post('/api/contact', contactLimiter, (req, res) => {
       return res.status(400).json({ error: 'Please enter a valid phone number.' });
     }
 
-    const leads = readLeads();
     const newLead = {
       id: Date.now(),
       date: new Date().toISOString(),
@@ -399,8 +384,10 @@ app.post('/api/contact', contactLimiter, (req, res) => {
       message: message.trim().slice(0, 1500)
     };
 
-    leads.push(newLead);
-    writeLeads(leads);
+    await pool.query(
+      'INSERT INTO leads (id, date, name, email, phone, service, message) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [newLead.id, newLead.date, newLead.name, newLead.email, newLead.phone, newLead.service, newLead.message]
+    );
 
     console.log(`📩 New Lead Saved: ${newLead.name} (${newLead.service}) - ${newLead.phone}`);
     res.json({
@@ -416,11 +403,11 @@ app.post('/api/contact', contactLimiter, (req, res) => {
 });
 
 // =========================================================
-// 3. ADMIN PANEL API ROUTES (PASSWORD PROTECTED)
+// 3. ADMIN PANEL API ROUTES (PASSWORD PROTECTED - MYSQL)
 // =========================================================
 const adminLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 300,
   message: { error: 'Too many admin attempts. Please try again later.' }
 });
 
@@ -433,9 +420,10 @@ const requireAdmin = (req, res, next) => {
   next();
 };
 
-app.get('/api/admin/leads', adminLimiter, requireAdmin, (req, res) => {
+app.get('/api/admin/leads', adminLimiter, requireAdmin, async (req, res) => {
   try {
-    const leads = readLeads().sort((a, b) => b.id - a.id);
+    await initDB();
+    const [leads] = await pool.query('SELECT * FROM leads ORDER BY id DESC');
     res.json({ leads });
   } catch (err) {
     console.error('Admin Get Leads Error:', err.message);
@@ -443,11 +431,11 @@ app.get('/api/admin/leads', adminLimiter, requireAdmin, (req, res) => {
   }
 });
 
-app.delete('/api/admin/leads/:id', adminLimiter, requireAdmin, (req, res) => {
+app.delete('/api/admin/leads/:id', adminLimiter, requireAdmin, async (req, res) => {
   try {
+    await initDB();
     const leadId = Number(req.params.id);
-    const updated = readLeads().filter((item) => item.id !== leadId);
-    writeLeads(updated);
+    await pool.query('DELETE FROM leads WHERE id = ?', [leadId]);
     res.json({ success: true });
   } catch (err) {
     console.error('Admin Delete Lead Error:', err.message);
@@ -456,33 +444,10 @@ app.delete('/api/admin/leads/:id', adminLimiter, requireAdmin, (req, res) => {
 });
 
 // =========================================================
-// 4. CAREER APPLICATIONS API (CV UPLOAD + ADMIN)
+// 4. CAREER APPLICATIONS API (CV UPLOAD + ADMIN - MYSQL)
 // =========================================================
-const applicationsPath = path.join(dataDir, 'applications.json');
-const cvUploadDir = path.join(dataDir, 'uploads', 'cvs');
-fs.mkdirSync(cvUploadDir, { recursive: true });
-
-const readApplications = () => {
-  const file = fs.existsSync(applicationsPath)
-    ? applicationsPath
-    : path.join(__dirname, 'applications.json');
-  if (!fs.existsSync(file)) return [];
-  const raw = fs.readFileSync(file, 'utf-8');
-  return raw ? JSON.parse(raw) : [];
-};
-
-const writeApplications = (list) => {
-  fs.writeFileSync(applicationsPath, JSON.stringify(list, null, 2), 'utf-8');
-};
-
 const cvUpload = multer({
-  storage: multer.diskStorage({
-    destination: cvUploadDir,
-    filename: (req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      cb(null, `cv-${Date.now()}-${crypto.randomBytes(16).toString('hex')}${ext}`);
-    }
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 10, fieldSize: 4096 },
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
@@ -502,7 +467,8 @@ const cvUpload = multer({
 
 const validCvFile = (file) => {
   const ext = path.extname(file.originalname).toLowerCase();
-  const data = fs.readFileSync(file.path);
+  const data = file.buffer;
+  if (!data) return false;
   if (ext === '.pdf') return data.subarray(0, 5).toString() === '%PDF-';
   if (ext === '.doc')
     return data.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
@@ -522,7 +488,7 @@ const careerLimiter = rateLimit({
 });
 
 app.post('/api/careers/apply', careerLimiter, (req, res) => {
-  cvUpload.single('cv')(req, res, (uploadErr) => {
+  cvUpload.single('cv')(req, res, async (uploadErr) => {
     if (uploadErr) {
       const msg =
         uploadErr.code === 'LIMIT_FILE_SIZE'
@@ -531,9 +497,9 @@ app.post('/api/careers/apply', careerLimiter, (req, res) => {
       return res.status(400).json({ error: msg });
     }
     try {
+      await initDB();
       const { name, email, phone, role, portfolio, note } = req.body || {};
       if (!name || !email || !phone || !role) {
-        if (req.file) fs.unlink(req.file.path, () => {});
         return res.status(400).json({ error: 'Please fill in all required fields.' });
       }
       if (!req.file) {
@@ -547,17 +513,14 @@ app.post('/api/careers/apply', careerLimiter, (req, res) => {
         name.trim().length < 2 ||
         portfolioUrl === null
       ) {
-        fs.unlink(req.file.path, () => {});
         return res
           .status(400)
           .json({ error: 'Please enter a valid email, phone number, and portfolio link (http/https).' });
       }
       if (!validCvFile(req.file)) {
-        fs.unlink(req.file.path, () => {});
         return res.status(400).json({ error: 'The CV file is not a genuine PDF, DOC, or DOCX.' });
       }
 
-      const applications = readApplications();
       const application = {
         id: Date.now(),
         date: new Date().toISOString(),
@@ -567,12 +530,29 @@ app.post('/api/careers/apply', careerLimiter, (req, res) => {
         role: String(role).trim().slice(0, 80),
         portfolio: portfolioUrl,
         note: String(note || '').trim().slice(0, 1500),
-        cvFile: req.file.filename,
         cvOriginalName: req.file.originalname.slice(0, 150),
         status: 'new'
       };
-      applications.push(application);
-      writeApplications(applications);
+
+      await pool.query(
+        `INSERT INTO applications
+         (id, date, name, email, phone, role, portfolio, note, cv_name, cv_mime, cv_data, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          application.id,
+          application.date,
+          application.name,
+          application.email,
+          application.phone,
+          application.role,
+          application.portfolio,
+          application.note,
+          application.cvOriginalName,
+          req.file.mimetype || 'application/octet-stream',
+          req.file.buffer,
+          application.status
+        ]
+      );
 
       console.log(`🧑‍💼 New Career Application: ${application.name} (${application.role})`);
       res.json({
@@ -580,16 +560,18 @@ app.post('/api/careers/apply', careerLimiter, (req, res) => {
         message: 'Your application has been received! Our team will review your CV and contact you.'
       });
     } catch (err) {
-      if (req.file) fs.unlink(req.file.path, () => {});
       console.error('Career Apply Error:', err.message);
       res.status(500).json({ error: 'A server error occurred. Please try again.' });
     }
   });
 });
 
-app.get('/api/admin/applications', adminLimiter, requireAdmin, (req, res) => {
+app.get('/api/admin/applications', adminLimiter, requireAdmin, async (req, res) => {
   try {
-    const applications = readApplications().sort((a, b) => b.id - a.id);
+    await initDB();
+    const [applications] = await pool.query(
+      'SELECT id, date, name, email, phone, role, portfolio, note, cv_name AS cvOriginalName, status FROM applications ORDER BY id DESC'
+    );
     res.json({ applications });
   } catch (err) {
     console.error('Admin Applications Error:', err.message);
@@ -597,62 +579,63 @@ app.get('/api/admin/applications', adminLimiter, requireAdmin, (req, res) => {
   }
 });
 
-app.get('/api/admin/applications/:id/cv', adminLimiter, requireAdmin, (req, res) => {
-  const application = readApplications().find((a) => a.id === Number(req.params.id));
-  if (!application || !application.cvFile) {
-    return res.status(404).json({ error: 'CV not found.' });
+app.get('/api/admin/applications/:id/cv', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const [rows] = await pool.query(
+      'SELECT cv_name, cv_mime, cv_data FROM applications WHERE id = ?',
+      [Number(req.params.id)]
+    );
+    if (!rows.length || !rows[0].cv_data) {
+      return res.status(404).json({ error: 'CV not found.' });
+    }
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', rows[0].cv_mime || 'application/octet-stream');
+    const downloadName = path
+      .basename(String(rows[0].cv_name || 'cv.pdf'))
+      .replace(/[\r\n"]/g, '');
+    res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+    res.send(rows[0].cv_data);
+  } catch (err) {
+    console.error('Admin CV Download Error:', err.message);
+    res.status(500).json({ error: 'The CV file could not be downloaded.' });
   }
-  const filePath = path.join(cvUploadDir, path.basename(application.cvFile));
-  if (!fs.existsSync(filePath)) {
-    return res.status(404).json({ error: 'The CV file is not on the server.' });
-  }
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Cache-Control', 'no-store');
-  const downloadName = path
-    .basename(String(application.cvOriginalName || application.cvFile))
-    .replace(/[\r\n"]/g, '');
-  res.download(filePath, downloadName);
 });
 
-app.patch('/api/admin/applications/:id/status', adminLimiter, requireAdmin, (req, res) => {
-  const status = String((req.body || {}).status || '');
-  if (!['new', 'shortlisted', 'rejected'].includes(status)) {
-    return res.status(400).json({ error: 'Invalid status.' });
+app.patch('/api/admin/applications/:id/status', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const status = String((req.body || {}).status || '');
+    if (!['new', 'shortlisted', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'Invalid status.' });
+    }
+    const [result] = await pool.query('UPDATE applications SET status = ? WHERE id = ?', [
+      status,
+      Number(req.params.id)
+    ]);
+    if (!result.affectedRows) return res.status(404).json({ error: 'Application not found.' });
+    res.json({ success: true, status });
+  } catch (err) {
+    console.error('Admin Status Update Error:', err.message);
+    res.status(500).json({ error: 'Status could not be updated.' });
   }
-  const applications = readApplications();
-  const application = applications.find((a) => a.id === Number(req.params.id));
-  if (!application) return res.status(404).json({ error: 'Application not found.' });
-  application.status = status;
-  writeApplications(applications);
-  res.json({ success: true, status });
 });
 
-app.delete('/api/admin/applications/:id', adminLimiter, requireAdmin, (req, res) => {
-  const applications = readApplications();
-  const application = applications.find((a) => a.id === Number(req.params.id));
-  if (application && application.cvFile) {
-    fs.unlink(path.join(cvUploadDir, path.basename(application.cvFile)), () => {});
+app.delete('/api/admin/applications/:id', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    await pool.query('DELETE FROM applications WHERE id = ?', [Number(req.params.id)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin Delete Application Error:', err.message);
+    res.status(500).json({ error: 'The application could not be deleted.' });
   }
-  writeApplications(applications.filter((a) => a.id !== Number(req.params.id)));
-  res.json({ success: true });
 });
 
 // =========================================================
-// 5. JOBS API (ADMIN CREATES/DELETES; JOBS SHOW ON WEBSITE)
+// 5. JOBS API (ADMIN CREATES/DELETES; JOBS SHOW ON WEBSITE - MYSQL)
 // =========================================================
-const jobsPath = path.join(dataDir, 'jobs.json');
-
-const readJobs = () => {
-  const file = fs.existsSync(jobsPath) ? jobsPath : path.join(__dirname, 'jobs.json');
-  if (!fs.existsSync(file)) return [];
-  const raw = fs.readFileSync(file, 'utf-8');
-  return raw ? JSON.parse(raw) : [];
-};
-
-const writeJobs = (list) => {
-  fs.writeFileSync(jobsPath, JSON.stringify(list, null, 2), 'utf-8');
-};
-
 const cleanJob = (body) => ({
   title: String(body.title || '').trim().slice(0, 100),
   department: String(body.department || 'General').trim().slice(0, 60),
@@ -661,40 +644,62 @@ const cleanJob = (body) => ({
   description: String(body.description || '').trim().slice(0, 1000)
 });
 
-app.get('/api/jobs', (req, res) => {
+app.get('/api/jobs', async (req, res) => {
   try {
-    res.json({ jobs: readJobs() });
+    await initDB();
+    const [jobs] = await pool.query('SELECT * FROM jobs ORDER BY id DESC');
+    res.json({ jobs });
   } catch (err) {
     console.error('Jobs API Error:', err.message);
     res.status(500).json({ error: 'Jobs could not be loaded.' });
   }
 });
 
-app.post('/api/admin/jobs', adminLimiter, requireAdmin, (req, res) => {
-  const job = cleanJob(req.body || {});
-  if (!job.title) return res.status(400).json({ error: 'Job title is required.' });
-  const jobs = readJobs();
-  const newJob = { id: Date.now(), ...job };
-  jobs.push(newJob);
-  writeJobs(jobs);
-  console.log(`💼 New Job Created: ${newJob.title}`);
-  res.json({ success: true, job: newJob });
+app.post('/api/admin/jobs', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const job = cleanJob(req.body || {});
+    if (!job.title) return res.status(400).json({ error: 'Job title is required.' });
+    const newJob = { id: Date.now(), ...job };
+    await pool.query(
+      'INSERT INTO jobs (id, title, department, location, type, description) VALUES (?, ?, ?, ?, ?, ?)',
+      [newJob.id, newJob.title, newJob.department, newJob.location, newJob.type, newJob.description]
+    );
+    console.log(`💼 New Job Created: ${newJob.title}`);
+    res.json({ success: true, job: newJob });
+  } catch (err) {
+    console.error('Admin Create Job Error:', err.message);
+    res.status(500).json({ error: 'The job could not be created.' });
+  }
 });
 
-app.put('/api/admin/jobs/:id', adminLimiter, requireAdmin, (req, res) => {
-  const jobs = readJobs();
-  const index = jobs.findIndex((j) => j.id === Number(req.params.id));
-  if (index === -1) return res.status(404).json({ error: 'Job not found.' });
-  const job = cleanJob(req.body || {});
-  if (!job.title) return res.status(400).json({ error: 'Job title is required.' });
-  jobs[index] = { id: jobs[index].id, ...job };
-  writeJobs(jobs);
-  res.json({ success: true, job: jobs[index] });
+app.put('/api/admin/jobs/:id', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const job = cleanJob(req.body || {});
+    if (!job.title) return res.status(400).json({ error: 'Job title is required.' });
+    const id = Number(req.params.id);
+    const [result] = await pool.query(
+      'UPDATE jobs SET title = ?, department = ?, location = ?, type = ?, description = ? WHERE id = ?',
+      [job.title, job.department, job.location, job.type, job.description, id]
+    );
+    if (!result.affectedRows) return res.status(404).json({ error: 'Job not found.' });
+    res.json({ success: true, job: { id, ...job } });
+  } catch (err) {
+    console.error('Admin Edit Job Error:', err.message);
+    res.status(500).json({ error: 'The job could not be updated.' });
+  }
 });
 
-app.delete('/api/admin/jobs/:id', adminLimiter, requireAdmin, (req, res) => {
-  writeJobs(readJobs().filter((j) => j.id !== Number(req.params.id)));
-  res.json({ success: true });
+app.delete('/api/admin/jobs/:id', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    await pool.query('DELETE FROM jobs WHERE id = ?', [Number(req.params.id)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Admin Delete Job Error:', err.message);
+    res.status(500).json({ error: 'The job could not be deleted.' });
+  }
 });
 
 app.use((req, res) => res.status(404).json({ error: 'Not Found' }));
