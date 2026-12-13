@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stacklivo Solution — Innovate. Build. Grow.</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <meta name="description" content="Stacklivo Solution — software house building websites, web apps, AI chatbots and business software. Innovate. Build. Grow." />
+  <meta property="og:title" content="Stacklivo Solution — Innovate. Build. Grow." />
+  <meta property="og:description" content="Websites, web apps, AI chatbots and business software — built by Stacklivo Solution." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+<link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+  <section class="hero">
+    <!-- =========================================================
+         BACKGROUND ANIMATION VIDEO
+    ========================================================== -->
+    <div class="hero-bg">
+      <video
+        class="hero-bg-media"
+        id="bgVideo"
+        autoplay
+        muted
+        loop
+        playsinline
+      >
+        <source src="hero-bg-video.mp4" type="video/mp4" />
+      </video>
+
+      <!-- Dark scrim like the Web page — no white shade -->
+      <div class="hero-overlay"></div>
+    </div>
+
+    <!-- Bottom-right blue decorative wave -->
+    <svg class="bottom-right-wave" viewBox="0 0 360 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M120 140C190 120 255 75 360 20V140H120Z" fill="url(#waveGrad1)" />
+      <path d="M190 140C245 115 295 85 360 55V140H190Z" fill="url(#waveGrad2)" />
+      <defs>
+        <linearGradient id="waveGrad1" x1="120" y1="140" x2="360" y2="20" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#0b63f6" />
+          <stop offset="1" stop-color="#38bdf8" />
+        </linearGradient>
+        <linearGradient id="waveGrad2" x1="190" y1="140" x2="360" y2="55" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#0647c9" />
+          <stop offset="1" stop-color="#1d74f5" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <!-- =========================================================
+         FLOATING TOP NAVIGATION BAR
+    ========================================================== -->
+    <header class="navbar-wrapper">
+      <nav class="navbar">
+        <!-- Left + Center White Pill -->
+        <div class="nav-main-pill">
+          <!-- Brand Logo -->
+          <a href="index.html" class="brand-logo">
+            <svg class="logo-icon" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 3L58 18V33L32 18L16 27.5L48 46V57L32 67L6 52V39L16 45L32 54L46 46L14 27.5V16L32 3Z" fill="#0F1F4B"/>
+              <path d="M32 3L58 18V33L46 26V21L32 13L18 21V26L50 44.5V56L32 67L18 59L32 51L42 45L10 26.5V15L32 3Z" fill="url(#logoBlue)" opacity="0.92"/>
+              <path d="M27 28L22 32.5L27 37" stroke="#0F1F4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M37 28L42 32.5L37 37" stroke="#0F1F4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M33.5 26.5L30.5 38.5" stroke="#1565F5" stroke-width="2.4" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="logoBlue" x1="10" y1="10" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0F1F4B" />
+                  <stop offset="0.55" stop-color="#1565F5" />
+                  <stop offset="1" stop-color="#2563EB" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="logo-text">
+              <span class="logo-title">Stacklivo</span>
+              <span class="logo-subtitle"><span></span>SOLUTION<span></span></span>
+            </div>
+          </a>
+
+          <!-- Nav Links (Desktop + Mobile Toggle Drawer) -->
+          <ul class="nav-links" id="navLinks">
+            <li><a href="index.html" class="nav-link active">Home</a></li>
+            <li class="has-dropdown">
+              <a href="about.html" class="nav-link dropdown-toggle">About <span class="chevron">▾</span></a>
+              <ul class="dropdown-menu">
+                <li><a href="about.html">Our Story</a></li>
+                <li><a href="index.html#team">Our Team</a></li>
+                <li><a href="careers.html">Careers</a></li>
+              </ul>
+            </li>
+            <li class="has-dropdown">
+              <a href="index.html#services" class="nav-link dropdown-toggle">Services <span class="chevron">▾</span></a>
+              <ul class="dropdown-menu">
+                <li><a href="web-development.html">Web Development</a></li>
+                <li><a href="mobile-app-development.html">Mobile Apps</a></li>
+                <li><a href="ai-solutions.html">AI Solutions</a></li>
+                <li><a href="ui-ux-design.html">UI/UX Design</a></li>
+              </ul>
+            </li>
+            <li class="has-dropdown">
+              <a href="index.html#services" class="nav-link dropdown-toggle">Products <span class="chevron">▾</span></a>
+              <ul class="dropdown-menu">
+                <li><a href="index.html#services">SaaS Suite</a></li>
+                <li><a href="ai-solutions.html">AI Automation</a></li>
+                <li><a href="index.html#services">Enterprise ERP</a></li>
+              </ul>
+            </li>
+            <li class="has-dropdown">
+              <a href="index.html#clients" class="nav-link dropdown-toggle">Portfolio <span class="chevron">▾</span></a>
+              <ul class="dropdown-menu">
+                <li><a href="index.html#reviews">Case Studies</a></li>
+                <li><a href="index.html#clients">Client Work</a></li>
+              </ul>
+            </li>
+            <li><a href="blog.html" class="nav-link">Blog</a></li>
+            <li><a href="web-development.html#webFaq" class="nav-link">FAQ</a></li>
+            <li><a href="careers.html" class="nav-link">Career</a></li>
+            <li><a href="contact.html" class="nav-link">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Right Action Pill -->
+        <div class="nav-actions-pill">
+          <button class="search-btn" id="searchToggle" aria-label="Search" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+          </button>
+          <a href="contact.html" class="btn-quote">
+            Get a Quote
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </a>
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" type="button">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- =========================================================
+         HERO MAIN CONTENT (Right Card Removed)
+    ========================================================== -->
+    <div class="hero-container">
+      <div class="hero-left">
+        <!-- Trust Badge -->
+        <div class="trust-badge animate-up delay-1">
+          <svg class="pk-flag" viewBox="0 0 28 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="28" height="18" rx="3" fill="#01411C"/>
+            <rect width="7" height="18" rx="2" fill="#FFFFFF"/>
+            <circle cx="18.2" cy="9" r="4.6" fill="#FFFFFF"/>
+            <circle cx="19.8" cy="8.1" r="4.1" fill="#01411C"/>
+            <polygon points="20.4,5.4 21,7.1 22.8,7.1 21.3,8.1 21.9,9.8 20.4,8.8 18.9,9.8 19.5,8.1 18,7.1 19.8,7.1" fill="#FFFFFF"/>
+          </svg>
+          <span>Pakistan's Trusted IT Company</span>
+        </div>
+
+        <!-- Main Headline -->
+        <h1 class="hero-title animate-up delay-2">
+          Innovate. Build. Grow.<br />
+          with <span class="highlight">Stacklivo Solution</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="hero-subtitle animate-up delay-3">
+          We craft powerful web & mobile solutions, AI-driven products
+          and modern software to help your business grow in the digital world.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="hero-cta animate-up delay-4">
+          <a href="#services" class="btn-primary">
+            Explore Our Services
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </a>
+
+          <button class="btn-watch" id="openVideoBtn1" type="button">
+            <span class="watch-circle">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="9,6 19,12 9,18"></polygon>
+              </svg>
+            </span>
+            <span class="watch-label">Watch Video</span>
+          </button>
+        </div>
+
+        <!-- Stats Row (Animated Counters from 0) -->
+        <div class="hero-stats animate-up delay-5">
+          <div class="stat-item">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="#1565F5">
+                <path d="M12 2.5C15.5 4.8 17.5 8.5 17.5 12.5L20 15V17.5L16.5 16.5C15.5 17.8 14 18.5 12 18.5C10 18.5 8.5 17.8 7.5 16.5L4 17.5V15L6.5 12.5C6.5 8.5 8.5 4.8 12 2.5ZM12 8.5C10.9 8.5 10 9.4 10 10.5C10 11.6 10.9 12.5 12 12.5C13.1 12.5 14 11.6 14 10.5C14 9.4 13.1 8.5 12 8.5ZM9.5 20L12 22.5L14.5 20H9.5Z"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <strong class="counter" data-target="50" data-suffix="+">0+</strong>
+              <span>Projects Delivered</span>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1565F5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <path d="M8.5 14.5C9.4 16 10.6 16.8 12 16.8C13.4 16.8 14.6 16 15.5 14.5"></path>
+                <circle cx="9" cy="10" r="1" fill="#1565F5"></circle>
+                <circle cx="15" cy="10" r="1" fill="#1565F5"></circle>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <strong class="counter" data-target="30" data-suffix="+">0+</strong>
+              <span>Happy Clients</span>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-icon">
+              <svg viewBox="0 0 24 24" fill="#1565F5">
+                <path d="M12 2.2L15.1 8.5L22 9.5L17 14.4L18.2 21.3L12 18L5.8 21.3L7 14.4L2 9.5L8.9 8.5L12 2.2Z"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <strong class="counter" data-target="5.0" data-decimals="1">0.0</strong>
+              <span>Client Rating</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         SLIDER SIDE ARROWS & PAGINATION DOTS
+    ========================================================== -->
+    <button class="slider-arrow slider-prev" id="prevSlide" aria-label="Previous Slide" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <button class="slider-arrow slider-next" id="nextSlide" aria-label="Next Slide" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="slider-dots" id="sliderDots">
+      <button class="dot active" data-index="0" aria-label="Slide 1"></button>
+      <button class="dot" data-index="1" aria-label="Slide 2"></button>
+      <button class="dot" data-index="2" aria-label="Slide 3"></button>
+      <button class="dot" data-index="3" aria-label="Slide 4"></button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SEARCH OVERLAY MODAL
+  ========================================================== -->
+  <!-- Search modal (home page version, on every page) -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="search-panel">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search services, products, portfolio..." autocomplete="off" />
+        <button class="modal-close" id="closeSearch" aria-label="Close Search" type="button">×</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIDEO PLAYER MODAL (for the Watch Video button)
+  ========================================================== -->
+  <div class="modal-backdrop" id="videoModal">
+    <div class="video-modal-content">
+      <button class="modal-close video-close" id="closeVideo" aria-label="Close Video">×</button>
+      <video id="modalVideoPlayer" controls playsinline>
+        <source src="hero-bg-video.mp4" type="video/mp4" />
+        Your browser does not support HTML5 video.
+      </video>
+    </div>
+  </div>
+<!-- =========================================================
+       OUR VALUED CLIENTS — CLEAN 3-ROW LOGO SECTION (20 LOGOS)
+  ========================================================== -->
+  <section class="clients-section" id="clients">
+    <!-- Top Center Heading -->
+    <div class="clients-header">
+      <div class="clients-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="9" cy="8" r="3"></circle>
+          <circle cx="16.5" cy="9.5" r="2.5"></circle>
+          <path d="M3.5 18.5C3.5 15.5 6 13.5 9 13.5C12 13.5 14.5 15.5 14.5 18.5V19.5H3.5V18.5Z"></path>
+          <path d="M15 14.5C17.5 14.5 20.5 16 20.5 18.5V19.5H15.8V18.3C15.8 16.8 15.4 15.5 15 14.5Z" opacity="0.8"></path>
+        </svg>
+      </div>
+      <h2 class="clients-title">Our Valued <span>Clients</span></h2>
+    </div>
+
+    <!-- 3 Animated Logo Rows -->
+    <div class="clients-rows">
+      <!-- ROW 1: Right to Left (Logos 1 - 7) -->
+      <div class="brand-marquee marquee-rtl" aria-label="Client Logos Row 1">
+        <div class="marquee-track">
+          <!-- Set 1 -->
+          <div class="logo-item"><img src="logo.png" alt="Client 1" /></div>
+          <div class="logo-item"><img src="logo2.png" alt="Client 2" /></div>
+          <div class="logo-item"><img src="logo3.png" alt="Client 3" /></div>
+          <div class="logo-item"><img src="logo4.png" alt="Client 4" /></div>
+          <div class="logo-item"><img src="logo5.png" alt="Client 5" /></div>
+          <div class="logo-item"><img src="logo6.png" alt="Client 6" /></div>
+          <div class="logo-item"><img src="logo7.png" alt="Client 7" /></div>
+          <!-- Set 2 (Duplicate for a seamless loop) -->
+          <div class="logo-item"><img src="logo.png" alt="Client 1" /></div>
+          <div class="logo-item"><img src="logo2.png" alt="Client 2" /></div>
+          <div class="logo-item"><img src="logo3.png" alt="Client 3" /></div>
+          <div class="logo-item"><img src="logo4.png" alt="Client 4" /></div>
+          <div class="logo-item"><img src="logo5.png" alt="Client 5" /></div>
+          <div class="logo-item"><img src="logo6.png" alt="Client 6" /></div>
+          <div class="logo-item"><img src="logo7.png" alt="Client 7" /></div>
+        </div>
+      </div>
+
+
+      <!-- ROW 3: Left to Right (Logos 14 - 20) -->
+      <div class="brand-marquee marquee-ltr" aria-label="Client Logos Row 3">
+        <div class="marquee-track">
+          <!-- Set 1 -->
+          <div class="logo-item"><img src="logo14.png" alt="Client 14" /></div>
+          <div class="logo-item"><img src="logo15.png" alt="Client 15" /></div>
+          <div class="logo-item"><img src="logo16.png" alt="Client 16" /></div>
+          <div class="logo-item"><img src="logo17.png" alt="Client 17" /></div>
+          <div class="logo-item"><img src="logo18.png" alt="Client 18" /></div>
+          <div class="logo-item"><img src="logo19.png" alt="Client 19" /></div>
+          <div class="logo-item"><img src="logo20.png" alt="Client 20" /></div>
+          <!-- Set 2 (Duplicate for a seamless loop) -->
+          <div class="logo-item"><img src="logo14.png" alt="Client 14" /></div>
+          <div class="logo-item"><img src="logo15.png" alt="Client 15" /></div>
+          <div class="logo-item"><img src="logo16.png" alt="Client 16" /></div>
+          <div class="logo-item"><img src="logo17.png" alt="Client 17" /></div>
+          <div class="logo-item"><img src="logo18.png" alt="Client 18" /></div>
+          <div class="logo-item"><img src="logo19.png" alt="Client 19" /></div>
+          <div class="logo-item"><img src="logo20.png" alt="Client 20" /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- =========================================================
+       ABOUT STACKLIVO — WHO WE ARE SECTION
+  ========================================================== -->
+  <section class="about-section" id="about">
+    <div class="about-container">
+      <!-- Left Column: Office Image with Curved Blue Accent -->
+      <div class="about-media">
+        <div class="about-img-frame">
+          <img
+            src="about-office.jpg"
+            alt="Stacklivo Solution Office"
+            class="about-img"
+          />
+        </div>
+      </div>
+
+      <!-- Center Column: About Text & CTA -->
+      <div class="about-content">
+        <div class="about-eyebrow">
+          <span>About Stacklivo</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <h2 class="about-title">Who We Are</h2>
+
+        <p class="about-desc">
+          <strong>Stacklivo Solution</strong> is a growing software company in Pakistan,
+          specializing in web development, mobile apps, AI and custom
+          software solutions. We believe in innovation, quality and long-term
+          partnership with our clients.
+        </p>
+
+        <a href="#contact" class="btn-learn-more">
+          Learn More
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Right Column: 3 Stacked Stat Cards -->
+      <div class="about-stats">
+        <!-- Stat 1: Projects Delivered -->
+        <div class="about-stat-card">
+          <div class="about-stat-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M9 4C7.9 4 7 4.9 7 6V7H4C2.9 7 2 7.9 2 9V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V9C22 7.9 21.1 7 20 7H17V6C17 4.9 16.1 4 15 4H9ZM9 6H15V7H9V6ZM12 12C12.8 12 13.5 12.7 13.5 13.5C13.5 14.3 12.8 15 12 15C11.2 15 10.5 14.3 10.5 13.5C10.5 12.7 11.2 12 12 12Z"/>
+            </svg>
+          </div>
+          <div class="about-stat-text">
+            <strong class="about-counter" data-target="50" data-suffix="+">0+</strong>
+            <span>Projects Delivered</span>
+          </div>
+        </div>
+
+        <!-- Stat 2: Happy Clients -->
+        <div class="about-stat-card">
+          <div class="about-stat-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="8" r="3.2"></circle>
+              <circle cx="6.2" cy="9.5" r="2.3"></circle>
+              <circle cx="17.8" cy="9.5" r="2.3"></circle>
+              <path d="M7 18.5C7 15.5 9.2 13.5 12 13.5C14.8 13.5 17 15.5 17 18.5V19.5H7V18.5Z"></path>
+              <path d="M2.5 18.5C2.5 16.2 4.1 14.8 6.2 14.8C6.7 14.8 7.1 14.9 7.5 15C6.5 16 6 17.2 6 18.5V19.5H2.5V18.5Z" opacity="0.85"></path>
+              <path d="M21.5 18.5C21.5 16.2 19.9 14.8 17.8 14.8C17.3 14.8 16.9 14.9 16.5 15C17.5 16 18 17.2 18 18.5V19.5H21.5V18.5Z" opacity="0.85"></path>
+            </svg>
+          </div>
+          <div class="about-stat-text">
+            <strong class="about-counter" data-target="30" data-suffix="+">0+</strong>
+            <span>Happy Clients</span>
+          </div>
+        </div>
+
+        <!-- Stat 3: Client Rating -->
+        <div class="about-stat-card">
+          <div class="about-stat-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.2L15.1 8.5L22 9.5L17 14.4L18.2 21.3L12 18L5.8 21.3L7 14.4L2 9.5L8.9 8.5L12 2.2Z"/>
+            </svg>
+          </div>
+          <div class="about-stat-text">
+            <strong class="about-counter" data-target="5.0" data-decimals="1">0.0</strong>
+            <span>Client Rating</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- =========================================================
+       TECH STACK WE USE — ANIMATED MARQUEE SECTION
+  ========================================================== -->
+  <section class="stack-section" id="tech-stack">
+    <div class="stack-header">
+      <div class="stack-eyebrow">
+        <span class="eyebrow-line"></span>
+        <span>Our Technologies</span>
+        <span class="eyebrow-line"></span>
+      </div>
+      <h2 class="stack-title">Tech Stack <span>We Use</span></h2>
+      <p class="stack-subtitle">
+        Modern frameworks, scalable backends, cross-platform mobile apps, and AI-powered tools.
+      </p>
+    </div>
+
+    <div class="stack-rows">
+      <!-- ROW 1: Frontend & Mobile (Right to Left) -->
+      <div class="stack-marquee stack-rtl" aria-label="Frontend and Mobile Stack">
+        <div class="stack-track">
+          <!-- Set 1 -->
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" alt="HTML5" />
+            <span>HTML5</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="CSS3" />
+            <span>CSS3</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="JavaScript" />
+            <span>JavaScript</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" alt="React" />
+            <span>React</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" alt="Tailwind CSS" />
+            <span>Tailwind CSS</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg" alt="Flutter" />
+            <span>Flutter</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg" alt="Dart" />
+            <span>Dart</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg" alt="Kotlin" />
+            <span>Kotlin</span>
+          </div>
+
+          <!-- Set 2 (Duplicate for a seamless loop) -->
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" alt="HTML5" />
+            <span>HTML5</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="CSS3" />
+            <span>CSS3</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="JavaScript" />
+            <span>JavaScript</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" alt="React" />
+            <span>React</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" alt="Tailwind CSS" />
+            <span>Tailwind CSS</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg" alt="Flutter" />
+            <span>Flutter</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg" alt="Dart" />
+            <span>Dart</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg" alt="Kotlin" />
+            <span>Kotlin</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 2: Backend, Database, AI & Cloud (Left to Right) -->
+      <div class="stack-marquee stack-ltr" aria-label="Backend, AI and DevOps Stack">
+        <div class="stack-track">
+          <!-- Set 1 -->
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" alt="Node.js" />
+            <span>Node.js</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg" alt="Express.js" />
+            <span>Express.js</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" alt="MySQL" />
+            <span>MySQL</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python" />
+            <span>Python</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/socketio/socketio-original.svg" alt="Socket.io" />
+            <span>Socket.io</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" alt="AI / ML" />
+            <span>AI / ML</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nginx/nginx-original.svg" alt="Nginx" />
+            <span>Nginx</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cloudflare/cloudflare-original.svg" alt="Cloudflare" />
+            <span>Cloudflare</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="Git" />
+            <span>Git</span>
+          </div>
+
+          <!-- Set 2 (Duplicate for a seamless loop) -->
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" alt="Node.js" />
+            <span>Node.js</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg" alt="Express.js" />
+            <span>Express.js</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" alt="MySQL" />
+            <span>MySQL</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python" />
+            <span>Python</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/socketio/socketio-original.svg" alt="Socket.io" />
+            <span>Socket.io</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" alt="AI / ML" />
+            <span>AI / ML</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nginx/nginx-original.svg" alt="Nginx" />
+            <span>Nginx</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cloudflare/cloudflare-original.svg" alt="Cloudflare" />
+            <span>Cloudflare</span>
+          </div>
+          <div class="stack-card">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="Git" />
+            <span>Git</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- =========================================================
+       WHAT WE DO & OUR SERVICES — VISUAL CARD GRID SECTION
+  ========================================================== -->
+  <section class="services-section" id="services">
+    <!-- Background Video for Services Section -->
+    <div class="services-bg">
+      <video class="services-bg-media" autoplay muted loop playsinline>
+        <source src="services-bg-video.mp4" type="video/mp4" />
+      </video>
+      <div class="services-overlay"></div>
+    </div>
+    <div class="services-container">
+      <!-- Left Column: Intro & CTA -->
+      <div class="services-intro">
+        <div class="services-eyebrow">
+          <span>What We Do</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <h2 class="services-main-title">
+          Turning Ideas into <span>Impact</span>
+        </h2>
+
+        <p class="services-main-desc">
+          From concept to deployment, we turn your ideas into powerful,
+          scalable digital solutions built for real business growth.
+        </p>
+
+        <a href="#contact" class="btn-discover">
+          Discover More
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Right Column: Header + 6 Visual Service Cards -->
+      <div class="services-showcase">
+        <div class="services-top-bar">
+          <div class="services-heading-group">
+            <div class="services-eyebrow small">
+              <span>All Services</span>
+              <span class="eyebrow-line"></span>
+            </div>
+            <div class="services-sub-row">
+              <h3>Our Services</h3>
+              <p>End-to-end IT solutions for your business growth.</p>
+            </div>
+          </div>
+
+          <a href="#services" class="btn-view-all">
+            View All Services
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <!-- 3x2 Visual Cards Grid -->
+        <div class="services-grid">
+          <!-- Card 1: Web Development -->
+          <a href="web-development.html" class="service-card">
+            <div class="service-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80"
+                alt="Web Development"
+                loading="lazy"
+              />
+              <div class="service-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+            </div>
+            <div class="service-card-body">
+              <h4>Web Development</h4>
+              <p>Modern & scalable web solutions tailored for speed and conversion.</p>
+              <span class="service-link">Learn more <span>→</span></span>
+            </div>
+          </a>
+
+          <!-- Card 2: App Development -->
+          <a href="mobile-app-development.html" class="service-card">
+            <div class="service-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=600&q=80"
+                alt="App Development"
+                loading="lazy"
+              />
+              <div class="service-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2.5"></rect>
+                  <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                </svg>
+              </div>
+            </div>
+            <div class="service-card-body">
+              <h4>App Development</h4>
+              <p>High-performance Android & iOS apps crafted with Flutter and native tech.</p>
+              <span class="service-link">Learn more <span>→</span></span>
+            </div>
+          </a>
+
+          <!-- Card 3: AI Solutions -->
+          <a href="ai-solutions.html" class="service-card">
+            <div class="service-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=600&q=80"
+                alt="AI Solutions"
+                loading="lazy"
+              />
+              <div class="service-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a4 4 0 0 0-4 4v1a3 3 0 0 0-3 3v2a3 3 0 0 0 2 2.8V16a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4v-1.2A3 3 0 0 0 19 12v-2a3 3 0 0 0-3-3V6a4 4 0 0 0-4-4z"></path>
+                  <line x1="12" y1="6" x2="12" y2="18"></line>
+                </svg>
+              </div>
+            </div>
+            <div class="service-card-body">
+              <h4>AI Solutions</h4>
+              <p>Smart AI tools, automation & machine learning models for modern workflows.</p>
+              <span class="service-link">Learn more <span>→</span></span>
+            </div>
+          </a>
+
+          <!-- Card 4: Cloud Services -->
+          <a href="#contact" class="service-card">
+            <div class="service-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80"
+                alt="Cloud Services"
+                loading="lazy"
+              />
+              <div class="service-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="service-card-body">
+              <h4>Cloud Services</h4>
+              <p>Secure & scalable cloud infrastructure, DevOps, and server deployments.</p>
+              <span class="service-link">Learn more <span>→</span></span>
+            </div>
+          </a>
+
+          <!-- Card 5: UI/UX Design -->
+          <a href="ui-ux-design.html" class="service-card">
+            <div class="service-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=600&q=80"
+                alt="UI/UX Design"
+                loading="lazy"
+              />
+              <div class="service-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"></circle>
+                  <circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"></circle>
+                  <circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"></circle>
+                  <circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"></circle>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="service-card-body">
+              <h4>UI/UX Design</h4>
+              <p>Beautiful, intuitive & user-centric interfaces that elevate your brand.</p>
+              <span class="service-link">Learn more <span>→</span></span>
+            </div>
+          </a>
+
+          <!-- Card 6: Software Solutions -->
+          <a href="#contact" class="service-card">
+            <div class="service-img-wrap">
+              <img
+                src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80"
+                alt="Software Solutions"
+                loading="lazy"
+              />
+              <div class="service-icon-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="service-card-body">
+              <h4>Software Solutions</h4>
+              <p>Custom ERP, POS & SaaS platforms engineered for business efficiency.</p>
+              <span class="service-link">Learn more <span>→</span></span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+    
+  </section>
+  <!-- =========================================================
+       FOUNDER & CEO MESSAGE SECTION
+  ========================================================== -->
+  <section class="ceo-section" id="founder-message">
+    <div class="ceo-container">
+      <!-- Left Column: Founder Portrait Card -->
+      <div class="ceo-media">
+        <div class="ceo-photo-frame">
+          <img
+            src="founder.jpg"
+            alt="Fahad Muneer — Founder & CEO of Stacklivo Solution"
+            class="ceo-photo"
+          />
+          <div class="ceo-badge">
+            <span class="ceo-badge-dot"></span>
+            <div>
+              <strong>Fahad Muneer</strong>
+              <span>Founder & CEO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Message & Signature -->
+      <div class="ceo-content">
+        <div class="ceo-eyebrow">
+          <span>Founder's Message</span>
+          <span class="eyebrow-line"></span>
+        </div>
+
+        <h2 class="ceo-title">
+          Building Technology That <span>Empowers Growth</span>
+        </h2>
+
+        <div class="ceo-quote-box">
+          <svg class="ceo-quote-icon" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path d="M10 8C5.6 8 2 11.6 2 16v8h10v-8H7.2c.4-2.3 2.3-4 4.8-4V8h-2zm16 0c-4.4 0-8 3.6-8 8v8h10v-8h-4.8c.4-2.3 2.3-4 4.8-4V8h-2z"/>
+          </svg>
+
+          <p class="ceo-message">
+            At <strong>Stacklivo Solution</strong>, our mission goes beyond writing code — we
+            engineer reliable, scalable digital products that solve real-world business problems.
+            Whether it is a full-stack web platform, a cross-platform mobile application, or an
+            AI-driven SaaS system, we focus on clean architecture, speed, and long-term value.
+          </p>
+
+          <p class="ceo-message">
+            Starting from Pakistan with a global vision, we treat every client's project as our
+            own product. Together, let's innovate today and build the technology of tomorrow.
+          </p>
+        </div>
+
+        <!-- Signature & Quick Links -->
+        <div class="ceo-footer">
+          <div class="ceo-signature">
+            <span class="sig-name">Fahad Muneer</span>
+            <span class="sig-role">Founder & CEO — Stacklivo Solution</span>
+          </div>
+
+          <div class="ceo-socials">
+            <a href="#contact" class="ceo-social-btn" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+            </a>
+            <a href="#contact" class="ceo-social-btn" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
+              </svg>
+            </a>
+            <a href="https://wa.me/923277800839" target="_blank" rel="noopener" class="ceo-social-btn" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.97c-.25.7-1.44 1.33-2 1.42-.51.08-1.16.11-1.87-.12-.43-.14-.99-.32-1.7-.63-2.99-1.29-4.94-4.3-5.09-4.5-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.18 1.42z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- =========================================================
+       MEET OUR TEAM SECTION
+  ========================================================== -->
+  <section class="team-section" id="team">
+    <div class="team-container">
+      <!-- Top Header Bar + See All Members Button -->
+      <div class="team-top-bar">
+        <div class="team-heading-group">
+          <div class="team-eyebrow">
+            <span>Our Experts</span>
+            <span class="eyebrow-line"></span>
+          </div>
+          <h2 class="team-title">Meet Our <span>Team</span></h2>
+          <p class="team-subtitle">
+            The talented developers, designers, and engineers driving Stacklivo Solution forward.
+          </p>
+        </div>
+
+        <a href="#team" class="btn-see-all-team">
+          See All Members
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Team Members 4-Column Grid -->
+      <div class="team-grid">
+        <!-- Member 1 -->
+        <div class="team-card">
+          <div class="team-photo-wrap">
+            <img src="member3.jpg" alt="Team Member 1" loading="lazy" />
+          </div>
+          <div class="team-info">
+            <h3 class="team-name"> Muhammad Raza </h3>
+            <span class="team-dept">Full-Stack Development</span>
+          </div>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="team-card">
+          <div class="team-photo-wrap">
+            <img src="member2.jpg" alt="Team Member 2" loading="lazy" />
+          </div>
+          <div class="team-info">
+            <h3 class="team-name">Muhammad Abdullah</h3>
+            <span class="team-dept">Head of Mobile App (Flutter)</span>
+          </div>
+        </div>
+
+        <!-- Member 3 -->
+        <div class="team-card">
+          <div class="team-photo-wrap">
+            <img src="member1.jpg" alt="Team Member 3" loading="lazy" />
+          </div>
+          <div class="team-info">
+            <h3 class="team-name">Yasir Ali</h3>
+            <span class="team-dept">AI & Machine Learning</span>
+          </div>
+        </div>
+
+        <!-- Member 4 -->
+        <div class="team-card">
+          <div class="team-photo-wrap">
+            <img src="member4.jpg" alt="Team Member 4" loading="lazy" />
+          </div>
+          <div class="team-info">
+            <h3 class="team-name">Fatima Naveed</h3>
+            <span class="team-dept">Head of UI/UX Design</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- =========================================================
+       STACKLIVO 3D AI AGENT & CHATBOT WIDGET (V2)
+  ========================================================== -->
+  <div class="ai-chatbot-wrapper" id="aiChatbot">
+    <!-- Patrol Stage -->
+    <div class="ai-patrol-stage" id="aiPatrolStage">
+      <!-- Compact Speech Bubble -->
+      <div class="ai-speech-bubble" id="aiSpeechBubble">
+        <span class="ai-sparkle">✨</span>
+        <span id="aiSpeechText">Hi! Need help with a project?</span>
+      </div>
+
+      <!-- 3D SVG Robot Toggle Button -->
+      <button class="chatbot-toggle-btn ai-3d-character" id="chatbotToggle" aria-label="Open Stacklivo AI Agent" type="button">
+        <div class="robo-svg-wrap">
+          <svg class="robo-svg" viewBox="0 0 120 135" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="headGrad" cx="35%" cy="25%" r="75%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="55%" stop-color="#E6F0FF"/>
+                <stop offset="88%" stop-color="#B6D0F2"/>
+                <stop offset="100%" stop-color="#7FA6DB"/>
+              </radialGradient>
+              <linearGradient id="visorGrad" x1="25" y1="28" x2="95" y2="72" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#071330"/>
+                <stop offset="60%" stop-color="#0F2354"/>
+                <stop offset="100%" stop-color="#1E3A8A"/>
+              </linearGradient>
+              <linearGradient id="earGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="50%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+              <radialGradient id="bodyGrad" cx="35%" cy="25%" r="75%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="65%" stop-color="#DCE8F8"/>
+                <stop offset="100%" stop-color="#8AA8D0"/>
+              </radialGradient>
+              <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#E0F2FE"/>
+                <stop offset="45%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Antenna -->
+            <line x1="60" y1="14" x2="60" y2="6" stroke="#1565F5" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="60" cy="5" r="4" fill="#38BDF8"/>
+
+            <!-- Left & Right Earpieces -->
+            <rect x="13" y="34" width="10" height="24" rx="5" fill="url(#earGrad)"/>
+            <rect x="97" y="34" width="10" height="24" rx="5" fill="url(#earGrad)"/>
+
+            <!-- 3D Glossy Head -->
+            <rect x="20" y="13" width="80" height="64" rx="30" fill="url(#headGrad)" stroke="#FFFFFF" stroke-width="1.5"/>
+
+            <!-- Dark Glass Visor -->
+            <rect x="29" y="27" width="62" height="36" rx="16" fill="url(#visorGrad)"/>
+            <!-- Visor Glass Reflection -->
+            <path d="M38 32H62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Glowing Eyes (Pupils track mouse) -->
+            <g class="svg-eyes">
+              <circle cx="46" cy="44" r="8.5" fill="url(#eyeGlow)"/>
+              <circle class="svg-pupil" cx="46" cy="44" r="4" fill="#060D20"/>
+              <circle cx="48" cy="42" r="1.5" fill="#FFFFFF"/>
+
+              <circle cx="74" cy="44" r="8.5" fill="url(#eyeGlow)"/>
+              <circle class="svg-pupil" cx="74" cy="44" r="4" fill="#060D20"/>
+              <circle cx="76" cy="42" r="1.5" fill="#FFFFFF"/>
+            </g>
+
+            <!-- Cute Glowing Smile -->
+            <path d="M53 55C56 58.5 64 58.5 67 55" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
+
+            <!-- Left & Right Arms -->
+            <rect class="svg-arm-l" x="24" y="83" width="11" height="24" rx="5.5" fill="url(#bodyGrad)" stroke="#94A3B8" stroke-width="1"/>
+            <rect class="svg-arm-r" x="85" y="83" width="11" height="24" rx="5.5" fill="url(#bodyGrad)" stroke="#94A3B8" stroke-width="1"/>
+
+            <!-- Torso -->
+            <rect x="38" y="80" width="44" height="32" rx="14" fill="url(#bodyGrad)" stroke="#FFFFFF" stroke-width="1.2"/>
+            <!-- Glowing Chest Core -->
+            <circle cx="60" cy="95" r="7" fill="url(#eyeGlow)"/>
+            <!-- Gold Belt Accent -->
+            <rect x="47" y="106" width="26" height="3.2" rx="1.6" fill="#F59E0B"/>
+
+            <!-- Legs -->
+            <rect class="svg-leg-l" x="45" y="112" width="11" height="15" rx="5" fill="#334155"/>
+            <rect class="svg-leg-r" x="64" y="112" width="11" height="15" rx="5" fill="#334155"/>
+            <!-- Gold Boots -->
+            <rect x="43" y="123" width="15" height="6" rx="3" fill="#F59E0B"/>
+            <rect x="62" y="123" width="15" height="6" rx="3" fill="#F59E0B"/>
+          </svg>
+          <span class="ai-bot-shadow"></span>
+        </div>
+
+        <!-- Close Icon (when chat is open) -->
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chatbot-window" id="chatbotWindow" role="dialog" aria-label="Stacklivo AI Assistant">
+      <div class="chatbot-header">
+        <div class="chatbot-header-info">
+          <div class="chatbot-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="5" width="16" height="12" rx="5"></rect>
+              <circle cx="9.5" cy="11" r="1.5" fill="#38bdf8" stroke="none"></circle>
+              <circle cx="14.5" cy="11" r="1.5" fill="#38bdf8" stroke="none"></circle>
+              <path d="M9.5 14.5C10.5 15.5 13.5 15.5 14.5 14.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div>
+            <h4>Stacklivo AI</h4>
+            <span class="chatbot-status"><span></span> Online — AI Powered</span>
+          </div>
+        </div>
+        <button class="chatbot-close-btn" id="chatbotClose" aria-label="Close Chat" type="button">×</button>
+      </div>
+
+      <div class="chatbot-messages" id="chatbotMessages">
+        <div class="chat-msg bot">
+          <div class="msg-bubble">
+            Hello! 👋 I’m <strong>Stacklivo AI</strong>. Ask me anything about Web Development, Mobile Apps, AI Solutions, or a project consultation.
+          </div>
+        </div>
+      </div>
+
+      <div class="chatbot-quick-replies" id="quickReplies">
+        <button type="button" data-msg="What services do you offer?">Our Services</button>
+        <button type="button" data-msg="I want a project quote">Get a Quote</button>
+        <button type="button" data-msg="How can I contact you?">Contact / WhatsApp</button>
+      </div>
+
+      <form class="chatbot-form" id="chatbotForm">
+        <input
+          type="text"
+          id="chatbotInput"
+          placeholder="Type your message..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="chatbot-send-btn" aria-label="Send Message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+  <!-- =========================================================
+       CUSTOMER REVIEWS — COMPACT AUTO-SCROLLING MARQUEE
+  ========================================================== -->
+  <section class="reviews-section" id="reviews">
+    <div class="reviews-header">
+      <div class="reviews-eyebrow">
+        <span>Client Reviews</span>
+        <span class="eyebrow-line"></span>
+      </div>
+      <h2 class="reviews-title">What Our <span>Clients Say</span></h2>
+    </div>
+
+    <div class="reviews-marquee">
+      <div class="reviews-track" id="reviewsTrack">
+        <!-- 1. Pakistani -->
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-rating">5.0</span>
+          </div>
+          <p class="review-text">
+            "They built us a very clean and fast website. Communication was clear at every step, and delivery was on time."
+          </p>
+          <div class="review-author">
+            <div class="author-avatar">HT</div>
+            <div>
+              <h4>Hamza Tariq</h4>
+              <span>Lahore, Pakistan</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. International -->
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-rating">5.0</span>
+          </div>
+          <p class="review-text">
+            "Great experience working with the team. Our web app runs smoothly and the UI looks super modern."
+          </p>
+          <div class="review-author">
+            <div class="author-avatar">DC</div>
+            <div>
+              <h4>Daniel Carter</h4>
+              <span>United Kingdom</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Pakistani -->
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-rating">4.8</span>
+          </div>
+          <p class="review-text">
+            "The POS and billing software was built exactly to our requirements. It is very easy for our staff to use."
+          </p>
+          <div class="review-author">
+            <div class="author-avatar">UR</div>
+            <div>
+              <h4>Usman Raza</h4>
+              <span>Multan, Pakistan</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. International -->
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-rating">4.9</span>
+          </div>
+          <p class="review-text">
+            "Affordable pricing and solid backend architecture. They integrated our AI chatbot without any issues."
+          </p>
+          <div class="review-author">
+            <div class="author-avatar">LB</div>
+            <div>
+              <h4>Liam Brooks</h4>
+              <span>United States</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Pakistani -->
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-rating">5.0</span>
+          </div>
+          <p class="review-text">
+            "The Flutter mobile app performs excellently. We also received prompt support for small updates after launch."
+          </p>
+          <div class="review-author">
+            <div class="author-avatar">BA</div>
+            <div>
+              <h4>Bilal Ahmed</h4>
+              <span>Islamabad, Pakistan</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. International -->
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars">★★★★☆</span>
+            <span class="review-rating">4.7</span>
+          </div>
+          <p class="review-text">
+            "Very responsive and professional developers. Minor revisions took a day extra, but the final result is top-notch."
+          </p>
+          <div class="review-author">
+            <div class="author-avatar">LM</div>
+            <div>
+              <h4>Lucas Meyer</h4>
+              <span>Germany</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Pakistani -->
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-rating">4.9</span>
+          </div>
+          <p class="review-text">
+            "Our complete records and installment system are now digital. Both the quality of work and the price are excellent."
+          </p>
+          <div class="review-author">
+            <div class="author-avatar">SM</div>
+            <div>
+              <h4>Saad Mahmood</h4>
+              <span>Karachi, Pakistan</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. International -->
+        <article class="review-card">
+          <div class="review-top">
+            <span class="review-stars">★★★★★</span>
+            <span class="review-rating">5.0</span>
+          </div>
+          <p class="review-text">
+            "Clean code, smooth animations, and zero hassle. Definitely coming back for our next software project."
+          </p>
+          <div class="review-author">
+            <div class="author-avatar">NP</div>
+            <div>
+              <h4>Noah Patel</h4>
+              <span>Canada</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+<!-- =========================================================
+       CONTACT SECTION (Fresh Clean Editorial Design)
+  ========================================================== -->
+  <section class="contact-section" id="contact">
+    <div class="contact-wrapper">
+      <!-- Left Side: Direct Info and Directory -->
+      <div class="contact-left">
+        <span class="contact-kicker">05 / CONTACT</span>
+        <h2 class="contact-heading">Start a project with us.</h2>
+        <p class="contact-lead">
+          Share your project scope, timeline, and goals. We review every inquiry personally and respond within one business day.
+        </p>
+
+        <div class="contact-directory">
+          <div class="directory-row">
+            <span class="dir-label">WhatsApp / Phone</span>
+            <a href="https://wa.me/923277800839" target="_blank" rel="noopener noreferrer" class="dir-value">+92 327 7800839 ↗</a>
+          </div>
+
+          <div class="directory-row">
+            <span class="dir-label">Direct Email</span>
+            <a href="mailto:fahadmuneer843@gmail.com" class="dir-value">fahadmuneer843@gmail.com ↗</a>
+          </div>
+
+          <div class="directory-row">
+            <span class="dir-label">Location</span>
+            <span class="dir-value">Multan, Pakistan</span>
+          </div>
+
+          <div class="directory-row">
+            <span class="dir-label">Working Hours</span>
+            <span class="dir-value">Mon – Sat, 9:00 AM – 6:00 PM PKT</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Minimalist Inquiry Form -->
+      <div class="contact-right">
+        <form class="contact-form" id="contactForm">
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="cName">Full Name *</label>
+              <input type="text" id="cName" name="name" placeholder="Ali Raza" required />
+            </div>
+
+            <div class="field-group">
+              <label for="cPhone">Phone / WhatsApp *</label>
+              <input type="tel" id="cPhone" name="phone" placeholder="+92 300 1234567" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="cEmail">Email Address *</label>
+              <input type="email" id="cEmail" name="email" placeholder="name@company.com" required />
+            </div>
+
+            <div class="field-group">
+              <label for="cService">Service Required *</label>
+              <select id="cService" name="service" required>
+                <option value="" disabled selected>Select a service</option>
+                <option value="Website Development">Website Development</option>
+                <option value="Mobile App Development">Mobile App Development</option>
+                <option value="AI Development">AI Development & Automation</option>
+                <option value="Custom Software Development">Custom Software / SaaS / POS</option>
+                <option value="E-commerce Development">E-commerce Development</option>
+                <option value="API & Backend Development">API & Backend Development</option>
+                <option value="Other IT Services">Other IT Services</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="cMessage">Project Brief *</label>
+            <textarea id="cMessage" name="message" rows="4" placeholder="Briefly describe your project scope, key features, or target launch date..." required></textarea>
+          </div>
+
+          <label class="consent-check">
+            <input type="checkbox" id="cConsent" name="consent" required />
+            <span>I agree to allow Stacklivo Solution to store my inquiry details to respond to my request.</span>
+          </label>
+
+          <div class="form-footer">
+            <button type="submit" class="btn-editorial-submit" id="contactSubmitBtn">
+              <span class="btn-label">Send Inquiry</span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+
+          <div class="form-status" id="contactStatus" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       SITE FOOTER — CORPORATE DARK NAVY DESIGN (FULL WAVES)
+  ========================================================== -->
+  <footer class="site-footer" id="footer">
+    <!-- Smooth Curved Blue Waves Across the Footer Background -->
+    <svg class="footer-waves" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M-40,320 Q360,70 760,235 T1480,95"
+        fill="none"
+        stroke="rgba(37, 117, 252, 0.24)"
+        stroke-width="1.6"
+      />
+      <path
+        d="M-20,175 Q430,345 890,135 T1480,285"
+        fill="none"
+        stroke="rgba(59, 130, 246, 0.22)"
+        stroke-width="1.5"
+      />
+      <path
+        d="M120,360 Q560,205 980,335 T1480,215"
+        fill="none"
+        stroke="rgba(29, 110, 242, 0.45)"
+        stroke-width="2"
+      />
+    </svg>
+
+    <div class="footer-container">
+      <div class="footer-grid">
+        <!-- Column 1: Brand Logo, Tagline and Social Icons -->
+        <div class="footer-col footer-brand">
+          <a href="index.html" class="footer-logo">
+            <!-- Upload or replace your logo image here -->
+            <img src="logo_2.png.png" alt="Stacklivo Solution Logo" class="footer-logo-img" />
+            <div class="footer-logo-text">
+              <span class="brand-main">Stacklivo</span>
+              <span class="brand-sub">SOLUTION</span>
+            </div>
+          </a>
+
+          <p class="footer-tagline">Innovating Today. Empowering Tomorrow.</p>
+
+          <div class="footer-socials" aria-label="Social Media Links">
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z" />
+              </svg>
+            </a>
+
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="YouTube">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.58 7.19C21.35 6.33 20.67 5.65 19.81 5.42C18.25 5 12 5 12 5C12 5 5.75 5 4.19 5.42C3.33 5.65 2.65 6.33 2.42 7.19C2 8.75 2 12 2 12C2 12 2 15.25 2.42 16.81C2.65 17.67 3.33 18.35 4.19 18.58C5.75 19 12 19 12 19C12 19 18.25 19 19.81 18.58C20.67 18.35 21.35 17.67 21.58 16.81C22 15.25 22 12 22 12C22 12 22 8.75 21.58 7.19ZM10 15V9L15.2 12L10 15Z" />
+              </svg>
+            </a>
+
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M14 13.5H16.5L17.5 9.5H14V7.5C14 6.47 14 5.5 16 5.5H17.5V2.14C17.17 2.1 15.94 2 14.64 2C11.93 2 10 3.66 10 6.7V9.5H7V13.5H10V22H14V13.5Z" />
+              </svg>
+            </a>
+
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="X">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.24 2.25H21.55L14.32 10.51L22.83 21.75H16.17L10.95 14.93L4.99 21.75H1.68L9.41 12.92L1.25 2.25H8.08L12.79 8.48L18.24 2.25ZM17.08 19.77H18.91L7.08 4.13H5.11L17.08 19.77Z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Company & Careers -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Company</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="index.html#team">Leadership & Team</a></li>
+            <li>
+              <a href="careers.html" class="career-link">
+                Careers <span class="hiring-badge">Hiring</span>
+              </a>
+            </li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Our Services -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Our Services</h4>
+          <ul class="footer-links">
+            <li><a href="web-development.html">Web Development</a></li>
+            <li><a href="mobile-app-development.html">App Development</a></li>
+            <li><a href="ai-solutions.html">AI Solutions</a></li>
+            <li><a href="ui-ux-design.html">UI/UX Design</a></li>
+            <li><a href="index.html#services">Custom SaaS & POS</a></li>
+            <li><a href="index.html#services">Cloud & API Services</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Projects (AI, Mobile, Enterprise) -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Projects</h4>
+          <ul class="footer-links">
+            <li><a href="index.html#clients">AI Agents & Automation</a></li>
+            <li><a href="index.html#clients">Mobility & Delivery Apps</a></li>
+            <li><a href="index.html#clients">Enterprise Management</a></li>
+            <li><a href="index.html#clients">E-Commerce Platforms</a></li>
+            <li><a href="index.html#reviews">Case Studies</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 5: Contact Info and Newsletter -->
+        <div class="footer-col footer-contact-news">
+          <h4 class="footer-heading">Contact Us</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <span class="fc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+              <a href="https://wa.me/923277800839" target="_blank" rel="noopener noreferrer">+92 327 7800839</a>
+            </li>
+            <li>
+              <span class="fc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+              </span>
+              <a href="mailto:fahadmuneer843@gmail.com">fahadmuneer843@gmail.com</a>
+            </li>
+            <li>
+              <span class="fc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </span>
+              <span>Multan, Pakistan</span>
+            </li>
+          </ul>
+
+          <div class="footer-newsletter">
+            <h4 class="footer-heading newsletter-title">Subscribe to Our Newsletter</h4>
+            <p class="newsletter-desc">Get the latest updates and insights.</p>
+
+            <form class="newsletter-form" id="newsletterForm" onsubmit="event.preventDefault();">
+              <input
+                type="email"
+                id="newsletterEmail"
+                name="newsletterEmail"
+                placeholder="Your Email Address"
+                aria-label="Your Email Address"
+                required
+              />
+              <button type="submit" class="newsletter-btn" aria-label="Subscribe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </button>
+            </form>
+            <span class="newsletter-status" id="newsletterStatus" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright Bar -->
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p class="footer-copy">© 2026 Stacklivo Solution. All rights reserved.</p>
+
+        <div class="footer-legal">
+          <a href="contact.html">Privacy Policy</a>
+          <span>•</span>
+          <a href="contact.html">Terms of Service</a>
+        </div>
+
+        <p class="footer-credit">Developed by <span>Fahad Muneer</span>.</p>
+      </div>
+    </div>
+  </footer>
+  
+  <script src="script.js"></script>
+  <script src="contact.js"></script>
+  <script src="site-search.js?v=1"></script>
+</body>
+</html>

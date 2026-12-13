@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Development — Stacklivo Solution</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <meta name="description" content="Custom web development by Stacklivo Solution — corporate websites, SaaS platforms, e-commerce stores and admin dashboards." />
+  <meta property="og:title" content="Web Development — Stacklivo Solution" />
+  <meta property="og:description" content="Fast, scalable, custom-coded websites and web platforms built for real business growth." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="logo_2.png.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Web Dev CSS, Footer CSS and Chatbot CSS -->
+  <link rel="stylesheet" href="web-dev.css?v=5" />
+  <link rel="stylesheet" href="footer.css?v=11" />
+  <link rel="stylesheet" href="chatbot.css?v=10" />
+</head>
+<body>
+
+  <!-- Top Live Scroll Progress Bar -->
+  <div class="wd-scroll-progress" id="wdScrollProgress"></div>
+
+  <!-- =========================================================
+       STICKY NAVBAR
+  ========================================================== -->
+    <header class="navbar-wrapper">
+      <nav class="navbar">
+        <!-- Left + Center White Pill -->
+        <div class="nav-main-pill">
+          <!-- Brand Logo -->
+          <a href="index.html" class="brand-logo">
+            <svg class="logo-icon" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 3L58 18V33L32 18L16 27.5L48 46V57L32 67L6 52V39L16 45L32 54L46 46L14 27.5V16L32 3Z" fill="#0F1F4B"/>
+              <path d="M32 3L58 18V33L46 26V21L32 13L18 21V26L50 44.5V56L32 67L18 59L32 51L42 45L10 26.5V15L32 3Z" fill="url(#logoBlue)" opacity="0.92"/>
+              <path d="M27 28L22 32.5L27 37" stroke="#0F1F4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M37 28L42 32.5L37 37" stroke="#0F1F4B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M33.5 26.5L30.5 38.5" stroke="#1565F5" stroke-width="2.4" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="logoBlue" x1="10" y1="10" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0F1F4B" />
+                  <stop offset="0.55" stop-color="#1565F5" />
+                  <stop offset="1" stop-color="#2563EB" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="logo-text">
+              <span class="logo-title">Stacklivo</span>
+              <span class="logo-subtitle"><span></span>SOLUTION<span></span></span>
+            </div>
+          </a>
+
+          <!-- Nav Links (Desktop + Mobile Toggle Drawer) -->
+          <ul class="nav-links" id="navLinks">
+            <li><a href="index.html" class="nav-link">Home</a></li>
+            <li class="has-dropdown">
+              <a href="about.html" class="nav-link dropdown-toggle">About <span class="chevron">▾</span></a>
+              <ul class="dropdown-menu">
+                <li><a href="about.html">Our Story</a></li>
+                <li><a href="index.html#team">Our Team</a></li>
+                <li><a href="careers.html">Careers</a></li>
+              </ul>
+            </li>
+            <li class="has-dropdown">
+              <a href="index.html#services" class="nav-link dropdown-toggle active">Services <span class="chevron">▾</span></a>
+              <ul class="dropdown-menu">
+                <li><a href="web-development.html">Web Development</a></li>
+                <li><a href="mobile-app-development.html">Mobile Apps</a></li>
+                <li><a href="ai-solutions.html">AI Solutions</a></li>
+                <li><a href="ui-ux-design.html">UI/UX Design</a></li>
+              </ul>
+            </li>
+            <li class="has-dropdown">
+              <a href="index.html#services" class="nav-link dropdown-toggle">Products <span class="chevron">▾</span></a>
+              <ul class="dropdown-menu">
+                <li><a href="index.html#services">SaaS Suite</a></li>
+                <li><a href="ai-solutions.html">AI Automation</a></li>
+                <li><a href="index.html#services">Enterprise ERP</a></li>
+              </ul>
+            </li>
+            <li class="has-dropdown">
+              <a href="index.html#clients" class="nav-link dropdown-toggle">Portfolio <span class="chevron">▾</span></a>
+              <ul class="dropdown-menu">
+                <li><a href="index.html#reviews">Case Studies</a></li>
+                <li><a href="index.html#clients">Client Work</a></li>
+              </ul>
+            </li>
+            <li><a href="blog.html" class="nav-link">Blog</a></li>
+            <li><a href="web-development.html#webFaq" class="nav-link">FAQ</a></li>
+            <li><a href="careers.html" class="nav-link">Career</a></li>
+            <li><a href="contact.html" class="nav-link">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Right Action Pill -->
+        <div class="nav-actions-pill">
+          <button class="search-btn" id="searchToggle" aria-label="Search" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+          </button>
+          <a href="contact.html" class="btn-quote">
+            Get a Quote
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </a>
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" type="button">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+  <!-- =========================================================
+       1. CRYSTAL CLEAR VIDEO HERO (No Blur / No Milky Overlay)
+  ========================================================== -->
+  <section class="wd-hero">
+    <!-- HD hero video -->
+    <video class="wd-hero-video" autoplay muted loop playsinline poster="cap-web.jpg">
+      <source src="webdev-hero.mp4" type="video/mp4" />
+    </video>
+    <!-- Light dark scrim on the left side only, so the video stays 100% clear and the text stands out -->
+    <div class="wd-hero-scrim" aria-hidden="true"></div>
+
+    <div class="wd-container wd-hero-content">
+      <div class="wd-hero-box reveal reveal-left">
+        <span class="wd-service-pill">&lt;/&gt; Professional Web Engineering</span>
+        <h1 class="wd-hero-title">Web <span>Development</span></h1>
+        <p class="wd-hero-lead">Turn Your Ideas into a Fast, Scalable & High-Converting Online Presence</p>
+        <p class="wd-hero-desc">
+          At Stacklivo Solution, we engineer 100% custom-coded corporate websites, SaaS dashboards, and full-stack web platforms built for speed, security, and real business growth.
+        </p>
+
+        <div class="wd-hero-btns">
+          <a href="contact.html" class="wd-btn-primary wd-btn-lg">Start Your Project →</a>
+          <a href="#webSolutions" class="wd-btn-glass">Explore Solutions</a>
+        </div>
+
+        <div class="wd-trust-strip">
+          <span><strong>✓</strong> 100% Custom Coded</span>
+          <span><strong>✓</strong> Mobile & SEO First</span>
+          <span><strong>✓</strong> Fast Load Speed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. WHAT WE BUILD — 4 PHOTO-RICH SOLUTION CARDS
+  ========================================================== -->
+  <section class="wd-section wd-bg-soft" id="webSolutions">
+    <div class="wd-container">
+      <div class="wd-center-head reveal reveal-up">
+        <span class="wd-kicker">WHAT WE BUILD</span>
+        <h2 class="wd-section-title">Custom Web Solutions Tailored to <span>Your Business</span></h2>
+        <p class="wd-section-sub">
+          From corporate websites to full-scale SaaS platforms, every product is engineered around your exact goals.
+        </p>
+      </div>
+
+      <div class="wd-solutions-grid">
+        <!-- Card 1 -->
+        <article class="wd-sol-card tilt-card reveal reveal-up">
+          <div class="wd-img-slot sol-pic">
+            <img src="cap-web.jpg" alt="Corporate & Business Websites" onerror="this.style.display='none'" />
+            <span class="sol-badge">01 / CORPORATE</span>
+          </div>
+          <div class="sol-body">
+            <h3>Corporate & Business Websites</h3>
+            <p>Establish immediate credibility with a modern, brand-aligned website built to convert visitors into qualified leads.</p>
+            <ul class="sol-list">
+              <li>Custom UI/UX aligned with your brand</li>
+              <li>Lead forms & WhatsApp/CRM integration</li>
+              <li>Technical SEO & fast load speeds</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="wd-sol-card tilt-card reveal reveal-up delay-1">
+          <div class="wd-img-slot sol-pic">
+            <img src="cap-saas.jpg" alt="Custom Web Apps & SaaS" onerror="this.style.display='none'" />
+            <span class="sol-badge">02 / SAAS & APPS</span>
+          </div>
+          <div class="sol-body">
+            <h3>Custom Web Apps & SaaS Platforms</h3>
+            <p>Full-stack cloud applications built with React, Next.js, Node.js, and MySQL to automate complex workflows.</p>
+            <ul class="sol-list">
+              <li>Role-based authentication & security</li>
+              <li>Scalable REST APIs & live databases</li>
+              <li>Modular architecture built to scale</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="wd-sol-card tilt-card reveal reveal-up delay-2">
+          <div class="wd-img-slot sol-pic">
+            <img src="gallery2.jpg" alt="E-Commerce & Online Stores" onerror="this.style.display='none'" />
+            <span class="sol-badge">03 / E-COMMERCE</span>
+          </div>
+          <div class="sol-body">
+            <h3>E-Commerce & Online Stores</h3>
+            <p>High-converting online storefronts with smooth checkout flows, inventory tracking, and custom product control.</p>
+            <ul class="sol-list">
+              <li>Custom product catalog & smart filters</li>
+              <li>Order tracking & payment integration</li>
+              <li>Mobile-first shopping experience</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="wd-sol-card tilt-card reveal reveal-up delay-3">
+          <div class="wd-img-slot sol-pic">
+            <img src="cap-ai.jpg" alt="Admin Dashboards & Portals" onerror="this.style.display='none'" />
+            <span class="sol-badge">04 / DASHBOARDS</span>
+          </div>
+          <div class="sol-body">
+            <h3>Admin Dashboards & Portals</h3>
+            <p>Centralized management systems—POS, Installment Management, and Client Portals—for complete operational control.</p>
+            <ul class="sol-list">
+              <li>Live analytics, reports & exports</li>
+              <li>Automated invoicing & notifications</li>
+              <li>Fast, intuitive daily staff interface</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. WEB DEVELOPMENT PROCESS (4 PHOTO CARDS + TECH BAR)
+  ========================================================== -->
+  <section class="wd-section" id="devProcess">
+    <div class="wd-container">
+      <div class="wd-center-head reveal reveal-up">
+        <span class="wd-kicker">HOW WE WORK</span>
+        <h2 class="wd-section-title">Our 4-Step Web Development <span>Process</span></h2>
+        <p class="wd-section-sub">
+          A transparent, structured workflow that takes your project from initial concept to a live, high-performing website.
+        </p>
+      </div>
+
+      <div class="wd-process-grid">
+        <article class="wd-step-card tilt-card reveal reveal-up">
+          <div class="wd-img-slot step-pic">
+            <img src="step1-cv.jpg" alt="Step 1 Discuss" onerror="this.style.display='none'" />
+            <span class="step-pill">Step 01</span>
+          </div>
+          <div class="step-body">
+            <h3>Discuss</h3>
+            <p>We analyze your business goals, audience, and requirements to map out a clear project roadmap.</p>
+          </div>
+        </article>
+
+        <article class="wd-step-card tilt-card reveal reveal-up delay-1">
+          <div class="wd-img-slot step-pic">
+            <img src="gallery3.jpg" alt="Step 2 Design" onerror="this.style.display='none'" />
+            <span class="step-pill">Step 02</span>
+          </div>
+          <div class="step-body">
+            <h3>Design</h3>
+            <p>We craft clean, responsive UI/UX layouts focused on usability, brand trust, and high conversion.</p>
+          </div>
+        </article>
+
+        <article class="wd-step-card tilt-card reveal reveal-up delay-2">
+          <div class="wd-img-slot step-pic">
+            <img src="values.jpg" alt="Step 3 Develop" onerror="this.style.display='none'" />
+            <span class="step-pill">Step 03</span>
+          </div>
+          <div class="step-body">
+            <h3>Develop</h3>
+            <p>Our engineers write clean, modular frontend and backend code with thorough speed and security testing.</p>
+          </div>
+        </article>
+
+        <article class="wd-step-card tilt-card reveal reveal-up delay-3">
+          <div class="wd-img-slot step-pic">
+            <img src="vision.jpg" alt="Step 4 Launch" onerror="this.style.display='none'" />
+            <span class="step-pill">Step 04</span>
+          </div>
+          <div class="step-body">
+            <h3>Launch</h3>
+            <p>We deploy your website live with SSL, domain setup, SEO indexing, and dedicated post-launch support.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Technologies We Use Strip -->
+      <div class="wd-tech-bar reveal reveal-up">
+        <span class="tech-label">Technologies We Use:</span>
+        <div class="tech-list">
+          <div class="tech-item"><span class="tech-dot t-html">5</span> HTML5</div>
+          <div class="tech-item"><span class="tech-dot t-css">3</span> CSS3</div>
+          <div class="tech-item"><span class="tech-dot t-js">JS</span> JavaScript</div>
+          <div class="tech-item"><span class="tech-dot t-react">⚛</span> React</div>
+          <div class="tech-item"><span class="tech-dot t-node">JS</span> Node.js</div>
+          <div class="tech-item"><span class="tech-dot t-sql">DB</span> MySQL</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. WHY CHOOSE STACKLIVO? (PHOTO COLLAGE + CHECKLIST)
+  ========================================================== -->
+  <section class="wd-section wd-bg-soft">
+    <div class="wd-container">
+      <div class="wd-why-split">
+        <!-- Left Content & Checkmarks -->
+        <div class="wd-why-left reveal reveal-left">
+          <span class="wd-kicker">THE STACKLIVO ADVANTAGE</span>
+          <h2 class="wd-section-title">Why <span>Choose Stacklivo?</span></h2>
+          <p class="wd-section-sub">
+            We combine clean engineering, honest communication, and reliable post-launch support so your website works as a real growth engine.
+          </p>
+
+          <div class="wd-why-checks">
+            <div class="wd-check-item"><span>✓</span> Modern & Responsive Design</div>
+            <div class="wd-check-item"><span>✓</span> Affordable Transparent Pricing</div>
+            <div class="wd-check-item"><span>✓</span> Fast Loading Speed (90+ Score)</div>
+            <div class="wd-check-item"><span>✓</span> Free Support After Delivery</div>
+            <div class="wd-check-item"><span>✓</span> SEO Friendly Architecture</div>
+            <div class="wd-check-item"><span>✓</span> Guaranteed On-Time Delivery</div>
+            <div class="wd-check-item"><span>✓</span> Secure & Scalable Codebase</div>
+            <div class="wd-check-item"><span>✓</span> Direct Engineer Communication</div>
+          </div>
+
+          <a href="about.html" class="wd-btn-primary">Learn More About Us →</a>
+        </div>
+
+        <!-- Right Dual Photo Collage -->
+        <div class="wd-why-photos reveal reveal-right">
+          <div class="wd-img-slot why-pic-main">
+            <img src="about-office.jpg" alt="Stacklivo Engineering Quality" onerror="this.style.display='none'" />
+          </div>
+          <div class="wd-why-bottom-row">
+            <div class="wd-img-slot why-pic-sub">
+              <img src="mission.jpg" alt="Grow Your Business Online" onerror="this.style.display='none'" />
+            </div>
+            <div class="wd-grow-badge tilt-card">
+              <strong>Grow Online</strong>
+              <span>Attract more customers & increase daily sales.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. TAKE YOUR BUSINESS TO THE NEXT LEVEL BANNER
+  ========================================================== -->
+  <section class="wd-section">
+    <div class="wd-container">
+      <div class="wd-next-banner reveal reveal-zoom">
+        <div class="wd-next-left">
+          <span class="wd-banner-kicker">READY TO SCALE?</span>
+          <h2>Take Your Business<br />to the <span>Next Level</span></h2>
+          <p>
+            Stop losing customers to outdated websites. Partner with Stacklivo Solution to launch a fast, custom-built web platform designed for long-term growth.
+          </p>
+          <a href="contact.html" class="wd-btn-white">Get Started Today →</a>
+        </div>
+
+        <div class="wd-next-right">
+          <div class="wd-floating-tag">
+            More Customers<br />More Sales
+          </div>
+          <div class="wd-img-slot wd-next-pic">
+            <img src="gallery4.jpg" alt="Business Growth Showcase" onerror="this.style.display='none'" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. FREQUENTLY ASKED QUESTIONS (ACCORDION)
+  ========================================================== -->
+  <section class="wd-section wd-bg-soft" id="webFaq">
+    <div class="wd-container wd-faq-container">
+      <div class="wd-center-head reveal reveal-up">
+        <span class="wd-kicker">COMMON QUESTIONS</span>
+        <h2 class="wd-section-title">Web Development <span>FAQs</span></h2>
+        <p class="wd-section-sub">Clear answers to the most common questions before starting your website project.</p>
+      </div>
+
+      <div class="wd-faq-list reveal reveal-up">
+        <div class="wd-faq-item open">
+          <button type="button" class="wd-faq-q">
+            <span>How long does it take to build a custom website?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="wd-faq-a">
+            <p>A standard corporate or business website typically takes 1 to 2 weeks from design approval to live launch. Larger custom web applications, e-commerce stores, or SaaS dashboards take 3 to 6 weeks depending on features.</p>
+          </div>
+        </div>
+
+        <div class="wd-faq-item">
+          <button type="button" class="wd-faq-q">
+            <span>Do you use WordPress templates or custom code?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="wd-faq-a">
+            <p>We specialize in 100% custom-coded websites using modern HTML5, CSS3, JavaScript, React, Next.js, Node.js, and MySQL—giving you faster speeds, stronger security, and complete design freedom.</p>
+          </div>
+        </div>
+
+        <div class="wd-faq-item">
+          <button type="button" class="wd-faq-q">
+            <span>Will my website be mobile-friendly and SEO-ready?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="wd-faq-a">
+            <p>Yes. Every website is built mobile-first with clean semantic HTML, fast asset loading, meta tags, and Google Search Console readiness from day one.</p>
+          </div>
+        </div>
+
+        <div class="wd-faq-item">
+          <button type="button" class="wd-faq-q">
+            <span>Do you provide support and updates after launch?</span>
+            <span class="faq-plus">+</span>
+          </button>
+          <div class="wd-faq-a">
+            <p>Absolutely. Every project includes free post-launch technical support, and we also offer affordable ongoing maintenance plans for future updates.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       7. OUR WEB DEVELOPMENT TEAM + CTA STRIP
+  ========================================================== -->
+  <section class="wd-section" id="webTeam">
+    <div class="wd-container">
+      <div class="wd-team-layout">
+        <div class="wd-team-intro reveal reveal-left">
+          <span class="wd-kicker">OUR ENGINEERS</span>
+          <h2 class="wd-section-title">Our Web <span>Development Team</span></h2>
+          <p class="wd-section-sub">
+            A passionate team of full-stack developers, UI/UX designers, and backend specialists working together to bring your ideas to life.
+          </p>
+          <a href="about.html#team" class="wd-btn-primary">Meet Our Team →</a>
+        </div>
+
+        <div class="wd-team-grid">
+          <article class="wd-member-card tilt-card reveal reveal-up">
+            <div class="wd-img-slot wd-member-pic">
+              <img src="founder.jpg" alt="Fahad Muneer" onerror="this.style.display='none'" />
+            </div>
+            <div class="wd-member-info">
+              <h4>Fahad Muneer</h4>
+              <span>Founder & Developer</span>
+            </div>
+          </article>
+
+          <article class="wd-member-card tilt-card reveal reveal-up delay-1">
+            <div class="wd-img-slot wd-member-pic">
+              <img src="member1.jpg" alt="Ali Raza" onerror="this.style.display='none'" />
+            </div>
+            <div class="wd-member-info">
+              <h4>Ali Raza</h4>
+              <span>Full Stack Developer</span>
+            </div>
+          </article>
+
+          <article class="wd-member-card tilt-card reveal reveal-up delay-2">
+            <div class="wd-img-slot wd-member-pic">
+              <img src="member2.jpg" alt="Hammad Khan" onerror="this.style.display='none'" />
+            </div>
+            <div class="wd-member-info">
+              <h4>Hammad Khan</h4>
+              <span>UI/UX Designer</span>
+            </div>
+          </article>
+
+          <article class="wd-member-card tilt-card reveal reveal-up delay-3">
+            <div class="wd-img-slot wd-member-pic">
+              <img src="member3.jpg" alt="Usman Ahmed" onerror="this.style.display='none'" />
+            </div>
+            <div class="wd-member-info">
+              <h4>Usman Ahmed</h4>
+              <span>Backend Developer</span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Bottom Partnership CTA Strip -->
+      <div class="wd-cta-strip reveal reveal-up">
+        <div class="wd-cta-left">
+          <div class="wd-cta-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </div>
+          <div class="wd-cta-divider"></div>
+          <div>
+            <h3>Let’s Start With Us and Grow Your Business</h3>
+            <p>Get in touch today and let’s turn your idea into a successful online business.</p>
+          </div>
+        </div>
+
+        <a href="contact.html" class="wd-btn-white">Get a Quote →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SITE FOOTER (Dark Navy Corporate Footer)
+  ========================================================== -->
+  <!-- Search modal (home page version, on every page) -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="search-panel">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search services, products, portfolio..." autocomplete="off" />
+        <button class="modal-close" id="closeSearch" aria-label="Close Search" type="button">×</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="footer">
+    <!-- Smooth Curved Blue Waves Across the Footer Background -->
+    <svg class="footer-waves" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M-40,320 Q360,70 760,235 T1480,95"
+        fill="none"
+        stroke="rgba(37, 117, 252, 0.24)"
+        stroke-width="1.6"
+      />
+      <path
+        d="M-20,175 Q430,345 890,135 T1480,285"
+        fill="none"
+        stroke="rgba(59, 130, 246, 0.22)"
+        stroke-width="1.5"
+      />
+      <path
+        d="M120,360 Q560,205 980,335 T1480,215"
+        fill="none"
+        stroke="rgba(29, 110, 242, 0.45)"
+        stroke-width="2"
+      />
+    </svg>
+
+    <div class="footer-container">
+      <div class="footer-grid">
+        <!-- Column 1: Brand Logo, Tagline and Social Icons -->
+        <div class="footer-col footer-brand">
+          <a href="index.html" class="footer-logo">
+            <!-- Upload or replace your logo image here -->
+            <img src="logo_2.png.png" alt="Stacklivo Solution Logo" class="footer-logo-img" />
+            <div class="footer-logo-text">
+              <span class="brand-main">Stacklivo</span>
+              <span class="brand-sub">SOLUTION</span>
+            </div>
+          </a>
+
+          <p class="footer-tagline">Innovating Today. Empowering Tomorrow.</p>
+
+          <div class="footer-socials" aria-label="Social Media Links">
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z" />
+              </svg>
+            </a>
+
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="YouTube">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.58 7.19C21.35 6.33 20.67 5.65 19.81 5.42C18.25 5 12 5 12 5C12 5 5.75 5 4.19 5.42C3.33 5.65 2.65 6.33 2.42 7.19C2 8.75 2 12 2 12C2 12 2 15.25 2.42 16.81C2.65 17.67 3.33 18.35 4.19 18.58C5.75 19 12 19 12 19C12 19 18.25 19 19.81 18.58C20.67 18.35 21.35 17.67 21.58 16.81C22 15.25 22 12 22 12C22 12 22 8.75 21.58 7.19ZM10 15V9L15.2 12L10 15Z" />
+              </svg>
+            </a>
+
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M14 13.5H16.5L17.5 9.5H14V7.5C14 6.47 14 5.5 16 5.5H17.5V2.14C17.17 2.1 15.94 2 14.64 2C11.93 2 10 3.66 10 6.7V9.5H7V13.5H10V22H14V13.5Z" />
+              </svg>
+            </a>
+
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-circle" aria-label="X">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.24 2.25H21.55L14.32 10.51L22.83 21.75H16.17L10.95 14.93L4.99 21.75H1.68L9.41 12.92L1.25 2.25H8.08L12.79 8.48L18.24 2.25ZM17.08 19.77H18.91L7.08 4.13H5.11L17.08 19.77Z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Column 2: Company & Careers -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Company</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="index.html#team">Leadership & Team</a></li>
+            <li>
+              <a href="careers.html" class="career-link">
+                Careers <span class="hiring-badge">Hiring</span>
+              </a>
+            </li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Our Services -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Our Services</h4>
+          <ul class="footer-links">
+            <li><a href="web-development.html">Web Development</a></li>
+            <li><a href="mobile-app-development.html">App Development</a></li>
+            <li><a href="ai-solutions.html">AI Solutions</a></li>
+            <li><a href="ui-ux-design.html">UI/UX Design</a></li>
+            <li><a href="index.html#services">Custom SaaS & POS</a></li>
+            <li><a href="index.html#services">Cloud & API Services</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Projects (AI, Mobile, Enterprise) -->
+        <div class="footer-col">
+          <h4 class="footer-heading">Projects</h4>
+          <ul class="footer-links">
+            <li><a href="index.html#clients">AI Agents & Automation</a></li>
+            <li><a href="index.html#clients">Mobility & Delivery Apps</a></li>
+            <li><a href="index.html#clients">Enterprise Management</a></li>
+            <li><a href="index.html#clients">E-Commerce Platforms</a></li>
+            <li><a href="index.html#reviews">Case Studies</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 5: Contact Info and Newsletter -->
+        <div class="footer-col footer-contact-news">
+          <h4 class="footer-heading">Contact Us</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <span class="fc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+              <a href="https://wa.me/923277800839" target="_blank" rel="noopener noreferrer">+92 327 7800839</a>
+            </li>
+            <li>
+              <span class="fc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+              </span>
+              <a href="mailto:fahadmuneer843@gmail.com">fahadmuneer843@gmail.com</a>
+            </li>
+            <li>
+              <span class="fc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </span>
+              <span>Multan, Pakistan</span>
+            </li>
+          </ul>
+
+          <div class="footer-newsletter">
+            <h4 class="footer-heading newsletter-title">Subscribe to Our Newsletter</h4>
+            <p class="newsletter-desc">Get the latest updates and insights.</p>
+
+            <form class="newsletter-form" id="newsletterForm" onsubmit="event.preventDefault();">
+              <input
+                type="email"
+                id="newsletterEmail"
+                name="newsletterEmail"
+                placeholder="Your Email Address"
+                aria-label="Your Email Address"
+                required
+              />
+              <button type="submit" class="newsletter-btn" aria-label="Subscribe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </button>
+            </form>
+            <span class="newsletter-status" id="newsletterStatus" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright Bar -->
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p class="footer-copy">© 2026 Stacklivo Solution. All rights reserved.</p>
+
+        <div class="footer-legal">
+          <a href="contact.html">Privacy Policy</a>
+          <span>•</span>
+          <a href="contact.html">Terms of Service</a>
+        </div>
+
+        <p class="footer-credit">Developed by <span>Fahad Muneer</span>.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="ai-chatbot-wrapper" id="aiChatbot">
+    <!-- Patrol Stage -->
+    <div class="ai-patrol-stage" id="aiPatrolStage">
+      <!-- Compact Speech Bubble -->
+      <div class="ai-speech-bubble" id="aiSpeechBubble">
+        <span class="ai-sparkle">✨</span>
+        <span id="aiSpeechText">Hi! Need help with a project?</span>
+      </div>
+
+      <!-- 3D SVG Robot Toggle Button -->
+      <button class="chatbot-toggle-btn ai-3d-character" id="chatbotToggle" aria-label="Open Stacklivo AI Agent" type="button">
+        <div class="robo-svg-wrap">
+          <svg class="robo-svg" viewBox="0 0 120 135" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="headGrad" cx="35%" cy="25%" r="75%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="55%" stop-color="#E6F0FF"/>
+                <stop offset="88%" stop-color="#B6D0F2"/>
+                <stop offset="100%" stop-color="#7FA6DB"/>
+              </radialGradient>
+              <linearGradient id="visorGrad" x1="25" y1="28" x2="95" y2="72" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#071330"/>
+                <stop offset="60%" stop-color="#0F2354"/>
+                <stop offset="100%" stop-color="#1E3A8A"/>
+              </linearGradient>
+              <linearGradient id="earGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="50%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+              <radialGradient id="bodyGrad" cx="35%" cy="25%" r="75%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="65%" stop-color="#DCE8F8"/>
+                <stop offset="100%" stop-color="#8AA8D0"/>
+              </radialGradient>
+              <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#E0F2FE"/>
+                <stop offset="45%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Antenna -->
+            <line x1="60" y1="14" x2="60" y2="6" stroke="#1565F5" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="60" cy="5" r="4" fill="#38BDF8"/>
+
+            <!-- Left & Right Earpieces -->
+            <rect x="13" y="34" width="10" height="24" rx="5" fill="url(#earGrad)"/>
+            <rect x="97" y="34" width="10" height="24" rx="5" fill="url(#earGrad)"/>
+
+            <!-- 3D Glossy Head -->
+            <rect x="20" y="13" width="80" height="64" rx="30" fill="url(#headGrad)" stroke="#FFFFFF" stroke-width="1.5"/>
+
+            <!-- Dark Glass Visor -->
+            <rect x="29" y="27" width="62" height="36" rx="16" fill="url(#visorGrad)"/>
+            <!-- Visor Glass Reflection -->
+            <path d="M38 32H62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Glowing Eyes (Pupils track mouse) -->
+            <g class="svg-eyes">
+              <circle cx="46" cy="44" r="8.5" fill="url(#eyeGlow)"/>
+              <circle class="svg-pupil" cx="46" cy="44" r="4" fill="#060D20"/>
+              <circle cx="48" cy="42" r="1.5" fill="#FFFFFF"/>
+
+              <circle cx="74" cy="44" r="8.5" fill="url(#eyeGlow)"/>
+              <circle class="svg-pupil" cx="74" cy="44" r="4" fill="#060D20"/>
+              <circle cx="76" cy="42" r="1.5" fill="#FFFFFF"/>
+            </g>
+
+            <!-- Cute Glowing Smile -->
+            <path d="M53 55C56 58.5 64 58.5 67 55" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
+
+            <!-- Left & Right Arms -->
+            <rect class="svg-arm-l" x="24" y="83" width="11" height="24" rx="5.5" fill="url(#bodyGrad)" stroke="#94A3B8" stroke-width="1"/>
+            <rect class="svg-arm-r" x="85" y="83" width="11" height="24" rx="5.5" fill="url(#bodyGrad)" stroke="#94A3B8" stroke-width="1"/>
+
+            <!-- Torso -->
+            <rect x="38" y="80" width="44" height="32" rx="14" fill="url(#bodyGrad)" stroke="#FFFFFF" stroke-width="1.2"/>
+            <!-- Glowing Chest Core -->
+            <circle cx="60" cy="95" r="7" fill="url(#eyeGlow)"/>
+            <!-- Gold Belt Accent -->
+            <rect x="47" y="106" width="26" height="3.2" rx="1.6" fill="#F59E0B"/>
+
+            <!-- Legs -->
+            <rect class="svg-leg-l" x="45" y="112" width="11" height="15" rx="5" fill="#334155"/>
+            <rect class="svg-leg-r" x="64" y="112" width="11" height="15" rx="5" fill="#334155"/>
+            <!-- Gold Boots -->
+            <rect x="43" y="123" width="15" height="6" rx="3" fill="#F59E0B"/>
+            <rect x="62" y="123" width="15" height="6" rx="3" fill="#F59E0B"/>
+          </svg>
+          <span class="ai-bot-shadow"></span>
+        </div>
+
+        <!-- Close Icon (when chat is open) -->
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chatbot-window" id="chatbotWindow" role="dialog" aria-label="Stacklivo AI Assistant">
+      <div class="chatbot-header">
+        <div class="chatbot-header-info">
+          <div class="chatbot-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="5" width="16" height="12" rx="5"></rect>
+              <circle cx="9.5" cy="11" r="1.5" fill="#38bdf8" stroke="none"></circle>
+              <circle cx="14.5" cy="11" r="1.5" fill="#38bdf8" stroke="none"></circle>
+              <path d="M9.5 14.5C10.5 15.5 13.5 15.5 14.5 14.5" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div>
+            <h4>Stacklivo AI</h4>
+            <span class="chatbot-status"><span></span> Online — AI Powered</span>
+          </div>
+        </div>
+        <button class="chatbot-close-btn" id="chatbotClose" aria-label="Close Chat" type="button">×</button>
+      </div>
+
+      <div class="chatbot-messages" id="chatbotMessages">
+        <div class="chat-msg bot">
+          <div class="msg-bubble">
+            Hello! 👋 I’m <strong>Stacklivo AI</strong>. Ask me anything about Web Development, Mobile Apps, AI Solutions, or a project consultation.
+          </div>
+        </div>
+      </div>
+
+      <div class="chatbot-quick-replies" id="quickReplies">
+        <button type="button" data-msg="What services do you offer?">Our Services</button>
+        <button type="button" data-msg="I want a project quote">Get a Quote</button>
+        <button type="button" data-msg="How can I contact you?">Contact / WhatsApp</button>
+      </div>
+
+      <form class="chatbot-form" id="chatbotForm">
+        <input
+          type="text"
+          id="chatbotInput"
+          placeholder="Type your message..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="chatbot-send-btn" aria-label="Send Message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Web Dev JS, Footer JS and Chatbot JS -->
+  <script src="web-dev.js?v=4"></script>
+  <script src="footer.js?v=2"></script>
+  <script src="chatbot.js?v=3"></script>
+  <script src="site-search.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stacklivo Admin — Leads & Career Applications</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #060d20;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top right, #102454, #060d20 70%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: #0d1836;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 20px;
+      padding: 32px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .login-card h2 { font-size: 1.45rem; font-weight: 800; margin-bottom: 6px; }
+    .login-card p { font-size: 0.85rem; color: #94a3b8; margin-bottom: 22px; }
+    .login-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #060d20;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .login-card input:focus { border-color: #38bdf8; }
+    .login-card button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d74ff, #0b5ce5);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .login-error { color: #f87171; font-size: 0.82rem; margin-top: 10px; min-height: 18px; }
+
+    .dashboard { display: none; max-width: 1220px; margin: 0 auto; padding: 28px 20px 60px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 24px;
+    }
+    .topbar h1 { font-size: 1.5rem; font-weight: 800; }
+    .topbar h1 span { color: #38bdf8; }
+    .topbar-actions { display: flex; gap: 10px; }
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #0d1836;
+      color: #f1f5f9;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: #38bdf8; }
+    .btn-danger { border-color: rgba(248, 113, 113, 0.35); color: #f87171; }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.12); }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-pill {
+      background: #0d1836;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .stat-pill strong { color: #38bdf8; font-size: 1.05rem; margin-left: 6px; }
+    .search-input {
+      width: 100%;
+      max-width: 320px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #0d1836;
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: #38bdf8; }
+
+    .leads-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+    .lead-card {
+      background: #0d1836;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .lead-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .lead-head h3 { font-size: 1.05rem; font-weight: 700; }
+    .lead-service {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(21, 101, 245, 0.22);
+      color: #60a5fa;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .lead-meta { font-size: 0.82rem; color: #94a3b8; line-height: 1.6; }
+    .lead-msg {
+      background: #060d20;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .lead-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.1); }
+    .btn-wa { background: #15803d; border-color: #15803d; color: #fff; }
+    .btn-wa:hover { background: #166534; }
+    .tabs-row { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 11px 22px; border-radius: 12px; cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.2); background: #0d1836;
+      color: #94a3b8; font-weight: 700; font-size: 0.9rem; font-family: inherit;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #1d74ff, #0b5ce5); color: #fff; border-color: transparent; }
+    .status-select {
+      padding: 8px 10px; border-radius: 10px; background: #060d20; color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.25); font-family: inherit; font-size: 0.82rem; cursor: pointer;
+    }
+    .status-new { color: #38bdf8; } .status-shortlisted { color: #4ade80; } .status-rejected { color: #f87171; }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px 20px;
+      color: #94a3b8;
+      background: #0d1836;
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard" id="dashboard" style="display:block">
+    <header class="topbar">
+      <h1>Stacklivo <span>Admin Panel</span></h1>
+      <div class="topbar-actions">
+        <button class="btn" id="refreshBtn" type="button">↻ Refresh</button>
+        <a class="btn" href="/">View Website</a>
+        <button class="btn btn-danger" id="logoutBtn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <div class="tabs-row">
+      <button class="tab-btn active" id="tabLeads" type="button">📩 Client Leads</button>
+      <button class="tab-btn" id="tabApplications" type="button">🧑‍💼 Career Applications</button>
+      <button class="tab-btn" id="tabJobs" type="button">💼 Manage Jobs</button>
+    </div>
+
+    <div id="leadsSection">
+      <div class="controls-row">
+        <div class="stat-pill">Total Leads: <strong id="totalCount">0</strong></div>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search by name, phone, or service..." />
+      </div>
+      <section class="leads-grid" id="leadsGrid"></section>
+    </div>
+
+    <div id="jobsSection" style="display:none">
+      <div class="controls-row">
+        <div class="stat-pill">Total Jobs: <strong id="jobTotalCount">0</strong></div>
+        <button class="btn" id="newJobBtn" type="button">➕ Create New Job</button>
+      </div>
+      <form id="jobForm" style="display:none; background:#0d1836; border:1px solid rgba(56,189,248,0.25); border-radius:16px; padding:20px; margin-bottom:22px;">
+        <h3 id="jobFormTitle" style="margin-bottom:14px;">New Job</h3>
+        <input type="hidden" id="jobId" />
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;">
+          <input class="search-input" style="max-width:none" id="jobTitle" placeholder="Job Title * (for example: Web Developer)" required />
+          <input class="search-input" style="max-width:none" id="jobDepartment" placeholder="Department (Engineering, Design...)" />
+          <input class="search-input" style="max-width:none" id="jobLocation" placeholder="Location (Multan, Pakistan)" />
+          <select class="status-select" id="jobType">
+            <option>Full Time</option><option>Part Time</option><option>Remote</option><option>Internship</option><option>Contract</option>
+          </select>
+        </div>
+        <textarea class="search-input" style="max-width:none; width:100%; margin-top:12px;" id="jobDescription" rows="3" placeholder="Job description (optional) — it will appear on the website card"></textarea>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="btn" type="submit" style="background:linear-gradient(135deg,#1d74ff,#0b5ce5); border-color:transparent; color:#fff;">💾 Save</button>
+          <button class="btn" type="button" id="jobFormCancel">Cancel</button>
+        </div>
+      </form>
+      <section class="leads-grid" id="jobsGridAdmin"></section>
+    </div>
+
+    <div id="applicationsSection" style="display:none">
+      <div class="controls-row">
+        <div class="stat-pill">Total Applications: <strong id="appTotalCount">0</strong></div>
+        <input type="text" class="search-input" id="appSearchInput" placeholder="Search by name, role, or phone..." />
+      </div>
+      <section class="leads-grid" id="applicationsGrid"></section>
+    </div>
+  </main>
+
+  <script>
+    const dashboard = document.getElementById('dashboard');
+    const leadsGrid = document.getElementById('leadsGrid');
+    const totalCount = document.getElementById('totalCount');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    let allLeads = [];
+    const safeUrl = (v) => { try { const u = new URL(String(v || '')); return ['http:','https:'].includes(u.protocol) ? u.href : ''; } catch { return ''; } };
+
+    const escapeHtml = (str) =>
+      String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const formatWhatsApp = (phone) => {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '92' + digits.slice(1);
+      return `https://wa.me/${digits}`;
+    };
+
+    const renderLeads = (list) => {
+      totalCount.textContent = list.length;
+      if (!list.length) {
+        leadsGrid.innerHTML = '<div class="empty-state">No client inquiries yet.</div>';
+        return;
+      }
+
+      leadsGrid.innerHTML = list
+        .map((lead) => {
+          const dateStr = new Date(lead.date).toLocaleString();
+          return `
+            <article class="lead-card">
+              <div>
+                <div class="lead-head">
+                  <h3>${escapeHtml(lead.name)}</h3>
+                  <span class="lead-service">${escapeHtml(lead.service)}</span>
+                </div>
+                <div class="lead-meta">
+                  <div>📱 ${escapeHtml(lead.phone)}</div>
+                  <div>📧 ${escapeHtml(lead.email)}</div>
+                  <div>🕒 ${escapeHtml(dateStr)}</div>
+                </div>
+              </div>
+              <div class="lead-msg">${escapeHtml(lead.message)}</div>
+              <div class="lead-actions">
+                <a class="btn btn-wa" href="${formatWhatsApp(lead.phone)}" target="_blank">WhatsApp</a>
+                <a class="btn" href="mailto:${escapeHtml(lead.email)}">Email</a>
+                <button class="btn btn-danger" onclick="deleteLead(${lead.id})">Delete</button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    };
+
+    const fetchLeads = async () => {
+      const res = await fetch('/api/admin/leads', {
+        headers: { 'x-stacklivo-admin': '1' }
+      });
+      if (res.status === 401) { location.href = '/admin-login.html'; return false; }
+      const data = await res.json();
+      allLeads = data.leads || [];
+      renderLeads(allLeads);
+      return true;
+    };
+
+    window.deleteLead = async (id) => {
+      if (!confirm('Delete this lead?')) return;
+      const res = await fetch(`/api/admin/leads/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-stacklivo-admin': '1' }
+      });
+      if (res.ok) {
+        allLeads = allLeads.filter((l) => l.id !== id);
+        renderLeads(allLeads);
+      }
+    };
+
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.toLowerCase();
+      const filtered = allLeads.filter(
+        (l) =>
+          (l.name || '').toLowerCase().includes(q) ||
+          (l.phone || '').toLowerCase().includes(q) ||
+          (l.email || '').toLowerCase().includes(q) ||
+          (l.service || '').toLowerCase().includes(q)
+      );
+      renderLeads(filtered);
+    });
+
+
+    // ---------- Career Applications ----------
+    const tabLeads = document.getElementById('tabLeads');
+    const tabApplications = document.getElementById('tabApplications');
+    const leadsSection = document.getElementById('leadsSection');
+    const applicationsSection = document.getElementById('applicationsSection');
+    const applicationsGrid = document.getElementById('applicationsGrid');
+    const appTotalCount = document.getElementById('appTotalCount');
+    const appSearchInput = document.getElementById('appSearchInput');
+    let allApplications = [];
+
+    const switchTab = (which) => {
+      tabLeads.classList.toggle('active', which === 'leads');
+      tabApplications.classList.toggle('active', which === 'applications');
+      document.getElementById('tabJobs').classList.toggle('active', which === 'jobs');
+      leadsSection.style.display = which === 'leads' ? 'block' : 'none';
+      applicationsSection.style.display = which === 'applications' ? 'block' : 'none';
+      document.getElementById('jobsSection').style.display = which === 'jobs' ? 'block' : 'none';
+      if (which === 'applications') fetchApplications();
+      if (which === 'jobs') fetchJobsAdmin();
+    };
+    tabLeads.addEventListener('click', () => switchTab('leads'));
+    tabApplications.addEventListener('click', () => switchTab('applications'));
+    document.getElementById('tabJobs').addEventListener('click', () => switchTab('jobs'));
+
+    const renderApplications = (list) => {
+      appTotalCount.textContent = list.length;
+      if (!list.length) {
+        applicationsGrid.innerHTML = '<div class="empty-state">No career applications yet.</div>';
+        return;
+      }
+      applicationsGrid.innerHTML = list.map((app) => {
+        const dateStr = new Date(app.date).toLocaleString();
+        const status = app.status || 'new';
+        return `
+          <article class="lead-card">
+            <div>
+              <div class="lead-head">
+                <h3>${escapeHtml(app.name)}</h3>
+                <span class="lead-service">${escapeHtml(app.role)}</span>
+              </div>
+              <div class="lead-meta">
+                <div>📱 ${escapeHtml(app.phone)}</div>
+                <div>📧 ${escapeHtml(app.email)}</div>
+                <div>🕒 ${escapeHtml(dateStr)}</div>
+                <div>📄 CV: ${escapeHtml(app.cvOriginalName || '—')}</div>
+                ${safeUrl(app.portfolio) ? `<div>🔗 <a href="${escapeHtml(safeUrl(app.portfolio))}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8">${escapeHtml(app.portfolio)}</a></div>` : ''}
+              </div>
+            </div>
+            ${app.note ? `<div class="lead-msg">${escapeHtml(app.note)}</div>` : ''}
+            <div class="lead-actions">
+              <button class="btn" onclick="downloadCv(${app.id})">⬇ CV Download</button>
+              <a class="btn btn-wa" href="${formatWhatsApp(app.phone)}" target="_blank">WhatsApp</a>
+              <a class="btn" href="mailto:${escapeHtml(app.email)}">Email</a>
+              <select class="status-select status-${status}" onchange="changeStatus(${app.id}, this.value)">
+                <option value="new" ${status === 'new' ? 'selected' : ''}>🆕 New</option>
+                <option value="shortlisted" ${status === 'shortlisted' ? 'selected' : ''}>✅ Shortlisted</option>
+                <option value="rejected" ${status === 'rejected' ? 'selected' : ''}>❌ Rejected</option>
+              </select>
+              <button class="btn btn-danger" onclick="deleteApplication(${app.id})">Delete</button>
+            </div>
+          </article>`;
+      }).join('');
+    };
+
+    const fetchApplications = async () => {
+      const res = await fetch('/api/admin/applications', {
+        headers: { 'x-stacklivo-admin': '1' }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      allApplications = data.applications || [];
+      renderApplications(allApplications);
+    };
+
+    window.downloadCv = async (id) => {
+      const res = await fetch(`/api/admin/applications/${id}/cv`, {
+        headers: { 'x-stacklivo-admin': '1' }
+      });
+      if (!res.ok) { alert('The CV could not be downloaded.'); return; }
+      const blob = await res.blob();
+      const app = allApplications.find((a) => a.id === id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (app && app.cvOriginalName) || 'cv.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.changeStatus = async (id, status) => {
+      const res = await fetch(`/api/admin/applications/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-stacklivo-admin': '1' },
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) {
+        const app = allApplications.find((a) => a.id === id);
+        if (app) app.status = status;
+        renderApplications(allApplications);
+      }
+    };
+
+    window.deleteApplication = async (id) => {
+      if (!confirm('Delete this application and CV?')) return;
+      const res = await fetch(`/api/admin/applications/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-stacklivo-admin': '1' }
+      });
+      if (res.ok) {
+        allApplications = allApplications.filter((a) => a.id !== id);
+        renderApplications(allApplications);
+      }
+    };
+
+    appSearchInput.addEventListener('input', () => {
+      const q = appSearchInput.value.toLowerCase();
+      renderApplications(allApplications.filter((a) =>
+        (a.name || '').toLowerCase().includes(q) ||
+        (a.role || '').toLowerCase().includes(q) ||
+        (a.phone || '').toLowerCase().includes(q) ||
+        (a.email || '').toLowerCase().includes(q)
+      ));
+    });
+
+
+    // ---------- Jobs Manage ----------
+    const tabJobs = document.getElementById('tabJobs');
+    const jobsSection = document.getElementById('jobsSection');
+    const jobsGridAdmin = document.getElementById('jobsGridAdmin');
+    const jobTotalCount = document.getElementById('jobTotalCount');
+    const jobForm = document.getElementById('jobForm');
+    let allJobs = [];
+
+    const renderJobsAdmin = () => {
+      jobTotalCount.textContent = allJobs.length;
+      if (!allJobs.length) {
+        jobsGridAdmin.innerHTML = '<div class="empty-state">No jobs yet. Add the first job with "Create New Job".</div>';
+        return;
+      }
+      jobsGridAdmin.innerHTML = allJobs.map((job) => `
+        <article class="lead-card">
+          <div>
+            <div class="lead-head">
+              <h3>${escapeHtml(job.title)}</h3>
+              <span class="lead-service">${escapeHtml(job.department)}</span>
+            </div>
+            <div class="lead-meta">
+              <div>📍 ${escapeHtml(job.location)}</div>
+              <div>🕒 ${escapeHtml(job.type)}</div>
+            </div>
+          </div>
+          ${job.description ? `<div class="lead-msg">${escapeHtml(job.description)}</div>` : ''}
+          <div class="lead-actions">
+            <button class="btn" onclick="editJob(${job.id})">✏️ Edit</button>
+            <button class="btn btn-danger" onclick="deleteJob(${job.id})">🗑 Delete</button>
+          </div>
+        </article>`).join('');
+    };
+
+    const fetchJobsAdmin = async () => {
+      const res = await fetch('/api/jobs');
+      if (!res.ok) return;
+      const data = await res.json();
+      allJobs = data.jobs || [];
+      renderJobsAdmin();
+    };
+
+    const openJobForm = (job) => {
+      document.getElementById('jobFormTitle').textContent = job ? 'Edit Job' : 'New Job';
+      document.getElementById('jobId').value = job ? job.id : '';
+      document.getElementById('jobTitle').value = job ? job.title : '';
+      document.getElementById('jobDepartment').value = job ? job.department : '';
+      document.getElementById('jobLocation').value = job ? job.location : 'Multan, Pakistan';
+      document.getElementById('jobType').value = job ? job.type : 'Full Time';
+      document.getElementById('jobDescription').value = job ? (job.description || '') : '';
+      jobForm.style.display = 'block';
+      jobForm.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    document.getElementById('newJobBtn').addEventListener('click', () => openJobForm(null));
+    document.getElementById('jobFormCancel').addEventListener('click', () => { jobForm.style.display = 'none'; });
+
+    window.editJob = (id) => openJobForm(allJobs.find((j) => j.id === id));
+
+    window.deleteJob = async (id) => {
+      if (!confirm('Delete this job? It will also be removed from the website.')) return;
+      const res = await fetch(`/api/admin/jobs/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-stacklivo-admin': '1' }
+      });
+      if (res.ok) fetchJobsAdmin();
+    };
+
+    jobForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('jobId').value;
+      const payload = {
+        title: document.getElementById('jobTitle').value.trim(),
+        department: document.getElementById('jobDepartment').value.trim(),
+        location: document.getElementById('jobLocation').value.trim(),
+        type: document.getElementById('jobType').value,
+        description: document.getElementById('jobDescription').value.trim()
+      };
+      const res = await fetch(id ? `/api/admin/jobs/${id}` : '/api/admin/jobs', {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-stacklivo-admin': '1' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        jobForm.style.display = 'none';
+        fetchJobsAdmin();
+        alert('Job saved — it will appear on the website Careers page.');
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || 'The job could not be saved.');
+      }
+    });
+
+    refreshBtn.addEventListener('click', () => { fetchLeads(); fetchApplications(); fetchJobsAdmin(); });
+    logoutBtn.addEventListener('click', async () => {
+      await fetch('/api/admin/logout', { method: 'POST', headers: { 'x-stacklivo-admin': '1' } });
+      location.href = '/admin-login.html';
+    });
+
+    fetchLeads();
+  </script>
+</body>
+</html>
