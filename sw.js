@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stacklivo-v1';
+const CACHE_NAME = 'stacklivo-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

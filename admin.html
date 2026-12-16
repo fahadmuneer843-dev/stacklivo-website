@@ -182,6 +182,27 @@
       background: #0d1836;
       border-radius: 16px;
     }
+
+    .visitor-periods { display:flex; gap:8px; flex-wrap:wrap; }
+    .active-period { background:linear-gradient(135deg,#1d74ff,#0b5ce5); border-color:transparent; color:#fff; }
+    .visitor-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:18px; }
+    .visitor-card { background:#0d1836; border:1px solid rgba(56,189,248,.2); border-radius:16px; padding:18px; }
+    .visitor-card span { display:block; color:#94a3b8; font-size:.78rem; font-weight:700; margin-bottom:8px; }
+    .visitor-card strong { font-size:1.55rem; color:#38bdf8; }
+    .visitor-panel { background:#0d1836; border:1px solid rgba(148,163,184,.14); border-radius:16px; padding:20px; }
+    .visitor-panel h3 { font-size:.98rem; margin-bottom:14px; }
+    .visitor-panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+    .visitor-chart { display:flex; align-items:stretch; gap:4px; height:180px; }
+    .visitor-bar { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; }
+    .visitor-bar i { display:block; width:100%; max-width:34px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,#38bdf8,#0b5ce5); }
+    .visitor-bar span { color:#94a3b8; font-size:.62rem; white-space:nowrap; transform:rotate(-35deg); transform-origin:center; height:22px; }
+    .visitor-row { position:relative; display:flex; justify-content:space-between; gap:12px; padding:7px 0 10px; font-size:.84rem; }
+    .visitor-row span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .visitor-row b { color:#38bdf8; }
+    .visitor-row i { position:absolute; left:0; bottom:3px; height:3px; border-radius:99px; background:#1d74ff; }
+    .visitor-table { width:100%; border-collapse:collapse; font-size:.84rem; min-width:820px; }
+    .visitor-table th { text-align:left; color:#94a3b8; padding:10px; border-bottom:1px solid rgba(148,163,184,.18); }
+    .visitor-table td { padding:10px; border-bottom:1px solid rgba(148,163,184,.09); color:#e2e8f0; }
   </style>
 </head>
 <body>
@@ -199,6 +220,7 @@
       <button class="tab-btn active" id="tabLeads" type="button">📩 Client Leads</button>
       <button class="tab-btn" id="tabApplications" type="button">🧑‍💼 Career Applications</button>
       <button class="tab-btn" id="tabJobs" type="button">💼 Manage Jobs</button>
+      <button class="tab-btn" id="tabVisitors" type="button">📊 Visitors</button>
     </div>
 
     <div id="leadsSection">
@@ -240,6 +262,48 @@
         <input type="text" class="search-input" id="appSearchInput" placeholder="Search by name, role, or phone..." />
       </div>
       <section class="leads-grid" id="applicationsGrid"></section>
+    </div>
+    <div id="visitorsSection" style="display:none">
+      <div class="controls-row">
+        <div class="visitor-periods" id="visitorPeriods">
+          <button class="btn" type="button" data-period="today">Today</button>
+          <button class="btn" type="button" data-period="7d">7 days</button>
+          <button class="btn active-period" type="button" data-period="30d">30 days</button>
+          <button class="btn" type="button" data-period="all">All</button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" class="search-input" id="visitorSearch" placeholder="Search page, city, device, IP..." />
+          <a class="btn" id="visitorCsv" href="/api/admin/analytics.csv?period=30d">⬇ CSV</a>
+        </div>
+      </div>
+      <div id="visitorEmpty"></div>
+      <section class="visitor-cards" id="visitorCards"></section>
+      <section class="visitor-panel" style="margin-bottom:18px">
+        <h3>Visits <span style="color:#94a3b8;font-size:.78rem;font-weight:600">(Pakistan time)</span></h3>
+        <div class="visitor-chart" id="visitorChart"></div>
+      </section>
+      <section class="visitor-panels" id="visitorPanels"></section>
+      <section class="visitor-panel" style="margin-top:18px">
+        <div class="controls-row" style="margin-bottom:12px">
+          <h3>Recent visits</h3>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn" id="visitorPrev" type="button">←</button>
+            <span id="visitorPageInfo" style="color:#94a3b8;font-size:.84rem"></span>
+            <button class="btn" id="visitorNext" type="button">→</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="visitor-table">
+            <thead><tr><th>Time</th><th>Page</th><th>Location</th><th>Device</th><th>Browser</th><th>From</th><th>IP</th><th>Stayed</th><th>Scroll</th></tr></thead>
+            <tbody id="visitorRecent"></tbody>
+          </table>
+        </div>
+        <p style="color:#94a3b8;font-size:.8rem;margin-top:14px;line-height:1.6">
+          Visitors are anonymous: a visit never reveals a name, phone number, or email.
+          City is approximate, IPs are masked, bots and your own admin visits are not counted,
+          and data is kept for 180 days.
+        </p>
+      </section>
     </div>
   </main>
 
@@ -354,15 +418,19 @@
       tabLeads.classList.toggle('active', which === 'leads');
       tabApplications.classList.toggle('active', which === 'applications');
       document.getElementById('tabJobs').classList.toggle('active', which === 'jobs');
+      document.getElementById('tabVisitors').classList.toggle('active', which === 'visitors');
       leadsSection.style.display = which === 'leads' ? 'block' : 'none';
       applicationsSection.style.display = which === 'applications' ? 'block' : 'none';
       document.getElementById('jobsSection').style.display = which === 'jobs' ? 'block' : 'none';
+      document.getElementById('visitorsSection').style.display = which === 'visitors' ? 'block' : 'none';
       if (which === 'applications') fetchApplications();
       if (which === 'jobs') fetchJobsAdmin();
+      if (which === 'visitors') fetchVisitors();
     };
     tabLeads.addEventListener('click', () => switchTab('leads'));
     tabApplications.addEventListener('click', () => switchTab('applications'));
     document.getElementById('tabJobs').addEventListener('click', () => switchTab('jobs'));
+    document.getElementById('tabVisitors').addEventListener('click', () => switchTab('visitors'));
 
     const renderApplications = (list) => {
       appTotalCount.textContent = list.length;
@@ -558,7 +626,114 @@
       }
     });
 
-    refreshBtn.addEventListener('click', () => { fetchLeads(); fetchApplications(); fetchJobsAdmin(); });
+        // ---------- Visitors analytics ----------
+    let visitorPeriod = '30d';
+    let visitorPage = 1;
+    let visitorPages = 1;
+    let visitorTimer = null;
+
+    const prettyEvent = (s) => String(s || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const prettyTime = (sec) => sec >= 60 ? Math.floor(sec / 60) + 'm ' + (sec % 60) + 's' : sec + 's';
+
+    const renderVisitors = (d) => {
+      const c = d.cards || {};
+      document.getElementById('visitorEmpty').innerHTML = d.hasData ? '' :
+        '<div class="empty-state" style="margin-bottom:18px">No visitor data yet. Tracking starts now — real visitors will appear here after the website is live and people open it.</div>';
+
+      const cards = [
+        ['🟢 Live now', c.live], ['Today', c.today], ['Yesterday', c.yesterday],
+        ['Visits', c.visits], ['Unique visitors', c.unique], ['Sessions', c.sessions],
+        ['Avg. time', prettyTime(Number(c.avgSeconds) || 0)], ['Returning', c.returning],
+        ['WhatsApp clicks', c.whatsapp], ['Form submits', c.forms]
+      ];
+      document.getElementById('visitorCards').innerHTML = cards.map(([label, value]) =>
+        `<div class="visitor-card"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value ?? 0)}</strong></div>`
+      ).join('');
+
+      const chart = d.chart || [];
+      const max = Math.max(1, ...chart.map((x) => Number(x.count) || 0));
+      document.getElementById('visitorChart').innerHTML = chart.map((x) => `
+        <div class="visitor-bar" title="${escapeHtml(x.label)}: ${escapeHtml(x.count)} visits">
+          <i style="height:${Math.max(3, Math.round(((Number(x.count) || 0) / max) * 100))}%"></i>
+          <span>${escapeHtml(x.label)}</span>
+        </div>`).join('');
+
+      const t = d.tops || {};
+      const panels = [
+        ['Top pages', t.pages], ['Countries', t.countries], ['Cities', t.cities],
+        ['Devices', t.devices], ['Browsers', t.browsers], ['Operating systems', t.os],
+        ['Came from', t.referrers], ['Ad campaigns (UTM)', t.campaigns],
+        ['Languages', t.languages], ['Busy hours', t.hours],
+        ['Button clicks', (t.events || []).map((x) => ({ name: prettyEvent(x.name), count: x.count }))]
+      ];
+      document.getElementById('visitorPanels').innerHTML = panels.map(([title, list]) => `
+        <div class="visitor-panel"><h3>${escapeHtml(title)}</h3>
+          ${(list || []).length ? list.map((x) => {
+            const top = Math.max(1, ...list.map((y) => Number(y.count) || 0));
+            return `<div class="visitor-row"><span>${escapeHtml(x.name)}</span><b>${escapeHtml(x.count)}</b>
+              <i style="width:${Math.round(((Number(x.count) || 0) / top) * 100)}%"></i></div>`;
+          }).join('') : '<p style="color:#94a3b8;font-size:.84rem">No data yet.</p>'}
+        </div>`).join('');
+
+      const recent = d.recent || [];
+      document.getElementById('visitorRecent').innerHTML = recent.length ? recent.map((r) => `
+        <tr>
+          <td>${escapeHtml(new Date(r.ts).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>
+          <td>${escapeHtml(r.page)}</td>
+          <td>${escapeHtml([r.city, r.region, r.country].filter((x) => x && x !== 'Unknown').join(', ') || 'Unknown')}</td>
+          <td>${escapeHtml(r.device)}</td>
+          <td>${escapeHtml(r.browser)} · ${escapeHtml(r.os)}</td>
+          <td>${escapeHtml(r.referrer)}</td>
+          <td>${escapeHtml(r.maskedIp)}</td>
+          <td>${escapeHtml(r.duration ? prettyTime(r.duration) : '—')}</td>
+          <td>${escapeHtml(r.scroll ? r.scroll + '%' : '—')}</td>
+        </tr>`).join('') :
+        '<tr><td colspan="9" style="color:#94a3b8;text-align:center;padding:24px">No visits in this period.</td></tr>';
+
+      visitorPage = d.page || 1;
+      visitorPages = d.pages || 1;
+      document.getElementById('visitorPageInfo').textContent =
+        'Page ' + visitorPage + ' / ' + visitorPages + ' · ' + (d.recentTotal || 0) + ' visits';
+      document.getElementById('visitorCsv').href = '/api/admin/analytics.csv?period=' + encodeURIComponent(visitorPeriod);
+    };
+
+    const fetchVisitors = async () => {
+      try {
+        const q = document.getElementById('visitorSearch').value.trim();
+        const res = await fetch('/api/admin/analytics?period=' + encodeURIComponent(visitorPeriod) +
+          '&page=' + visitorPage + '&q=' + encodeURIComponent(q), {
+          headers: { 'x-stacklivo-admin': '1' }
+        });
+        if (res.status === 401) { location.href = '/admin-login.html'; return; }
+        if (!res.ok) throw new Error('load failed');
+        renderVisitors(await res.json());
+      } catch {
+        document.getElementById('visitorEmpty').innerHTML =
+          '<div class="empty-state" style="margin-bottom:18px">Visitor data could not be loaded. Check that the database is connected, then refresh.</div>';
+      }
+    };
+
+    document.getElementById('visitorPeriods').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-period]');
+      if (!btn) return;
+      visitorPeriod = btn.dataset.period;
+      visitorPage = 1;
+      document.querySelectorAll('#visitorPeriods .btn').forEach((b) =>
+        b.classList.toggle('active-period', b === btn));
+      fetchVisitors();
+    });
+    document.getElementById('visitorSearch').addEventListener('input', () => {
+      clearTimeout(visitorTimer);
+      visitorTimer = setTimeout(() => { visitorPage = 1; fetchVisitors(); }, 350);
+    });
+    document.getElementById('visitorPrev').addEventListener('click', () => {
+      if (visitorPage > 1) { visitorPage--; fetchVisitors(); }
+    });
+    document.getElementById('visitorNext').addEventListener('click', () => {
+      if (visitorPage < visitorPages) { visitorPage++; fetchVisitors(); }
+    });
+
+    refreshBtn.addEventListener('click', () => { fetchLeads(); fetchApplications(); fetchJobsAdmin(); if (document.getElementById('visitorsSection').style.display !== 'none') fetchVisitors(); });
     logoutBtn.addEventListener('click', async () => {
       await fetch('/api/admin/logout', { method: 'POST', headers: { 'x-stacklivo-admin': '1' } });
       location.href = '/admin-login.html';

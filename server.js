@@ -7,6 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 const { pool, initDB } = require('./db');
+const { registerAnalytics } = require('./analytics');
 
 const app = express();
 app.set('trust proxy', 1); // Required for Vercel & rate-limiting
@@ -208,6 +209,7 @@ const BROWSER_JS = new Set([
   'footer.js',
   'script.js',
   'site-search.js',
+  'tracker.js',
   'web-dev.js'
 ]);
 const PUBLIC_FILES = new Set(['robots.txt', 'sitemap.xml', 'manifest.json']);
@@ -421,6 +423,17 @@ const requireAdmin = (req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
   next();
 };
+
+// Visitor analytics (tracker + admin Visitors dashboard)
+registerAnalytics(app, {
+  pool,
+  initDB,
+  requireAdmin,
+  adminLimiter,
+  rateLimit,
+  adminSession,
+  secret: ADMIN_PASSWORD
+});
 
 app.get('/api/admin/leads', adminLimiter, requireAdmin, async (req, res) => {
   try {
