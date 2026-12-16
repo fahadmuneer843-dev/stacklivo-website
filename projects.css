@@ -1,0 +1,37 @@
+/* Projects page — small additions only. The design itself is the site's
+   existing web-dev.css (navbar, hero, cards, buttons, CTA). */
+.project-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: -14px 0 34px;
+}
+.project-filter {
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0a1433;
+  background: #ffffff;
+  border: 1px solid #dbe7fb;
+  border-radius: 999px;
+  padding: 9px 20px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.project-filter:hover { border-color: #1565f5; transform: translateY(-1px); }
+.project-filter.active {
+  background: linear-gradient(135deg, #257cff 0%, #0d5be6 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(21, 101, 245, 0.35);
+}
+.project-open { margin-top: 18px; }
+.project-grid-3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1020px) {
+  .project-grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 680px) {
+  .project-grid-3 { grid-template-columns: 1fr; }
+  .project-filter { padding: 8px 15px; font-size: 0.82rem; }
+}
