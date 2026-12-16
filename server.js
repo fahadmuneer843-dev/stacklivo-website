@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const multer = require('multer');
 const { pool, initDB } = require('./db');
 const { registerAnalytics } = require('./analytics');
+const { registerEmail } = require('./email-subscribe');
 
 const app = express();
 app.set('trust proxy', 1); // Required for Vercel & rate-limiting
@@ -209,6 +210,7 @@ const BROWSER_JS = new Set([
   'footer.js',
   'script.js',
   'site-search.js',
+  'sw.js', // service worker: push banners (was blocked, so it never loaded)
   'tracker.js',
   'web-dev.js'
 ]);
@@ -434,6 +436,9 @@ registerAnalytics(app, {
   adminSession,
   secret: ADMIN_PASSWORD
 });
+
+// Email subscribers + admin notifications (Brevo/Resend, see EMAIL-SETUP.md)
+registerEmail(app, { pool, initDB, requireAdmin, adminLimiter, rateLimit });
 
 app.get('/api/admin/leads', adminLimiter, requireAdmin, async (req, res) => {
   try {

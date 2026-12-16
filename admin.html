@@ -221,6 +221,7 @@
       <button class="tab-btn" id="tabApplications" type="button">🧑‍💼 Career Applications</button>
       <button class="tab-btn" id="tabJobs" type="button">💼 Manage Jobs</button>
       <button class="tab-btn" id="tabVisitors" type="button">📊 Visitors</button>
+      <button class="tab-btn" id="tabSubscribers" type="button">✉️ Subscribers</button>
     </div>
 
     <div id="leadsSection">
@@ -303,6 +304,50 @@
           City is approximate, IPs are masked, bots and your own admin visits are not counted,
           and data is kept for 180 days.
         </p>
+      </section>
+    </div>
+    <div id="subscribersSection" style="display:none">
+      <section class="visitor-cards" id="subscriberCards"></section>
+      <div id="subscriberNotice"></div>
+      <section class="visitor-panel" style="margin-bottom:18px">
+        <h3>Send a notification</h3>
+        <p style="color:#94a3b8;font-size:.84rem;line-height:1.6;margin-bottom:14px">
+          Every active subscriber gets the email, and people who tapped Allow also get a banner on top of their phone or PC. Each email has its own unsubscribe link.
+        </p>
+        <form id="sendEmailForm">
+          <input class="search-input" style="max-width:none;width:100%;margin-bottom:12px" id="emailSubject" maxlength="150" placeholder="Subject (for example: New project launched)" required />
+          <textarea class="search-input" style="max-width:none;width:100%;margin-bottom:12px" id="emailMessage" rows="5" maxlength="5000" placeholder="Your message..." required></textarea>
+          <input class="search-input" style="max-width:none;width:100%;margin-bottom:14px" id="emailLink" placeholder="Link (optional, full https address)" />
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <button class="btn" id="sendEmailBtn" type="submit" style="background:linear-gradient(135deg,#1d74ff,#0b5ce5);border-color:transparent;color:#fff;">✉️ Send to all subscribers</button>
+            <span id="sendEmailInfo" style="color:#94a3b8;font-size:.84rem"></span>
+          </div>
+          <div id="sendEmailResult" style="margin-top:12px;font-size:.86rem;line-height:1.6"></div>
+        </form>
+      </section>
+      <div class="controls-row">
+        <div class="stat-pill">Subscribers: <strong id="subscriberCount">0</strong></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <select class="status-select" id="subscriberStatus">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="unsubscribed">Unsubscribed</option>
+          </select>
+          <input type="text" class="search-input" id="subscriberSearch" placeholder="Search email or page..." />
+          <a class="btn" id="subscriberCsv" href="/api/admin/subscribers.csv">⬇ CSV</a>
+        </div>
+      </div>
+      <section class="visitor-panel">
+        <div style="overflow-x:auto">
+          <table class="visitor-table" style="min-width:640px">
+            <thead><tr><th>Email</th><th>Status</th><th>Subscribed</th><th>From page</th><th></th></tr></thead>
+            <tbody id="subscriberRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="visitor-panel" style="margin-top:18px">
+        <h3>Sent notifications</h3>
+        <div id="campaignRows"></div>
       </section>
     </div>
   </main>
@@ -419,18 +464,22 @@
       tabApplications.classList.toggle('active', which === 'applications');
       document.getElementById('tabJobs').classList.toggle('active', which === 'jobs');
       document.getElementById('tabVisitors').classList.toggle('active', which === 'visitors');
+      document.getElementById('tabSubscribers').classList.toggle('active', which === 'subscribers');
       leadsSection.style.display = which === 'leads' ? 'block' : 'none';
       applicationsSection.style.display = which === 'applications' ? 'block' : 'none';
       document.getElementById('jobsSection').style.display = which === 'jobs' ? 'block' : 'none';
       document.getElementById('visitorsSection').style.display = which === 'visitors' ? 'block' : 'none';
+      document.getElementById('subscribersSection').style.display = which === 'subscribers' ? 'block' : 'none';
       if (which === 'applications') fetchApplications();
       if (which === 'jobs') fetchJobsAdmin();
       if (which === 'visitors') fetchVisitors();
+      if (which === 'subscribers') fetchSubscribers();
     };
     tabLeads.addEventListener('click', () => switchTab('leads'));
     tabApplications.addEventListener('click', () => switchTab('applications'));
     document.getElementById('tabJobs').addEventListener('click', () => switchTab('jobs'));
     document.getElementById('tabVisitors').addEventListener('click', () => switchTab('visitors'));
+    document.getElementById('tabSubscribers').addEventListener('click', () => switchTab('subscribers'));
 
     const renderApplications = (list) => {
       appTotalCount.textContent = list.length;
@@ -733,7 +782,139 @@
       if (visitorPage < visitorPages) { visitorPage++; fetchVisitors(); }
     });
 
-    refreshBtn.addEventListener('click', () => { fetchLeads(); fetchApplications(); fetchJobsAdmin(); if (document.getElementById('visitorsSection').style.display !== 'none') fetchVisitors(); });
+
+    // ---------- Email subscribers ----------
+    let subscriberTimer = null;
+    let subscriberActive = 0;
+    let emailConfigured = false;
+    let pushDeviceCount = 0;
+
+    const subscriberQuery = () => {
+      const q = document.getElementById('subscriberSearch').value.trim();
+      const status = document.getElementById('subscriberStatus').value;
+      return '?q=' + encodeURIComponent(q) + '&status=' + encodeURIComponent(status);
+    };
+
+    const renderSubscribers = (d) => {
+      const s = d.stats || {};
+      subscriberActive = Number(s.active) || 0;
+      emailConfigured = !!(d.email && d.email.configured);
+      pushDeviceCount = Number(d.pushDevices) || 0;
+      document.getElementById('subscriberCards').innerHTML = [
+        ['Total subscribers', s.total], ['Active', s.active], ['Unsubscribed', s.unsubscribed],
+        ['Notification devices', pushDeviceCount]
+      ].map(([label, value]) =>
+        `<div class="visitor-card"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value ?? 0)}</strong></div>`
+      ).join('');
+      document.getElementById('subscriberNotice').innerHTML = emailConfigured ? '' :
+        '<div class="empty-state" style="margin-bottom:18px;text-align:left">⚠️ Email sending is not set up yet. ' +
+        (pushDeviceCount ? 'Phone/PC banner notifications still work. ' : 'Subscribing and this list already work. ') +
+        'Missing in .env: ' + escapeHtml(((d.email || {}).missing || []).join(', ')) +
+        '. Follow EMAIL-SETUP.md, restart the server, then refresh.</div>';
+      const canSend = emailConfigured || pushDeviceCount > 0;
+      document.getElementById('sendEmailBtn').disabled = !canSend;
+      document.getElementById('sendEmailBtn').style.opacity = canSend ? '1' : '.5';
+      document.getElementById('sendEmailInfo').textContent =
+        (emailConfigured ? 'Email to ' + subscriberActive + ' active subscriber' +
+          (subscriberActive === 1 ? '' : 's') + ' via ' + d.email.provider + ', plus ' : 'Banner only: ') +
+        pushDeviceCount + ' notification device' + (pushDeviceCount === 1 ? '' : 's') + '.';
+
+      const list = d.subscribers || [];
+      document.getElementById('subscriberCount').textContent = list.length;
+      document.getElementById('subscriberRows').innerHTML = list.length ? list.map((r) => `
+        <tr>
+          <td>${escapeHtml(r.email)}</td>
+          <td style="color:${r.status === 'active' ? '#4ade80' : '#f87171'}">${escapeHtml(r.status)}</td>
+          <td>${escapeHtml(new Date(r.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td>
+          <td>${escapeHtml(r.sourcePage || '/')}</td>
+          <td><button class="btn btn-danger" type="button" data-delete-subscriber="${escapeHtml(r.id)}">Delete</button></td>
+        </tr>`).join('') :
+        '<tr><td colspan="5" style="color:#94a3b8;text-align:center;padding:24px">No subscribers yet. People who subscribe in the website footer will appear here.</td></tr>';
+      document.getElementById('subscriberCsv').href = '/api/admin/subscribers.csv' + subscriberQuery();
+
+      const campaigns = d.campaigns || [];
+      document.getElementById('campaignRows').innerHTML = campaigns.length ? campaigns.map((c) => `
+        <div style="padding:10px 0;border-bottom:1px solid rgba(148,163,184,.09);font-size:.86rem;line-height:1.6">
+          <strong>${escapeHtml(c.subject)}</strong>
+          <span style="color:#94a3b8"> · ${escapeHtml(new Date(c.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Karachi' }))}
+          · ${escapeHtml(c.provider)} · email ${escapeHtml(c.sent)}/${escapeHtml(c.recipients)}${c.failed ? ' · email failed ' + escapeHtml(c.failed) : ''} · banner ${escapeHtml(c.pushSent || 0)}/${escapeHtml(c.pushDevices || 0)}${c.pushFailed ? ' · banner failed ' + escapeHtml(c.pushFailed) : ''}</span>
+          ${(c.failures || []).length ? `<div style="color:#f87171">${c.failures.map((f) => escapeHtml(f.email + ' (' + f.error + ')')).join(', ')}</div>` : ''}
+        </div>`).join('') :
+        '<p style="color:#94a3b8;font-size:.84rem">No notifications sent yet.</p>';
+    };
+
+    const fetchSubscribers = async () => {
+      try {
+        const res = await fetch('/api/admin/subscribers' + subscriberQuery(), {
+          headers: { 'x-stacklivo-admin': '1' }
+        });
+        if (res.status === 401) { location.href = '/admin-login.html'; return; }
+        if (!res.ok) throw new Error('load failed');
+        renderSubscribers(await res.json());
+      } catch {
+        document.getElementById('subscriberNotice').innerHTML =
+          '<div class="empty-state" style="margin-bottom:18px">Subscribers could not be loaded. Check that the database is connected, then refresh.</div>';
+      }
+    };
+
+    document.getElementById('subscriberSearch').addEventListener('input', () => {
+      clearTimeout(subscriberTimer);
+      subscriberTimer = setTimeout(fetchSubscribers, 350);
+    });
+    document.getElementById('subscriberStatus').addEventListener('change', fetchSubscribers);
+    document.getElementById('subscriberRows').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-delete-subscriber]');
+      if (!btn || !confirm('Delete this subscriber?')) return;
+      const res = await fetch('/api/admin/subscribers/' + btn.dataset.deleteSubscriber, {
+        method: 'DELETE', headers: { 'x-stacklivo-admin': '1' }
+      });
+      if (res.ok) fetchSubscribers(); else alert('The subscriber could not be deleted.');
+    });
+
+    document.getElementById('sendEmailForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const result = document.getElementById('sendEmailResult');
+      if (!emailConfigured && !pushDeviceCount) { result.textContent = 'Email sending is not set up yet and no device has notifications on. See EMAIL-SETUP.md.'; return; }
+      if (!subscriberActive && !pushDeviceCount) { result.textContent = 'There are no active subscribers yet.'; return; }
+      if (!confirm('Send this notification? ' +
+        (emailConfigured ? 'Email to ' + subscriberActive + ' active subscriber' + (subscriberActive === 1 ? '' : 's') + ', plus ' : 'Banner only: ') +
+        pushDeviceCount + ' notification device' + (pushDeviceCount === 1 ? '' : 's') + '.')) return;
+      const btn = document.getElementById('sendEmailBtn');
+      btn.disabled = true;
+      result.style.color = '#94a3b8';
+      result.textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/admin/subscribers/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-stacklivo-admin': '1' },
+          body: JSON.stringify({
+            subject: document.getElementById('emailSubject').value.trim(),
+            message: document.getElementById('emailMessage').value.trim(),
+            link: document.getElementById('emailLink').value.trim()
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'The notification could not be sent.');
+        const push = data.push || {};
+        result.style.color = (data.failed || push.failed) ? '#fbbf24' : '#4ade80';
+        result.textContent =
+          (data.emailConfigured ? 'Email sent to ' + data.sent + ' of ' + data.recipients + ' subscribers. '
+            : 'Email is not set up, so no email was sent. ') +
+          'Banner sent to ' + (push.sent || 0) + ' of ' + (push.devices || 0) + ' devices.' +
+          (push.failed ? ' Banner failed: ' + push.failed + '.' : '') +
+          (push.removed ? ' Old devices removed: ' + push.removed + '.' : '') +
+          (data.failed ? ' Email failed: ' + data.failures.map((f) => f.email).join(', ') : '');
+        e.target.reset();
+        fetchSubscribers();
+      } catch (err) {
+        result.style.color = '#f87171';
+        result.textContent = err.message;
+      } finally {
+        btn.disabled = !(emailConfigured || pushDeviceCount > 0);
+      }
+    });
+
+    refreshBtn.addEventListener('click', () => { fetchLeads(); fetchApplications(); fetchJobsAdmin(); if (document.getElementById('visitorsSection').style.display !== 'none') fetchVisitors(); if (document.getElementById('subscribersSection').style.display !== 'none') fetchSubscribers(); });
     logoutBtn.addEventListener('click', async () => {
       await fetch('/api/admin/logout', { method: 'POST', headers: { 'x-stacklivo-admin': '1' } });
       location.href = '/admin-login.html';
