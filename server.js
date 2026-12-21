@@ -792,6 +792,10 @@ const cleanAnnouncement = (body) => ({
   text: String(body.text || '').trim().slice(0, 2000),
   button_text: String(body.button_text || '').trim().slice(0, 60),
   button_link: cleanHttpUrl(body.button_link),
+  photo_zoom: Math.min(200, Math.max(100, Math.round(Number(body.photo_zoom) || 100))),
+  photo_x: Math.min(100, Math.max(0, body.photo_x === '' || body.photo_x == null ? 50 : Math.round(Number(body.photo_x)) || 0)),
+  photo_y: Math.min(100, Math.max(0, body.photo_y === '' || body.photo_y == null ? 50 : Math.round(Number(body.photo_y)) || 0)),
+  photo_fit: body.photo_fit === 'cover' ? 'cover' : 'contain',
   active: body.active === '0' || body.active === 0 || body.active === false ? 0 : 1
 });
 
@@ -803,7 +807,11 @@ const publicAnnouncement = (row) => {
   const video_url = row.video_name ? `/api/announcement/media/${row.video_name}` : (row.video_url || (['video','youtube'].includes(row.media_type) ? legacyUrl : ''));
   return { id: row.id, heading: row.heading || '', subtitle: row.subtitle || '', title: row.title || '', text: row.text || '',
     button_text: row.button_text || '', button_link: row.button_link || '',
-    photo_url, video_type, video_url,
+    photo_url, photo_zoom: Math.min(200, Math.max(100, Number(row.photo_zoom) || 100)),
+    photo_x: row.photo_x == null ? 50 : Math.min(100, Math.max(0, Number(row.photo_x))),
+    photo_y: row.photo_y == null ? 50 : Math.min(100, Math.max(0, Number(row.photo_y))),
+    photo_fit: row.photo_fit === 'cover' ? 'cover' : 'contain',
+    video_type, video_url,
     media_type: photo_url ? 'image' : video_type, media_url: photo_url || video_url,
     active: !!row.active, created_at: row.created_at, updated_at: row.updated_at };
 };
@@ -946,6 +954,7 @@ const saveAnnouncement = async (req, res) => {
       media_type: media.type, media_url: media.url, media_name: media.name,
       media_mime: media.mime, media_data: media.data,
       photo_url: photo.url, photo_name: photo.name, photo_mime: photo.mime, photo_data: photo.data,
+      photo_zoom: ann.photo_zoom, photo_x: ann.photo_x, photo_y: ann.photo_y, photo_fit: ann.photo_fit,
       video_type: video.type, video_url: video.url, video_name: video.name,
       video_mime: video.mime, video_data: video.data,
       active: ann.active, created_at: existing ? existing.created_at : now, updated_at: now

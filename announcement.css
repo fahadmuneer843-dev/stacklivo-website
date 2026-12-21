@@ -15,7 +15,7 @@
 .ann-subtitle{color:#5b7aa6;line-height:1.55;margin:0 auto;font-size:.98rem;max-width:700px}
 .ann-inner{position:relative;z-index:1;display:flex;flex-direction:column;gap:0;margin-top:24px;background:rgba(255,255,255,.88);border:1px solid #d3e5fb;border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(96,165,250,.18)}
 .ann-media-stack{display:flex;flex-direction:column;background:#fff}.ann-video-wrap{background:#dbeafe}
-.ann-photo{width:100%;aspect-ratio:16/8.2;max-height:430px;display:block;object-fit:cover;border:0;background:#dbeafe}.ann-video,.ann-frame{width:100%;aspect-ratio:16/9;max-height:420px;display:block;object-fit:cover;border:0;background:#dbeafe}
+.ann-photo-wrap{width:100%;aspect-ratio:16/8.2;max-height:430px;overflow:hidden;background:linear-gradient(150deg,#eaf4ff,#bfdbfe)}.ann-photo{width:100%;height:100%;display:block;object-fit:contain;object-position:center;background:transparent;border:0}.ann-photo.ann-placeholder{aspect-ratio:16/8.2}.ann-video,.ann-frame{width:100%;aspect-ratio:16/9;max-height:420px;display:block;object-fit:cover;object-position:center top;border:0;background:#dbeafe}
 .ann-placeholder{display:flex;aspect-ratio:16/8.2;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(150deg,#eaf4ff,#bfdbfe);color:#1d74ff}
 .ann-placeholder span{font-size:5rem;font-weight:900;color:#38b6ff;line-height:1}
 .ann-right{padding:22px 28px 24px;display:flex;flex-direction:column;background:linear-gradient(180deg,#ffffff,#eef6ff)}
@@ -32,5 +32,5 @@
 .ann-footer span{padding:2px 26px}
 .ann-footer span+span{border-left:1px solid #bcd7fb}
 .ann-preview .ann-card{width:100%;max-height:none;transform:none}
-@media(max-width:760px){.ann-card{padding:24px 16px 16px;border-radius:20px}.ann-photo{aspect-ratio:16/10}.ann-video,.ann-frame{aspect-ratio:16/9}.ann-right{padding:20px}.ann-title{font-size:1.3rem}.ann-footer span{padding:4px 10px;border:0!important;font-size:.82rem}.ann-actions{flex-direction:column;align-items:stretch}.ann-watch,.ann-btn{justify-content:center;text-align:center}}
+@media(max-width:760px){.ann-card{padding:24px 16px 16px;border-radius:20px}.ann-photo-wrap{aspect-ratio:16/10}.ann-photo.ann-placeholder{aspect-ratio:16/10}.ann-video,.ann-frame{aspect-ratio:16/9}.ann-right{padding:20px}.ann-title{font-size:1.3rem}.ann-footer span{padding:4px 10px;border:0!important;font-size:.82rem}.ann-actions{flex-direction:column;align-items:stretch}.ann-watch,.ann-btn{justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){.ann-overlay,.ann-card{transition:none}}

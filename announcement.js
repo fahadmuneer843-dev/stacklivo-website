@@ -29,8 +29,13 @@
   }
   function photoHtml(a) {
     var url = safeUrl(a.photo_url || (a.media_type === 'image' ? a.media_url : ''));
-    if (url) return '<img class="ann-photo" src="' + esc(url) + '" alt="">';
-    return '<div class="ann-photo ann-placeholder"><span>S</span><strong>Stacklivo Solution</strong></div>';
+    if (!url) return '<div class="ann-photo ann-placeholder"><span>S</span><strong>Stacklivo Solution</strong></div>';
+    var zoom = Math.min(200, Math.max(100, Number(a.photo_zoom) || 100));
+    var x = a.photo_x == null ? 50 : Math.min(100, Math.max(0, Number(a.photo_x)));
+    var y = a.photo_y == null ? 50 : Math.min(100, Math.max(0, Number(a.photo_y)));
+    var fit = a.photo_fit === 'cover' ? 'cover' : 'contain';
+    return '<div class="ann-photo-wrap"><img class="ann-photo" src="' + esc(url) + '" alt="" style="object-fit:' + fit +
+      ';object-position:' + x + '% ' + y + '%;transform:scale(' + (zoom / 100) + ');transform-origin:' + x + '% ' + y + '%"></div>';
   }
   function videoHtml(a) {
     var type = a.video_type || (a.media_type === 'video' || a.media_type === 'youtube' ? a.media_type : 'none');

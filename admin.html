@@ -204,7 +204,7 @@
     .visitor-table th { text-align:left; color:#94a3b8; padding:10px; border-bottom:1px solid rgba(148,163,184,.18); }
     .visitor-table td { padding:10px; border-bottom:1px solid rgba(148,163,184,.09); color:#e2e8f0; }
   </style>
-  <link rel="stylesheet" href="announcement.css?v=5">
+  <link rel="stylesheet" href="announcement.css?v=6">
 </head>
 <body>
   <main class="dashboard" id="dashboard" style="display:block">
@@ -396,6 +396,28 @@
         <label id="annRemoveVideoWrap" style="display:none;color:#fca5a5;font-size:.88rem;margin-top:8px">
           <input type="checkbox" id="annRemoveVideo" /> Mojooda video hata do
         </label>
+        <div style="margin-top:16px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);border-radius:14px;padding:16px">
+          <h4 style="color:#7dd3fc;margin:0 0 6px">✂️ Photo Adjust / Crop — face kat raha ho to yahan se theek karein</h4>
+          <p style="color:#94a3b8;font-size:.84rem;margin:0 0 12px">Slider ghumate hi neeche preview mein photo live badlegi. <strong>Full Photo</strong> mein poori photo dikhegi, face nahi katega.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;color:#cbd5e1;font-size:.88rem">
+            <label>Photo style
+              <select class="status-select" id="annPhotoFit" style="display:block;width:100%;margin-top:8px">
+                <option value="contain">🖼 Full Photo — poori photo, face nahi katega</option>
+                <option value="cover">✂️ Fill / Crop — frame bhar jayega, kinare kat sakte hain</option>
+              </select>
+            </label>
+            <label>🔍 Photo Zoom: <strong id="annPhotoZoomVal" style="color:#7dd3fc">100%</strong>
+              <input type="range" id="annPhotoZoom" min="100" max="200" step="1" value="100" style="display:block;width:100%;margin-top:12px;accent-color:#38b6ff" />
+            </label>
+            <label>↔️ Left — Right: <strong id="annPhotoXVal" style="color:#7dd3fc">50%</strong>
+              <input type="range" id="annPhotoX" min="0" max="100" step="1" value="50" style="display:block;width:100%;margin-top:12px;accent-color:#38b6ff" />
+            </label>
+            <label>↕️ Up — Down: <strong id="annPhotoYVal" style="color:#7dd3fc">50%</strong>
+              <input type="range" id="annPhotoY" min="0" max="100" step="1" value="50" style="display:block;width:100%;margin-top:12px;accent-color:#38b6ff" />
+            </label>
+          </div>
+          <button class="btn" type="button" id="annPhotoReset" style="margin-top:12px">↩ Reset — Full Photo, Zoom 100%</button>
+        </div>
         <div id="annPreview" style="margin-top:16px"></div>
         <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
           <button class="btn" type="button" id="annPreviewBtn">👁 Preview</button>
@@ -1033,6 +1055,25 @@
       } catch { annGrid.innerHTML = '<p style="color:#fca5a5">Announcements load nahi ho sakin.</p>'; }
     };
 
+    const annCrop = () => ({
+      photo_fit: document.getElementById('annPhotoFit').value === 'cover' ? 'cover' : 'contain',
+      photo_zoom: Number(document.getElementById('annPhotoZoom').value) || 100,
+      photo_x: Number(document.getElementById('annPhotoX').value),
+      photo_y: Number(document.getElementById('annPhotoY').value)
+    });
+    const applyAnnCropPreview = () => {
+      const c = annCrop();
+      document.getElementById('annPhotoZoomVal').textContent = c.photo_zoom + '%';
+      document.getElementById('annPhotoXVal').textContent = c.photo_x + '%';
+      document.getElementById('annPhotoYVal').textContent = c.photo_y + '%';
+      const img = document.querySelector('#annPreview img.ann-photo');
+      if (img) {
+        img.style.objectFit = c.photo_fit;
+        img.style.objectPosition = c.photo_x + '% ' + c.photo_y + '%';
+        img.style.transform = 'scale(' + (c.photo_zoom / 100) + ')';
+        img.style.transformOrigin = c.photo_x + '% ' + c.photo_y + '%';
+      }
+    };
     const openAnnForm = (a) => {
       annForm.style.display = 'block';
       document.getElementById('annFormTitle').textContent = a ? 'Edit Announcement' : 'New Announcement';
@@ -1052,6 +1093,10 @@
       document.getElementById('annRemoveVideo').checked = false;
       document.getElementById('annRemovePhotoWrap').style.display = a && a.photo_url ? 'block' : 'none';
       document.getElementById('annRemoveVideoWrap').style.display = a && a.video_url ? 'block' : 'none';
+      document.getElementById('annPhotoFit').value = a && a.photo_fit === 'cover' ? 'cover' : 'contain';
+      document.getElementById('annPhotoZoom').value = a && a.photo_zoom ? a.photo_zoom : 100;
+      document.getElementById('annPhotoX').value = a && a.photo_x != null ? a.photo_x : 50;
+      document.getElementById('annPhotoY').value = a && a.photo_y != null ? a.photo_y : 50;
       document.getElementById('annMsg').textContent = '';
       showAnnPreview(a);
       annForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1078,7 +1123,7 @@
       const subtitle = document.getElementById('annSubtitle').value || 'Stacklivo Solution is proud to announce its official partnership through a Memorandum of Understanding (MoU). Together, we aim to create new opportunities through technology and innovation.';
       const dateStr = new Date(existing && existing.created_at ? Number(existing.created_at) : Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       const toClass = (m, cls) => m ? m.replace('style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px"', 'class="ann-frame"').replace(/<(img|video)([^>]*?)style="[^"]*"/, '<$1$2class="' + cls + '"') : '';
-      const mediaBlock = (photoMedia ? toClass(photoMedia, 'ann-photo') : '<div class="ann-photo ann-placeholder"><span>S</span><strong>Stacklivo Solution</strong></div>')
+      const mediaBlock = (photoMedia ? '<div class="ann-photo-wrap">' + toClass(photoMedia, 'ann-photo') + '</div>' : '<div class="ann-photo ann-placeholder"><span>S</span><strong>Stacklivo Solution</strong></div>')
         + (videoMedia ? '<div class="ann-video-wrap">' + toClass(videoMedia, 'ann-video') + '</div>' : '');
       document.getElementById('annPreview').innerHTML =
         '<div class="ann-preview"><div class="ann-card">' +
@@ -1092,12 +1137,21 @@
         `<span class="ann-btn">${escapeHtml(document.getElementById('annButtonText').value || 'View Details')} →</span></div></div></div>` +
         '<div class="ann-footer"><span>🤝 Stronger Collaboration</span><span>💡 Greater Innovation</span><span>📈 A Bigger Impact</span></div>' +
         '</div></div>';
+      applyAnnCropPreview();
     };
 
     document.getElementById('newAnnBtn').addEventListener('click', () => openAnnForm(null));
     document.getElementById('annFormCancel').addEventListener('click', () => { annForm.style.display = 'none'; });
     document.getElementById('annPreviewBtn').addEventListener('click', () => showAnnPreview(null));
     ['annPhotoFile','annVideoFile'].forEach((id) => document.getElementById(id).addEventListener('change', () => showAnnPreview(null)));
+    ['annPhotoFit','annPhotoZoom','annPhotoX','annPhotoY'].forEach((id) => document.getElementById(id).addEventListener('input', applyAnnCropPreview));
+    document.getElementById('annPhotoReset').addEventListener('click', () => {
+      document.getElementById('annPhotoFit').value = 'contain';
+      document.getElementById('annPhotoZoom').value = 100;
+      document.getElementById('annPhotoX').value = 50;
+      document.getElementById('annPhotoY').value = 50;
+      applyAnnCropPreview();
+    });
 
     annForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1112,6 +1166,9 @@
       fd.append('button_link', document.getElementById('annButtonLink').value.trim());
       fd.append('active', document.getElementById('annActive').value);
       fd.append('photo_url', document.getElementById('annPhotoUrl').value.trim());
+      const crop = annCrop();
+      fd.append('photo_fit', crop.photo_fit); fd.append('photo_zoom', crop.photo_zoom);
+      fd.append('photo_x', crop.photo_x); fd.append('photo_y', crop.photo_y);
       fd.append('video_url', document.getElementById('annVideoUrl').value.trim());
       if (document.getElementById('annRemovePhoto').checked) fd.append('remove_photo', '1');
       if (document.getElementById('annRemoveVideo').checked) fd.append('remove_video', '1');
@@ -1144,6 +1201,8 @@
       fd.append('title', a.title); fd.append('text', a.text);
       fd.append('button_text', a.button_text); fd.append('button_link', a.button_link);
       fd.append('active', a.active ? '0' : '1');
+      fd.append('photo_fit', a.photo_fit || 'contain'); fd.append('photo_zoom', a.photo_zoom || 100);
+      fd.append('photo_x', a.photo_x != null ? a.photo_x : 50); fd.append('photo_y', a.photo_y != null ? a.photo_y : 50);
       await fetch(`/api/admin/announcements/${id}`, { method: 'PUT', headers: { 'x-stacklivo-admin': '1' }, body: fd });
       fetchAnnouncements();
     };

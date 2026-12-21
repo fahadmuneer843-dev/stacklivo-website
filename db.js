@@ -200,6 +200,8 @@ const ANNOUNCEMENT_COLUMNS = {
   media_url: 'VARCHAR(600)', media_name: 'VARCHAR(80)', media_mime: 'VARCHAR(80)',
   media_data: 'LONGBLOB', photo_url: 'VARCHAR(600)', photo_name: 'VARCHAR(80)',
   photo_mime: 'VARCHAR(80)', photo_data: 'LONGBLOB',
+  photo_zoom: 'INT DEFAULT 100', photo_x: 'INT DEFAULT 50',
+  photo_y: 'INT DEFAULT 50', photo_fit: "VARCHAR(10) DEFAULT 'contain'",
   video_type: "VARCHAR(20) DEFAULT 'none'", video_url: 'VARCHAR(600)',
   video_name: 'VARCHAR(80)', video_mime: 'VARCHAR(80)', video_data: 'LONGBLOB',
   active: 'TINYINT DEFAULT 1', created_at: 'BIGINT', updated_at: 'BIGINT'
