@@ -1,0 +1,13 @@
+STACKLIVO - READY WITH YOUR DATA
+================================
+Your .env, leads, applications, jobs and uploads are already inside.
+Nothing to copy.
+
+1. Extract this zip in a NEW empty folder. Do not extract over the old folder.
+2. Open the Stacklivo folder.
+3. In terminal / CMD inside that folder run:  npm install
+4. Then run:  npm start
+5. Open the website address shown in terminal, then press Ctrl+Shift+R.
+
+IMPORTANT: This zip contains your private .env and data.
+Do NOT share this zip with anyone.
