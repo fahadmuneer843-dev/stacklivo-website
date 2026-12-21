@@ -8,7 +8,19 @@
 // MySQL (private key server-side only, never sent to a browser), unless
 // VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY in .env override them.
 // Push needs a live HTTPS website (localhost works for testing).
-const webPush = require('web-push');
+// web-push v4 is ESM-only: a top-level require() crashes the whole
+// server on Vercel (ERR_REQUIRE_ESM, every API 500). Load it lazily
+// with dynamic import(), cached; if it fails, push alone is off and
+// the rest of the site keeps working.
+let webPushPromise = null;
+function loadWebPush() {
+  if (!webPushPromise) {
+    webPushPromise = import('web-push')
+      .then((m) => m.default || m)
+      .catch((err) => { webPushPromise = null; throw err; });
+  }
+  return webPushPromise;
+}
 
 const clean = (v, max) =>
   typeof v === 'string' ? v.replace(/[\0-\x1f\x7f]/g, ' ').trim().slice(0, max) : '';
@@ -62,6 +74,7 @@ function createPush(deps) {
       cachedKeys = { publicKey: rows[0].public_key, privateKey: rows[0].private_key };
       return cachedKeys;
     }
+    const webPush = await loadWebPush();
     const keys = webPush.generateVAPIDKeys();
     // INSERT IGNORE + re-read: two servers starting together keep one pair.
     await pool.query(
@@ -147,6 +160,12 @@ function createPush(deps) {
   async function sendToDevices(devices, content, req) {
     const result = { devices: devices.length, sent: 0, failed: 0, removed: 0 };
     if (!devices.length) return result;
+    let webPush;
+    try { webPush = await loadWebPush(); }
+    catch (err) {
+      console.error('Push unavailable:', err.message);
+      return { devices: devices.length, sent: 0, failed: devices.length, removed: 0 };
+    }
     const keys = await vapidKeys();
     const payload = JSON.stringify({
       title: clean(content.title, 120) || 'Stacklivo Solution',
