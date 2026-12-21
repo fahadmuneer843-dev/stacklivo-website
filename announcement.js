@@ -1,7 +1,10 @@
-/* Stacklivo announcement popup — shows latest active announcement from admin. */
+/* Stacklivo announcement popup — reference design, latest active announcement. */
 (function () {
   'use strict';
-  var KEY = 'stacklivo_announcement_seen';
+  /* Show on EVERY page load while Active. Clear the old once-only key. */
+  try { localStorage.removeItem('stacklivo_announcement_seen'); } catch (e) {}
+  var DEF_HEADING = 'A New Partnership, A Stronger Future!';
+  var DEF_SUB = 'Stacklivo Solution is proud to announce its official partnership through a Memorandum of Understanding (MoU). Together, we aim to create new opportunities through technology and innovation.';
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -13,12 +16,27 @@
       return ['http:', 'https:'].indexOf(u.protocol) >= 0 ? u.href : '';
     } catch (e) { return ''; }
   }
-  function mediaHtml(a) {
-    var url = safeUrl(a.media_url);
-    if (!url) return '';
-    if (a.media_type === 'image') return '<img class="ann-media" src="' + esc(url) + '" alt="">';
-    if (a.media_type === 'video') return '<video class="ann-media" src="' + esc(url) + '" controls playsinline preload="metadata"></video>';
-    if (a.media_type === 'youtube') return '<iframe class="ann-frame" src="' + esc(url) + '" title="Announcement video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  function headingHtml(h) {
+    h = String(h || DEF_HEADING);
+    var i = h.indexOf(',');
+    if (i > 0) return esc(h.slice(0, i + 1)) + ' <span class="ann-blue">' + esc(h.slice(i + 1).trim()) + '</span>';
+    return esc(h);
+  }
+  function dateText(ts) {
+    var d = new Date(Number(ts) || Date.now());
+    if (isNaN(d)) d = new Date();
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function photoHtml(a) {
+    var url = safeUrl(a.photo_url || (a.media_type === 'image' ? a.media_url : ''));
+    if (url) return '<img class="ann-photo" src="' + esc(url) + '" alt="">';
+    return '<div class="ann-photo ann-placeholder"><span>S</span><strong>Stacklivo Solution</strong></div>';
+  }
+  function videoHtml(a) {
+    var type = a.video_type || (a.media_type === 'video' || a.media_type === 'youtube' ? a.media_type : 'none');
+    var url = safeUrl(a.video_url || (type !== 'none' ? a.media_url : ''));
+    if (url && type === 'video') return '<video class="ann-video" src="' + esc(url) + '" controls playsinline preload="metadata"></video>';
+    if (url && type === 'youtube') return '<iframe class="ann-frame" src="' + esc(url) + '" title="Announcement video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
     return '';
   }
   function show(a) {
@@ -27,31 +45,46 @@
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', a.title || 'Announcement');
-    var btn = '';
     var link = safeUrl(a.button_link);
-    if (a.button_text && link) {
-      btn = '<a class="ann-btn" href="' + esc(link) + '"' +
-        (link.indexOf(location.origin) === 0 ? '' : ' target="_blank" rel="noopener"') +
-        '>' + esc(a.button_text) + '</a>';
-    }
+    var btnText = a.button_text || 'View Details';
+    var btn = link
+      ? '<a class="ann-btn" href="' + esc(link) + '"' + (link.indexOf(location.origin) === 0 ? '' : ' target="_blank" rel="noopener"') + '>' + esc(btnText) + ' <span aria-hidden="true">→</span></a>'
+      : '<button class="ann-btn" type="button" data-ann-close>' + esc(btnText) + ' <span aria-hidden="true">→</span></button>';
+    var vid = videoHtml(a); var isVideo = !!vid;
     overlay.innerHTML =
       '<div class="ann-card">' +
       '<button class="ann-close" type="button" aria-label="Close announcement">&times;</button>' +
-      mediaHtml(a) +
-      '<div class="ann-body"><span class="ann-badge">📣 Announcement</span>' +
-      (a.title ? '<h2 class="ann-title">' + esc(a.title) + '</h2>' : '') +
+      '<div class="ann-top"><span class="ann-pill">📣 Announcement</span>' +
+      '<h2 class="ann-heading">' + headingHtml(a.heading) + '</h2>' +
+      '<p class="ann-subtitle">' + esc(a.subtitle || DEF_SUB) + '</p></div>' +
+      '<div class="ann-inner"><div class="ann-media-stack">' + photoHtml(a) + (vid ? '<div class="ann-video-wrap">' + vid + '</div>' : '') + '</div>' +
+      '<div class="ann-right"><span class="ann-date">📅 ' + esc(dateText(a.created_at)) + '</span>' +
+      (a.title ? '<h3 class="ann-title">' + esc(a.title) + '</h3>' : '') +
       (a.text ? '<p class="ann-text">' + esc(a.text) + '</p>' : '') +
-      btn + '</div></div>';
+      '<div class="ann-actions">' +
+      (isVideo ? '<button class="ann-watch" type="button" data-ann-watch><span class="ann-play">▶</span><span>Watch the Ceremony<small>Video</small></span></button>' : '<span class="ann-watch ann-watch-static"><span class="ann-play">🤝</span><span>Official Announcement<small>Stacklivo Solution</small></span></span>') +
+      btn + '</div></div></div>' +
+      '<div class="ann-footer"><span>🤝 Stronger Collaboration</span><span>💡 Greater Innovation</span><span>📈 A Bigger Impact</span></div>' +
+      '</div>';
     document.body.appendChild(overlay);
     requestAnimationFrame(function () { overlay.classList.add('show'); });
     function close() {
-      try { localStorage.setItem(KEY, String(a.id) + ':' + String(a.updated_at)); } catch (e) {}
+      /* Close hides only for this page view; next load/refresh shows again. */
       overlay.classList.remove('show');
       document.removeEventListener('keydown', onKey);
       setTimeout(function () { overlay.remove(); }, 380);
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
     overlay.querySelector('.ann-close').addEventListener('click', close);
+    var cb = overlay.querySelector('[data-ann-close]');
+    if (cb) cb.addEventListener('click', close);
+    var watch = overlay.querySelector('[data-ann-watch]');
+    if (watch) watch.addEventListener('click', function () {
+      var v = overlay.querySelector('video.ann-video');
+      var f = overlay.querySelector('iframe.ann-frame');
+      if (v) { v.play(); v.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      else if (f) { try { var u = new URL(f.src); u.searchParams.set('autoplay', '1'); f.src = u.href; } catch (e) {} f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
     document.addEventListener('keydown', onKey);
   }
@@ -61,9 +94,6 @@
       .then(function (data) {
         var a = data && data.announcement;
         if (!a) return;
-        var seen = '';
-        try { seen = localStorage.getItem(KEY) || ''; } catch (e) {}
-        if (seen === String(a.id) + ':' + String(a.updated_at)) return;
         setTimeout(function () { show(a); }, 800);
       })
       .catch(function () { /* announcement must never break the website */ });

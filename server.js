@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
-const { pool, initDB } = require('./db');
+const { pool, initDB, ensureAnnouncements } = require('./db');
 const { registerAnalytics } = require('./analytics');
 const { registerEmail } = require('./email-subscribe');
 
@@ -41,7 +41,7 @@ app.use((req, res, next) => {
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
       "media-src 'self' https:",
-      "connect-src 'self'",
+      "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
       "frame-src https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com",
       "object-src 'none'",
       "base-uri 'self'",
@@ -731,7 +731,7 @@ app.delete('/api/admin/jobs/:id', adminLimiter, requireAdmin, async (req, res) =
 // =========================================================
 const annUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 50 * 1024 * 1024, files: 1, fields: 10, fieldSize: 8192 }
+  limits: { fileSize: 50 * 1024 * 1024, files: 3, fields: 16, fieldSize: 8192 }
 });
 
 const ANN_IMAGE = {
@@ -786,6 +786,8 @@ const cleanMediaUrl = (v) => {
 };
 
 const cleanAnnouncement = (body) => ({
+  heading: String(body.heading || '').trim().slice(0, 200),
+  subtitle: String(body.subtitle || '').trim().slice(0, 500),
   title: String(body.title || '').trim().slice(0, 150),
   text: String(body.text || '').trim().slice(0, 2000),
   button_text: String(body.button_text || '').trim().slice(0, 60),
@@ -793,25 +795,25 @@ const cleanAnnouncement = (body) => ({
   active: body.active === '0' || body.active === 0 || body.active === false ? 0 : 1
 });
 
-const publicAnnouncement = (row) => row && ({
-  id: row.id,
-  title: row.title || '',
-  text: row.text || '',
-  button_text: row.button_text || '',
-  button_link: row.button_link || '',
-  media_type: row.media_type || 'none',
-  media_url: row.media_name ? `/api/announcement/media/${row.media_name}` : (row.media_url || ''),
-  active: !!row.active,
-  updated_at: row.updated_at
-});
+const publicAnnouncement = (row) => {
+  if (!row) return row;
+  const legacyUrl = row.media_name ? `/api/announcement/media/${row.media_name}` : (row.media_url || '');
+  const photo_url = row.photo_name ? `/api/announcement/media/${row.photo_name}` : (row.photo_url || (row.media_type === 'image' ? legacyUrl : ''));
+  const video_type = row.video_type && row.video_type !== 'none' ? row.video_type : (['video','youtube'].includes(row.media_type) ? row.media_type : 'none');
+  const video_url = row.video_name ? `/api/announcement/media/${row.video_name}` : (row.video_url || (['video','youtube'].includes(row.media_type) ? legacyUrl : ''));
+  return { id: row.id, heading: row.heading || '', subtitle: row.subtitle || '', title: row.title || '', text: row.text || '',
+    button_text: row.button_text || '', button_link: row.button_link || '',
+    photo_url, video_type, video_url,
+    media_type: photo_url ? 'image' : video_type, media_url: photo_url || video_url,
+    active: !!row.active, created_at: row.created_at, updated_at: row.updated_at };
+};
 
 // Latest active announcement for the website popup.
 app.get('/api/announcement', async (req, res) => {
   try {
-    await initDB();
+    await ensureAnnouncements();
     const [rows] = await pool.query(
-      `SELECT id,title,text,button_text,button_link,media_type,media_url,media_name,active,updated_at
-       FROM announcements WHERE active = 1 ORDER BY updated_at DESC, id DESC LIMIT 1`
+      'SELECT * FROM announcements WHERE active = 1 ORDER BY updated_at DESC, id DESC LIMIT 1'
     );
     res.setHeader('Cache-Control', 'no-store');
     res.json({ announcement: publicAnnouncement(rows[0]) || null });
@@ -824,17 +826,24 @@ app.get('/api/announcement', async (req, res) => {
 // Uploaded announcement photo/video, served by its random name only.
 app.get('/api/announcement/media/:name', async (req, res) => {
   try {
-    await initDB();
     const name = String(req.params.name || '');
     if (!/^[a-f0-9]{32}\.(jpg|png|webp|gif|mp4|webm)$/.test(name)) return res.status(404).send('Not Found');
+    const cols = await ensureAnnouncements();
+    const nameCols = ['media_name', 'photo_name', 'video_name'].filter((c) => cols.has(c));
+    if (!nameCols.length) return res.status(404).send('Not Found');
     const [rows] = await pool.query(
-      'SELECT media_mime, media_data FROM announcements WHERE media_name = ? LIMIT 1', [name]
+      `SELECT * FROM announcements WHERE ${nameCols.map((c) => `${c} = ?`).join(' OR ')} LIMIT 1`,
+      nameCols.map(() => name)
     );
-    if (!rows.length || !rows[0].media_data) return res.status(404).send('Not Found');
-    res.setHeader('Content-Type', rows[0].media_mime || 'application/octet-stream');
+    if (!rows.length) return res.status(404).send('Not Found');
+    const r = rows[0];
+    const mime = r.photo_name === name ? r.photo_mime : r.video_name === name ? r.video_mime : r.media_mime;
+    const data = r.photo_name === name ? r.photo_data : r.video_name === name ? r.video_data : r.media_data;
+    if (!data) return res.status(404).send('Not Found');
+    res.setHeader('Content-Type', mime || 'application/octet-stream');
     res.setHeader('Cache-Control', 'public, max-age=86400');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.send(rows[0].media_data);
+    res.send(data);
   } catch (err) {
     console.error('Announcement Media Error:', err.message);
     res.status(404).send('Not Found');
@@ -843,22 +852,20 @@ app.get('/api/announcement/media/:name', async (req, res) => {
 
 app.get('/api/admin/announcements', adminLimiter, requireAdmin, async (req, res) => {
   try {
-    await initDB();
-    const [rows] = await pool.query(
-      `SELECT id,title,text,button_text,button_link,media_type,media_url,media_name,active,created_at,updated_at
-       FROM announcements ORDER BY updated_at DESC, id DESC`
-    );
+    await ensureAnnouncements();
+    const [rows] = await pool.query('SELECT * FROM announcements ORDER BY updated_at DESC, id DESC');
     res.json({ announcements: rows.map(publicAnnouncement) });
   } catch (err) {
-    console.error('Admin Announcements Error:', err.message);
-    res.status(500).json({ error: 'Announcements could not be loaded.' });
+    console.error('Admin Announcements Error:', err.code || '', err.message);
+    // Admin must still open even if the DB hiccups: empty list + error note.
+    res.json({ announcements: [], error: 'Announcements could not be loaded: ' + err.message });
   }
 });
 
 // Create or update (multipart: fields + optional media file).
 const saveAnnouncement = async (req, res) => {
   try {
-    await initDB();
+    const annCols = await ensureAnnouncements();
     const body = req.body || {};
     const ann = cleanAnnouncement(body);
     if (!ann.title && !ann.text) return res.status(400).json({ error: 'Title ya text lazmi hai.' });
@@ -873,54 +880,90 @@ const saveAnnouncement = async (req, res) => {
       existing = rows[0];
     }
 
-    let media = existing
-      ? { type: existing.media_type, url: existing.media_url, name: existing.media_name, mime: existing.media_mime, data: existing.media_data }
-      : { type: 'none', url: '', name: null, mime: null, data: null };
-
-    if (body.remove_media === '1') media = { type: 'none', url: '', name: null, mime: null, data: null };
-
-    if (req.file) {
-      const ext = path.extname(req.file.originalname).toLowerCase();
+    const files = {};
+    Object.entries(req.files || {}).forEach(([k, arr]) => { if (arr && arr[0]) files[k] = arr[0]; });
+    if (req.file) files.media = req.file;
+    const slotFrom = (kind) => {
+      if (!existing) return { type: 'none', url: '', name: null, mime: null, data: null };
+      if (kind === 'photo') {
+        if (existing.photo_name || existing.photo_url) return { type: 'image', url: existing.photo_url || '', name: existing.photo_name, mime: existing.photo_mime, data: existing.photo_data };
+        if (existing.media_type === 'image') return { type: 'image', url: existing.media_url || '', name: existing.media_name, mime: existing.media_mime, data: existing.media_data };
+      } else {
+        if (existing.video_name || existing.video_url) return { type: existing.video_type || 'video', url: existing.video_url || '', name: existing.video_name, mime: existing.video_mime, data: existing.video_data };
+        if (['video','youtube'].includes(existing.media_type)) return { type: existing.media_type, url: existing.media_url || '', name: existing.media_name, mime: existing.media_mime, data: existing.media_data };
+      }
+      return { type: 'none', url: '', name: null, mime: null, data: null };
+    };
+    let photo = slotFrom('photo');
+    let video = slotFrom('video');
+    if (body.remove_photo === '1' || body.remove_media === '1') photo = { type: 'none', url: '', name: null, mime: null, data: null };
+    if (body.remove_video === '1' || body.remove_media === '1') video = { type: 'none', url: '', name: null, mime: null, data: null };
+    const applyFile = (file, kind) => {
+      const ext = path.extname(file.originalname).toLowerCase();
       const isImage = !!ANN_IMAGE[ext];
+      if (kind === 'photo' && !isImage) return 'Photo wali jagah sirf photo (JPG/PNG/WebP/GIF) lagayein.';
+      if (kind === 'video' && isImage) return 'Video wali jagah sirf video (MP4/WebM) lagayein.';
       const allowed = isImage ? ANN_IMAGE[ext] : ANN_VIDEO[ext];
-      if (!allowed || !allowed.includes(req.file.mimetype) || !annMagicOk(req.file.buffer, ext)) {
-        return res.status(400).json({ error: 'Sirf asal JPG/PNG/WebP/GIF photo ya MP4/WebM video upload karein.' });
-      }
+      if (!allowed || !allowed.includes(file.mimetype) || !annMagicOk(file.buffer, ext)) return 'Sirf asal JPG/PNG/WebP/GIF photo ya MP4/WebM video upload karein.';
       const max = isImage ? 5 * 1024 * 1024 : 50 * 1024 * 1024;
-      if (req.file.size > max) {
-        return res.status(400).json({ error: isImage ? 'Photo 5MB se bari hai.' : 'Video 50MB se bari hai.' });
-      }
-      media = {
-        type: isImage ? 'image' : 'video',
-        url: '',
-        name: crypto.randomBytes(16).toString('hex') + (ext === '.jpeg' ? '.jpg' : ext),
-        mime: req.file.mimetype,
-        data: req.file.buffer
-      };
-    } else if (String(body.media_url || '').trim()) {
-      const cleaned = cleanMediaUrl(body.media_url);
-      if (!cleaned) return res.status(400).json({ error: 'Media URL YouTube link ya direct photo/video (.jpg/.png/.mp4) link hona chahiye.' });
-      media = { type: cleaned.type, url: cleaned.url, name: null, mime: null, data: null };
+      if (file.size > max) return isImage ? 'Photo 5MB se bari hai.' : 'Video 50MB se bari hai.';
+      const slot = { type: isImage ? 'image' : 'video', url: '', name: crypto.randomBytes(16).toString('hex') + (ext === '.jpeg' ? '.jpg' : ext), mime: file.mimetype, data: file.buffer };
+      if (kind === 'photo') photo = slot; else video = slot;
+      return '';
+    };
+    for (const [field, kind] of [['photo','photo'],['video','video']]) {
+      if (files[field]) { const e = applyFile(files[field], kind); if (e) return res.status(400).json({ error: e }); }
     }
-
+    if (files.media) { // legacy single upload
+      const ext = path.extname(files.media.originalname).toLowerCase();
+      const e = applyFile(files.media, ANN_IMAGE[ext] ? 'photo' : 'video');
+      if (e) return res.status(400).json({ error: e });
+    }
+    const applyUrl = (value, kind) => {
+      if (!String(value || '').trim()) return '';
+      const cleaned = cleanMediaUrl(value);
+      if (!cleaned) return 'URL sahi nahi hai.';
+      if (kind === 'photo' && cleaned.type !== 'image') return 'Photo URL direct photo (.jpg/.png/.webp) link hona chahiye.';
+      if (kind === 'video' && !['video','youtube'].includes(cleaned.type)) return 'Video URL YouTube ya direct video (.mp4/.webm) link hona chahiye.';
+      const slot = { type: cleaned.type, url: cleaned.url, name: null, mime: null, data: null };
+      if (kind === 'photo') photo = slot; else video = slot;
+      return '';
+    };
+    let urlErr = applyUrl(body.photo_url, 'photo') || applyUrl(body.video_url, 'video');
+    if (!urlErr && String(body.media_url || '').trim()) {
+      const cleaned = cleanMediaUrl(body.media_url);
+      urlErr = cleaned ? applyUrl(body.media_url, cleaned.type === 'image' ? 'photo' : 'video') : 'Media URL sahi nahi hai.';
+    }
+    if (urlErr) return res.status(400).json({ error: urlErr });
+    if (photo.name && !annCols.has('photo_data')) return res.status(400).json({ error: 'Photo upload is database par save nahi ho sakti, photo ka URL use karein.' });
+    if (video.name && !annCols.has('video_data')) return res.status(400).json({ error: 'Video upload is database par save nahi ho sakti, YouTube/video URL use karein.' });
+    const media = photo.type !== 'none' ? photo : video;
     const now = Date.now();
+    // Write only columns that actually exist (old tables may lack some).
+    const values = {
+      id, heading: ann.heading, subtitle: ann.subtitle, title: ann.title, text: ann.text,
+      button_text: ann.button_text, button_link: ann.button_link,
+      media_type: media.type, media_url: media.url, media_name: media.name,
+      media_mime: media.mime, media_data: media.data,
+      photo_url: photo.url, photo_name: photo.name, photo_mime: photo.mime, photo_data: photo.data,
+      video_type: video.type, video_url: video.url, video_name: video.name,
+      video_mime: video.mime, video_data: video.data,
+      active: ann.active, created_at: existing ? existing.created_at : now, updated_at: now
+    };
+    const cols = Object.keys(values).filter((c) => annCols.has(c));
     if (existing) {
+      const setCols = cols.filter((c) => c !== 'id' && c !== 'created_at');
       await pool.query(
-        `UPDATE announcements SET title=?,text=?,button_text=?,button_link=?,media_type=?,media_url=?,
-         media_name=?,media_mime=?,media_data=?,active=?,updated_at=? WHERE id=?`,
-        [ann.title, ann.text, ann.button_text, ann.button_link, media.type, media.url,
-         media.name, media.mime, media.data, ann.active, now, id]
+        `UPDATE announcements SET ${setCols.map((c) => `${c}=?`).join(',')} WHERE id=?`,
+        [...setCols.map((c) => values[c]), id]
       );
     } else {
       await pool.query(
-        `INSERT INTO announcements (id,title,text,button_text,button_link,media_type,media_url,
-         media_name,media_mime,media_data,active,created_at,updated_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        [id, ann.title, ann.text, ann.button_text, ann.button_link, media.type, media.url,
-         media.name, media.mime, media.data, ann.active, now, now]
+        `INSERT INTO announcements (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`,
+        cols.map((c) => values[c])
       );
     }
-    res.json({ success: true, announcement: publicAnnouncement({ id, ...ann, media_type: media.type, media_url: media.url, media_name: media.name, updated_at: now }) });
+    res.json({ success: true, announcement: publicAnnouncement({ id, created_at: existing ? existing.created_at : now, ...ann, media_type: media.type, media_url: media.url, media_name: media.name, photo_url: photo.url, photo_name: photo.name, video_type: video.type, video_url: video.url, video_name: video.name, updated_at: now }) });
   } catch (err) {
     console.error('Save Announcement Error:', err.message);
     res.status(500).json({ error: 'Announcement save nahi ho saki.' });
@@ -928,7 +971,7 @@ const saveAnnouncement = async (req, res) => {
 };
 
 const annUploadHandler = (req, res, next) => {
-  annUpload.single('media')(req, res, (err) => {
+  annUpload.fields([{ name: 'photo', maxCount: 1 }, { name: 'video', maxCount: 1 }, { name: 'media', maxCount: 1 }])(req, res, (err) => {
     if (err) return res.status(400).json({ error: 'File bohat bari hai (photo 5MB, video 50MB max).' });
     next();
   });
@@ -938,7 +981,7 @@ app.put('/api/admin/announcements/:id', adminLimiter, requireAdmin, annUploadHan
 
 app.delete('/api/admin/announcements/:id', adminLimiter, requireAdmin, async (req, res) => {
   try {
-    await initDB();
+    await ensureAnnouncements();
     // Deleting the row also deletes its uploaded photo/video (stored in the row).
     await pool.query('DELETE FROM announcements WHERE id = ?', [Number(req.params.id)]);
     res.json({ success: true });

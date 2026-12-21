@@ -12,9 +12,16 @@ const pool = mysql.createPool({
 });
 
 let initialized = false;
+let initPromise = null;
 
 async function initDB() {
   if (initialized) return;
+  if (initPromise) return initPromise;
+  initPromise = doInitDB().catch((err) => { initPromise = null; throw err; });
+  return initPromise;
+}
+
+async function doInitDB() {
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS leads (
@@ -167,24 +174,7 @@ async function initDB() {
     )
   `);
 
-  // Announcements popup (admin posts). IF NOT EXISTS: existing data untouched.
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS announcements (
-      id BIGINT PRIMARY KEY,
-      title VARCHAR(150),
-      text TEXT,
-      button_text VARCHAR(60),
-      button_link VARCHAR(500),
-      media_type VARCHAR(20) DEFAULT 'none',
-      media_url VARCHAR(600),
-      media_name VARCHAR(80),
-      media_mime VARCHAR(80),
-      media_data LONGBLOB,
-      active TINYINT DEFAULT 1,
-      created_at BIGINT,
-      updated_at BIGINT
-    )
-  `);
+  await ensureAnnouncements();
 
   // Keep analytics for 180 days only. Cleanup must never stop the website.
   try {
@@ -196,4 +186,57 @@ async function initDB() {
   initialized = true;
 }
 
-module.exports = { pool, initDB };
+// --- Announcements: bulletproof table/column setup ---
+// Older versions created this table without heading/subtitle/photo_*/video_*
+// columns. On some MySQL hosts (e.g. TiDB) ALTER ... ADD LONGBLOB can fail;
+// the old code swallowed that error and the next SELECT of the missing
+// column crashed with 500. Now: check INFORMATION_SCHEMA, add only what is
+// missing, log real errors, and report which columns actually exist so
+// queries can adapt instead of crashing.
+const ANNOUNCEMENT_COLUMNS = {
+  id: 'BIGINT PRIMARY KEY', title: 'VARCHAR(150)', heading: 'VARCHAR(200)',
+  subtitle: 'VARCHAR(500)', text: 'TEXT', button_text: 'VARCHAR(60)',
+  button_link: 'VARCHAR(500)', media_type: "VARCHAR(20) DEFAULT 'none'",
+  media_url: 'VARCHAR(600)', media_name: 'VARCHAR(80)', media_mime: 'VARCHAR(80)',
+  media_data: 'LONGBLOB', photo_url: 'VARCHAR(600)', photo_name: 'VARCHAR(80)',
+  photo_mime: 'VARCHAR(80)', photo_data: 'LONGBLOB',
+  video_type: "VARCHAR(20) DEFAULT 'none'", video_url: 'VARCHAR(600)',
+  video_name: 'VARCHAR(80)', video_mime: 'VARCHAR(80)', video_data: 'LONGBLOB',
+  active: 'TINYINT DEFAULT 1', created_at: 'BIGINT', updated_at: 'BIGINT'
+};
+let annPromise = null;
+let annColumns = null;
+
+async function ensureAnnouncements() {
+  if (annColumns) return annColumns;
+  if (annPromise) return annPromise;
+  annPromise = (async () => {
+    const defs = Object.entries(ANNOUNCEMENT_COLUMNS).map(([n, d]) => `${n} ${d}`).join(',\n      ');
+    await pool.query(`CREATE TABLE IF NOT EXISTS announcements (\n      ${defs}\n    )`);
+    let existing = new Set();
+    try {
+      const [rows] = await pool.query(
+        `SELECT COLUMN_NAME AS name FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'announcements'`);
+      existing = new Set(rows.map((r) => String(r.name).toLowerCase()));
+    } catch (err) {
+      console.error('Announcements column check failed:', err.message);
+    }
+    for (const [name, def] of Object.entries(ANNOUNCEMENT_COLUMNS)) {
+      if (name === 'id' || existing.has(name)) continue;
+      try {
+        await pool.query(`ALTER TABLE announcements ADD COLUMN ${name} ${def}`);
+        existing.add(name);
+        console.log(`Announcements: added missing column ${name}`);
+      } catch (err) {
+        // Do not crash: queries adapt to the columns that exist.
+        console.error(`Announcements: could not add column ${name}:`, err.message);
+      }
+    }
+    annColumns = existing.size ? existing : new Set(Object.keys(ANNOUNCEMENT_COLUMNS));
+    return annColumns;
+  })().catch((err) => { annPromise = null; throw err; });
+  return annPromise;
+}
+
+module.exports = { pool, initDB, ensureAnnouncements };
