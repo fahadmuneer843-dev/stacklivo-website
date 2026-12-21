@@ -39,3 +39,23 @@ delete contact-form inquiries. Leads are stored in `leads.json`.
 - Keep `.env` private — never share or upload it publicly.
 - The AI chatbot answers from `Stacklivo_AI_Knowledge_Base.json`;
   edit that file to update what the bot knows.
+
+## Announcements (popup)
+Admin panel -> Announcements tab se title, text, photo/video upload ya YouTube/media URL, button text/link laga kar Active karein. Website khulte hi sab se nayi active announcement popup mein dikhegi. Visitor band kar de to wahi announcement dobara nahi dikhegi; nayi ya edit ki hui phir dikhegi. Photo/video MySQL mein save hoti hai, is liye Vercel par bhi chalegi.
+
+## Update karna — koi data lost nahi hoga
+Is package mein sab kuch hai: Visitors, Subscribers, welcome email, Web Push, aur Announcements. Kuch bhi delete nahi hota.
+
+1. Purana server band karein.
+2. Purane folder ka naam badal dein (masalan `Stacklivo-old`) — delete na karein.
+3. Is zip ko saaf naye folder mein extract karein (purane folder ke upar extract na karein).
+4. Purane folder se ye cheezein naye folder mein copy karein:
+   - `.env`
+   - `leads.json`
+   - `applications.json`
+   - `jobs.json`
+   - `uploads` folder
+   - `.git` folder (agar Git history rakhni hai, optional)
+5. Naye folder mein `npm install`, phir `npm start`, browser mein Ctrl+Shift+R.
+
+MySQL wala data (visitors, subscribers, push devices, announcements) database mein rehta hai — folder badalne se wo delete nahi hota. Server sirf `CREATE TABLE IF NOT EXISTS` chalata hai, yani jo table pehle se hai wo waisi ki waisi rehti hai, sirf nayi `announcements` table banti hai. Koi table drop ya khali nahi hoti.
