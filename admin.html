@@ -204,7 +204,7 @@
     .visitor-table th { text-align:left; color:#94a3b8; padding:10px; border-bottom:1px solid rgba(148,163,184,.18); }
     .visitor-table td { padding:10px; border-bottom:1px solid rgba(148,163,184,.09); color:#e2e8f0; }
   </style>
-  <link rel="stylesheet" href="announcement.css?v=6">
+  <link rel="stylesheet" href="announcement.css?v=7">
 </head>
 <body>
   <main class="dashboard" id="dashboard" style="display:block">
@@ -383,9 +383,10 @@
           <label style="color:#cbd5e1;font-size:.88rem">Ya photo URL (direct .jpg/.png link)
             <input class="search-input" style="max-width:none;width:100%;margin-top:8px" id="annPhotoUrl" placeholder="https://.../photo.jpg" />
           </label>
-          <label style="color:#cbd5e1;font-size:.88rem">🎬 2) Video upload — photo ke neeche dikhegi (50MB max)
+          <label style="color:#cbd5e1;font-size:.88rem">🎬 2) Video upload — photo ke neeche dikhegi (50MB max, MP4 H.264 best hai)
             <input type="file" id="annVideoFile" accept="video/mp4,video/webm" style="display:block;margin-top:8px;color:#e2e8f0" />
           </label>
+          <p style="color:#fbbf24;font-size:.84rem;margin:0">⚠️ Video black aye ya na chale to MP4 (H.264) format wali video lagayein — HEVC/H.265 aksar browser mein nahi chalti.</p>
           <label style="color:#cbd5e1;font-size:.88rem">Ya video URL (YouTube ya direct .mp4 link)
             <input class="search-input" style="max-width:none;width:100%;margin-top:8px" id="annVideoUrl" placeholder="https://youtube.com/watch?v=..." />
           </label>
@@ -1014,7 +1015,7 @@
       const u = safeUrl(url) || (/^(\/api\/announcement\/media\/|blob:)/.test(String(url || '')) ? url : '');
       if (!u) return '';
       if (type === 'image') return `<img src="${escapeHtml(u)}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">`;
-      if (type === 'video') return `<video src="${escapeHtml(u)}" controls playsinline style="width:100%;max-height:260px;border-radius:12px;background:#000"></video>`;
+      if (type === 'video') return `<video controls playsinline webkit-playsinline preload="metadata" muted style="width:100%;aspect-ratio:16/9;max-height:420px;object-fit:contain;display:block;border-radius:12px;background:#dbeafe"><source src="${escapeHtml(u)}" type="${/\.webm(\?|$)/i.test(u) ? 'video/webm' : 'video/mp4'}"></video>`;
       if (type === 'youtube') return `<iframe src="${escapeHtml(u)}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allowfullscreen title="Announcement video"></iframe>`;
       return '';
     };

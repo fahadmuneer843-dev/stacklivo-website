@@ -40,7 +40,7 @@ app.use((req, res, next) => {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      "media-src 'self' https:",
+      "media-src 'self' blob: data: https:",
       "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
       "frame-src https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com",
       "object-src 'none'",
@@ -845,13 +845,49 @@ app.get('/api/announcement/media/:name', async (req, res) => {
     );
     if (!rows.length) return res.status(404).send('Not Found');
     const r = rows[0];
-    const mime = r.photo_name === name ? r.photo_mime : r.video_name === name ? r.video_mime : r.media_mime;
-    const data = r.photo_name === name ? r.photo_data : r.video_name === name ? r.video_data : r.media_data;
-    if (!data) return res.status(404).send('Not Found');
-    res.setHeader('Content-Type', mime || 'application/octet-stream');
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    const storedMime = r.photo_name === name ? r.photo_mime : r.video_name === name ? r.video_mime : r.media_mime;
+    const raw = r.photo_name === name ? r.photo_data : r.video_name === name ? r.video_data : r.media_data;
+    if (!raw) return res.status(404).send('Not Found');
+    const data = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+    const ext = path.posix.extname(name).toLowerCase();
+    const extMime = { '.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.mp4':'video/mp4','.webm':'video/webm' }[ext];
+    // Extension is generated server-side from a magic-checked upload; prefer it
+    // over a missing/generic stored mime so browsers can decode the video.
+    const mime = extMime || storedMime || 'application/octet-stream';
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.send(data);
+    res.setHeader('Accept-Ranges', 'bytes');
+    const total = data.length;
+    const range = req.headers.range;
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim());
+      if (!m || (m[1] === '' && m[2] === '')) {
+        res.setHeader('Content-Range', `bytes */${total}`);
+        return res.status(416).send('Range Not Satisfiable');
+      }
+      let start, end;
+      if (m[1] === '') { // suffix range: last N bytes
+        const suffix = parseInt(m[2], 10);
+        if (!suffix) { res.setHeader('Content-Range', `bytes */${total}`); return res.status(416).send('Range Not Satisfiable'); }
+        start = Math.max(0, total - suffix); end = total - 1;
+      } else {
+        start = parseInt(m[1], 10);
+        end = m[2] === '' ? total - 1 : Math.min(parseInt(m[2], 10), total - 1);
+      }
+      if (start > end || start >= total) {
+        res.setHeader('Content-Range', `bytes */${total}`);
+        return res.status(416).send('Range Not Satisfiable');
+      }
+      res.status(206);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+      res.setHeader('Content-Length', end - start + 1);
+      if (req.method === 'HEAD') return res.end();
+      return res.send(data.subarray(start, end + 1));
+    }
+    res.setHeader('Content-Length', total);
+    if (req.method === 'HEAD') return res.end();
+    return res.send(data);
   } catch (err) {
     console.error('Announcement Media Error:', err.message);
     res.status(404).send('Not Found');

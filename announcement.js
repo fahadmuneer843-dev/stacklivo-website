@@ -40,7 +40,11 @@
   function videoHtml(a) {
     var type = a.video_type || (a.media_type === 'video' || a.media_type === 'youtube' ? a.media_type : 'none');
     var url = safeUrl(a.video_url || (type !== 'none' ? a.media_url : ''));
-    if (url && type === 'video') return '<video class="ann-video" src="' + esc(url) + '" controls playsinline preload="metadata"></video>';
+    if (url && type === 'video') {
+      var vt = /\.webm(\?|$)/i.test(url) ? 'video/webm' : 'video/mp4';
+      return '<video class="ann-video" controls playsinline webkit-playsinline preload="metadata" muted autoplay><source src="' + esc(url) + '" type="' + vt + '"></video>' +
+        '<button class="ann-video-tap" type="button" data-ann-tap hidden>▶ Video chalao</button>';
+    }
     if (url && type === 'youtube') return '<iframe class="ann-frame" src="' + esc(url) + '" title="Announcement video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
     return '';
   }
@@ -73,6 +77,16 @@
       '</div>';
     document.body.appendChild(overlay);
     requestAnimationFrame(function () { overlay.classList.add('show'); });
+    var av = overlay.querySelector('video.ann-video');
+    var tap = overlay.querySelector('[data-ann-tap]');
+    if (av) {
+      var tryPlay = function () { var p = av.play(); if (p && p.catch) p.catch(function () { if (tap) tap.hidden = false; }); };
+      av.addEventListener('canplay', tryPlay, { once: true });
+      av.addEventListener('playing', function () { if (tap) tap.hidden = true; });
+      av.addEventListener('error', function () { if (tap) { tap.hidden = false; tap.textContent = 'Video nahi chali — MP4 (H.264) video lagayein'; } }, true);
+      if (tap) tap.addEventListener('click', function () { av.muted = false; tryPlay(); });
+      tryPlay();
+    }
     function close() {
       /* Close hides only for this page view; next load/refresh shows again. */
       overlay.classList.remove('show');
@@ -87,7 +101,7 @@
     if (watch) watch.addEventListener('click', function () {
       var v = overlay.querySelector('video.ann-video');
       var f = overlay.querySelector('iframe.ann-frame');
-      if (v) { v.play(); v.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      if (v) { v.muted = false; v.play(); v.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       else if (f) { try { var u = new URL(f.src); u.searchParams.set('autoplay', '1'); f.src = u.href; } catch (e) {} f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     });
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
