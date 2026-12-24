@@ -61,3 +61,9 @@ Owner: Fahad Muneer, Multan, Pakistan — WhatsApp +92 327 7800839 — fahadmune
 3. Bing (usi din)
 4. Social profiles ek naam se (is haftay)
 5. Reviews + blog + client backlinks (lagataar)
+
+## Local SEO update (2026-12-23)
+Target searches: software house in Multan, web development company Multan, mobile app development Multan, AI services Pakistan/Multan, UI/UX design Multan, Stacklivo.
+Done on site: local titles/H1s, service-page local sections with areas served, expanded FAQ, full Bosan Road address + map + areaServed + service catalog schema, 3 local blog guides, sitemap and llms.txt updated.
+Fahad's steps still matter most: Search Console sitemap submit + request indexing, Google Business Profile hours/photos/services/reviews, own domain, social profiles with same name/address/phone, client reviews and backlinks.
+Honest note: no one can guarantee #1 ranking or a Knowledge Panel. Competitor stacklivo.com has its own older domain; local relevance + reviews + domain + time are what move rank.

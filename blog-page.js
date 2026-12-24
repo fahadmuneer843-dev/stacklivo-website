@@ -5,6 +5,39 @@ document.addEventListener('DOMContentLoaded', () => {
   // Blog articles data (you can easily add new articles here)
   const articles = [
     {
+      id: 21, slug: 'ai-chatbot-for-business-pakistan', category: 'AI Solutions',
+      title: 'AI Chatbot for Business in Pakistan: Where It Actually Helps',
+      excerpt: 'How Pakistani businesses can use an AI chatbot on a website or WhatsApp to answer customers and collect better leads.',
+      date: 'Dec 23, 2026', readTime: '6 min read', image: 'cap-ai.jpg',
+      content: [
+        'An AI chatbot helps most when customers ask the same questions every day: price, location, timings, delivery, booking and product details. A good chatbot answers instantly, in simple language, and passes serious buyers to your team on WhatsApp with their requirement already written.',
+        'For a business in Multan, Lahore, Karachi or Islamabad, the chatbot should know your real services, areas served and contact details. It should not invent prices or promises. Stacklivo Solution connects AI chatbots to your website and business workflow, with clear handover to a human when the question needs judgement.',
+        'Start small: list your top 20 customer questions, connect the chatbot to your contact page, and measure how many chats become WhatsApp enquiries. If you want AI services in Multan or anywhere in Pakistan, message Stacklivo Solution and we will suggest the simplest useful setup first.'
+      ]
+    },
+    {
+      id: 20, slug: 'website-cost-in-pakistan', category: 'Web Development',
+      title: 'Website Cost in Pakistan: What Decides the Price?',
+      excerpt: 'A clear guide to website cost in Pakistan, from a small business site to e-commerce and custom dashboards.',
+      date: 'Dec 23, 2026', readTime: '6 min read', image: 'cap-web.jpg',
+      content: [
+        'Website cost in Pakistan depends less on the number of pages and more on what the website must do. A simple business website with services, photos, Google Maps and WhatsApp contact is one level. Online payments, product stock, customer accounts, booking, admin dashboards and custom software each add design, development and testing time.',
+        'Before comparing quotes, ask what is included: mobile design, domain and hosting setup, contact forms, basic SEO, speed, security, training and support after launch. A very cheap website can become expensive if it is slow, hard to update or invisible on Google.',
+        'Stacklivo Solution, a web development company in Multan, gives a clear quote after understanding your features. Share your business type and the pages or functions you need on WhatsApp, and we will separate must-have features from optional ones so the budget stays sensible.'
+      ]
+    },
+    {
+      id: 19, slug: 'best-software-house-in-multan-guide', category: 'Software Solutions',
+      title: 'How to Choose a Software House in Multan: A Practical Guide',
+      excerpt: 'What Multan businesses should check before hiring a software house for a website, mobile app, AI chatbot or business software.',
+      date: 'Dec 23, 2026', readTime: '7 min read', image: 'about-office.jpg',
+      content: [
+        'When you search for a software house in Multan, do not choose only by the lowest price or the biggest promises. Check real projects, ask who will actually build your work, and see whether the team explains the process in simple words: requirement, design, development, testing, launch and support.',
+        'A good local software company should ask about your customers before suggesting technology. A shop may need a fast website and WhatsApp ordering, a clinic may need appointments, and a growing business may need POS, installment records or a mobile app. The right scope saves money.',
+        'Stacklivo Solution is based on Bosan Road, Basti Nihal, Multan and is founded by Fahad Muneer. We build websites, Flutter mobile apps, AI chatbots, UI/UX design and business software for Multan, Bahawalpur, Dera Ghazi Khan, Lahore, Karachi, Islamabad and remote clients across Pakistan. Message us on WhatsApp to discuss your project before you decide.'
+      ]
+    },
+    {
       id: 1,
       category: 'Web Development',
       title: '10 Essential Web Development Trends in 2026',
