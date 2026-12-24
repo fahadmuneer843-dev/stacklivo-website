@@ -1,9 +1,9 @@
 {
   "name": "Stacklivo Solution",
   "short_name": "Stacklivo",
-  "description": "Websites, Flutter Mobile Apps, AI Solutions & Custom Software",
-  "start_url": "index.html",
-  "scope": "./",
+  "description": "Stacklivo Solution \u2014 software house in Multan, Pakistan. Websites, Flutter apps and AI software by Fahad Muneer.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#090d16",
   "theme_color": "#1d4ed8",
@@ -11,12 +11,20 @@
     {
       "src": "logo-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "logo-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
+  ],
+  "id": "/",
+  "lang": "en-PK",
+  "categories": [
+    "business",
+    "productivity"
   ]
 }

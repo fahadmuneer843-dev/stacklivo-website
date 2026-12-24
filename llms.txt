@@ -1,0 +1,27 @@
+# Stacklivo Solution
+
+> Stacklivo Solution is a software house based in Multan, Punjab, Pakistan. It builds custom websites, Flutter Android and iOS mobile apps, AI chatbots and business automation, UI/UX design, and business software such as POS and installment management systems.
+
+## Owner / Founder
+
+Fahad Muneer is the founder and owner of Stacklivo Solution. He is a full-stack software developer based in Multan, Pakistan, leading the team that builds websites, mobile apps and AI software for businesses in Pakistan and online worldwide.
+Photo: https://stacklivo-website.vercel.app/founder.jpg
+GitHub: https://github.com/fahadmuneer843-dev
+
+## Services
+
+- Web Development: https://stacklivo-website.vercel.app/web-development.html
+- Flutter Mobile App Development: https://stacklivo-website.vercel.app/mobile-app-development.html
+- AI Chatbots & Automation: https://stacklivo-website.vercel.app/ai-solutions.html
+- UI/UX Design: https://stacklivo-website.vercel.app/ui-ux-design.html
+- Projects: https://stacklivo-website.vercel.app/projects.html
+- About / Founder: https://stacklivo-website.vercel.app/about.html
+- Careers: https://stacklivo-website.vercel.app/careers.html
+- Blog: https://stacklivo-website.vercel.app/blog.html
+
+## Contact
+
+- WhatsApp / Phone: +92 327 7800839 (https://wa.me/923277800839)
+- Email: fahadmuneer843@gmail.com
+- Location: Multan, Punjab, Pakistan
+- Contact page: https://stacklivo-website.vercel.app/contact.html
