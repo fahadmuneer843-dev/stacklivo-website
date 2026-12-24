@@ -34,6 +34,19 @@ and a password-protected admin panel for viewing inquiries.
 Open `/admin.html` and log in with your `ADMIN_PASSWORD` to view and
 delete contact-form inquiries. Leads are stored in `leads.json`.
 
+### Lead follow-up
+In Client Leads, each lead has a status (New, Contacted, Quoted, Won, Lost),
+private notes and a follow-up date. Press **Save Follow-up** to save. Use the
+status filter and search to find leads; overdue follow-ups are highlighted.
+
+### Download Backup
+Press **Download Backup** at the top of the admin panel to download one JSON
+file with leads, applications (without CV files), jobs, announcements,
+projects, subscribers, email campaigns, chatbot chats and a visitors summary.
+The backup never includes secrets: no `.env` values, passwords, API keys,
+unsubscribe tokens, push endpoints, or binary files (CVs/photos/videos).
+Keep the backup file private because it contains client contact details.
+
 ## Notes
 
 - Keep `.env` private — never share or upload it publicly.

@@ -467,6 +467,130 @@ app.get('/api/admin/leads', adminLimiter, requireAdmin, async (req, res) => {
   }
 });
 
+
+// Lead follow-up: status, private notes and next follow-up date.
+const LEAD_STATUSES = ['new', 'contacted', 'quoted', 'won', 'lost'];
+app.patch('/api/admin/leads/:id/followup', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const leadId = Number(req.params.id);
+    if (!Number.isSafeInteger(leadId) || leadId <= 0)
+      return res.status(400).json({ error: 'Invalid lead.' });
+    const body = req.body || {};
+    const status = textField(body.status, 20).toLowerCase();
+    if (!LEAD_STATUSES.includes(status))
+      return res.status(400).json({ error: 'Choose a valid lead status.' });
+    const notes = textField(body.notes, 2000);
+    const followUpDate = textField(body.follow_up_date, 10);
+    if (followUpDate) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(followUpDate);
+      const d = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+      if (!d || d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3])
+        return res.status(400).json({ error: 'Choose a valid follow-up date.' });
+    }
+    const [result] = await pool.query(
+      'UPDATE leads SET status = ?, notes = ?, follow_up_date = ?, updated_at = ? WHERE id = ?',
+      [status, notes || null, followUpDate || null, Date.now(), leadId]
+    );
+    if (!result.affectedRows) return res.status(404).json({ error: 'Lead not found.' });
+    const [[lead]] = await pool.query('SELECT * FROM leads WHERE id = ?', [leadId]);
+    res.json({ success: true, lead });
+  } catch (err) {
+    console.error('Admin Lead Follow-up Error:', err.message);
+    res.status(500).json({ error: 'The follow-up could not be saved.' });
+  }
+});
+
+// Admin backup: one JSON file with the website data. POST + admin session +
+// CSRF header (requireAdmin). Secrets are never included: no .env values, no
+// admin password, no API/VAPID keys, no unsubscribe tokens, no push endpoints,
+// and no binary files (CVs, photos, videos) — only their names/metadata.
+app.post('/api/admin/backup', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const annCols = await ensureAnnouncements().catch(() => null);
+    const annSelect = annCols
+      ? [...annCols].filter((c) => !['media_data', 'photo_data', 'video_data'].includes(c))
+      : ['id', 'title', 'text', 'active', 'created_at', 'updated_at'];
+    const tables = {
+      leads: 'SELECT * FROM leads ORDER BY id DESC',
+      applications:
+        'SELECT id, date, name, email, phone, role, portfolio, note, cv_name, cv_mime, status FROM applications ORDER BY id DESC',
+      jobs: 'SELECT * FROM jobs ORDER BY id DESC',
+      announcements: `SELECT ${annSelect.join(', ')} FROM announcements ORDER BY id DESC`,
+      projects:
+        'SELECT id, title, category, badge, description, tech, link, photo_url, photo_name, photo_mime, sort_order, created_at FROM projects ORDER BY sort_order ASC, id DESC',
+      subscribers:
+        'SELECT id, email, status, source_page, consent_at, created_at, updated_at, unsubscribed_at FROM email_subscribers ORDER BY id DESC',
+      email_campaigns: 'SELECT * FROM email_campaigns ORDER BY id DESC',
+      subscriber_notifications: 'SELECT * FROM subscriber_notifications ORDER BY id DESC',
+      chatbot_chats:
+        'SELECT id, session_id, page, question, answer, created_at FROM chatbot_logs ORDER BY id DESC'
+    };
+    const data = {};
+    const counts = {};
+    for (const [name, sql] of Object.entries(tables)) {
+      try {
+        const [rows] = await pool.query(sql);
+        data[name] = rows;
+        counts[name] = rows.length;
+      } catch (err) {
+        console.error(`Backup table ${name}:`, err.message);
+        data[name] = [];
+        counts[name] = 0;
+      }
+    }
+    // Visitors: summary numbers only, no raw visit rows or IP data.
+    const visitors = {};
+    const summaryQueries = {
+      total_page_views: 'SELECT COUNT(*) AS n FROM page_views WHERE is_bot = 0',
+      unique_visitors: 'SELECT COUNT(DISTINCT visitor_id) AS n FROM page_views WHERE is_bot = 0',
+      push_devices: 'SELECT COUNT(*) AS n FROM push_subscriptions'
+    };
+    for (const [name, sql] of Object.entries(summaryQueries)) {
+      try {
+        const [[row]] = await pool.query(sql);
+        visitors[name] = Number(row.n || 0);
+      } catch { visitors[name] = 0; }
+    }
+    const groupQueries = {
+      views_by_page: 'SELECT page AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY page ORDER BY n DESC LIMIT 50',
+      views_by_device: 'SELECT device AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY device ORDER BY n DESC',
+      views_by_country: 'SELECT country AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY country ORDER BY n DESC LIMIT 50',
+      events_by_name: 'SELECT event_name AS name, COUNT(*) AS n FROM analytics_events WHERE is_bot = 0 GROUP BY event_name ORDER BY n DESC'
+    };
+    for (const [name, sql] of Object.entries(groupQueries)) {
+      try {
+        const [rows] = await pool.query(sql);
+        visitors[name] = rows.map((r) => ({ name: r.name || 'Unknown', count: Number(r.n || 0) }));
+      } catch { visitors[name] = []; }
+    }
+    const now = new Date();
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+    const backup = {
+      backup: 'Stacklivo Solution website data',
+      version: 1,
+      exported_at: now.toISOString(),
+      note: 'No secrets are included: no .env values, passwords, API keys, unsubscribe tokens, push endpoints, or binary files (CVs/photos/videos). File names and metadata are included where available.',
+      counts,
+      visitors_summary: visitors,
+      data
+    };
+    const json = JSON.stringify(backup, (key, value) => {
+      if (typeof value === 'bigint') return Number(value);
+      if (Buffer.isBuffer(value)) return undefined;
+      return value;
+    }, 2);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="stacklivo-backup-${stamp}.json"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(json);
+  } catch (err) {
+    console.error('Admin Backup Error:', err.message);
+    res.status(500).json({ error: 'The backup could not be created.' });
+  }
+});
+
 app.delete('/api/admin/leads/:id', adminLimiter, requireAdmin, async (req, res) => {
   try {
     await initDB();

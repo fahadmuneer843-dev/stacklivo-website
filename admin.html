@@ -212,6 +212,23 @@
     .visitor-table td { padding:10px; border-bottom:1px solid rgba(148,163,184,.09); color:#e2e8f0; }
 
     .btn-install { background: linear-gradient(135deg, #1d74ff, #0b5ce5); border-color: transparent; color: #fff; }
+    .lead-card.overdue { border-color: rgba(248,113,113,.75); box-shadow: 0 0 0 1px rgba(248,113,113,.35); }
+    .lead-status { font-size:.72rem; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap; background:rgba(56,189,248,.16); color:#7dd3fc; }
+    .lead-status-contacted { background:rgba(250,204,21,.16); color:#fde047; }
+    .lead-status-quoted { background:rgba(192,132,252,.18); color:#d8b4fe; }
+    .lead-status-won { background:rgba(74,222,128,.18); color:#4ade80; }
+    .lead-status-lost { background:rgba(248,113,113,.16); color:#f87171; }
+    .followup-box { display:grid; gap:8px; background:#060d20; border-radius:10px; padding:12px; }
+    .followup-box label { font-size:.75rem; font-weight:700; color:#94a3b8; }
+    .followup-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .followup-box select, .followup-box input, .followup-box textarea {
+      width:100%; padding:9px 10px; border-radius:10px; background:#0d1836; color:#f1f5f9;
+      border:1px solid rgba(148,163,184,.25); font-family:inherit; font-size:.84rem; outline:none;
+    }
+    .followup-box textarea { resize:vertical; min-height:56px; }
+    .followup-due { font-size:.8rem; font-weight:700; color:#7dd3fc; }
+    .followup-due.overdue-text { color:#f87171; }
+    @media (max-width: 700px) { .followup-row { grid-template-columns:1fr; } }
     .install-help {
       display: none; background: #0d1836; border: 1px solid rgba(56,189,248,.35);
       border-radius: 16px; padding: 18px 20px; margin-bottom: 22px; line-height: 1.65;
@@ -241,6 +258,7 @@
       <h1>Stacklivo <span>Admin Panel</span></h1>
       <div class="topbar-actions">
         <button class="btn btn-install" id="installAppBtn" type="button">Install App</button>
+        <button class="btn" id="downloadBackupBtn" type="button">Download Backup</button>
         <button class="btn" id="refreshBtn" type="button">↻ Refresh</button>
         <a class="btn" href="/">View Website</a>
         <button class="btn btn-danger" id="logoutBtn" type="button">Logout</button>
@@ -273,7 +291,17 @@
     <div id="leadsSection">
       <div class="controls-row">
         <div class="stat-pill">Total Leads: <strong id="totalCount">0</strong></div>
-        <input type="text" class="search-input" id="searchInput" placeholder="Search by name, phone, or service..." />
+        <div class="stat-pill">Follow-up Overdue: <strong id="overdueCount">0</strong></div>
+        <select class="status-select" id="leadStatusFilter" aria-label="Filter leads by status">
+          <option value="all">All statuses</option>
+          <option value="new">New</option>
+          <option value="contacted">Contacted</option>
+          <option value="quoted">Quoted</option>
+          <option value="won">Won</option>
+          <option value="lost">Lost</option>
+          <option value="overdue">Follow-up overdue</option>
+        </select>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search by name, phone, service, or notes..." />
       </div>
       <section class="leads-grid" id="leadsGrid"></section>
     </div>
@@ -572,39 +600,99 @@
       return `https://wa.me/${digits}`;
     };
 
+    const LEAD_STATUS_LABELS = { new: 'New', contacted: 'Contacted', quoted: 'Quoted', won: 'Won', lost: 'Lost' };
+    const leadStatus = (lead) =>
+      LEAD_STATUS_LABELS[String(lead.status || 'new').toLowerCase()]
+        ? String(lead.status || 'new').toLowerCase()
+        : 'new';
+    const todayStr = () => {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    };
+    const isOverdue = (lead) =>
+      Boolean(lead.follow_up_date) &&
+      String(lead.follow_up_date).slice(0, 10) < todayStr() &&
+      !['won', 'lost'].includes(leadStatus(lead));
+
     const renderLeads = (list) => {
-      totalCount.textContent = list.length;
+      totalCount.textContent = allLeads.length;
+      const overdueEl = document.getElementById('overdueCount');
+      if (overdueEl) overdueEl.textContent = allLeads.filter(isOverdue).length;
       if (!list.length) {
-        leadsGrid.innerHTML = '<div class="empty-state">No client inquiries yet.</div>';
+        leadsGrid.innerHTML = '<div class="empty-state">No leads match. New client inquiries will appear here.</div>';
         return;
       }
 
       leadsGrid.innerHTML = list
         .map((lead) => {
           const dateStr = new Date(lead.date).toLocaleString();
+          const status = leadStatus(lead);
+          const overdue = isOverdue(lead);
+          const due = lead.follow_up_date ? String(lead.follow_up_date).slice(0, 10) : '';
+          const waText = encodeURIComponent(
+            'Hello ' + (lead.name || '') + ', thank you for contacting Stacklivo Solution about ' +
+            (lead.service || 'your project') + '. How can we help you?'
+          );
+          const options = Object.entries(LEAD_STATUS_LABELS)
+            .map(([value, label]) =>
+              '<option value="' + value + '"' + (value === status ? ' selected' : '') + '>' + label + '</option>')
+            .join('');
           return `
-            <article class="lead-card">
+            <article class="lead-card${overdue ? ' overdue' : ''}">
               <div>
                 <div class="lead-head">
                   <h3>${escapeHtml(lead.name)}</h3>
-                  <span class="lead-service">${escapeHtml(lead.service)}</span>
+                  <span class="lead-status lead-status-${status}">${LEAD_STATUS_LABELS[status]}</span>
                 </div>
                 <div class="lead-meta">
-                  <div>📱 ${escapeHtml(lead.phone)}</div>
-                  <div>📧 ${escapeHtml(lead.email)}</div>
-                  <div>🕒 ${escapeHtml(dateStr)}</div>
+                  <div>${escapeHtml(lead.service)}</div>
+                  <div>Phone: ${escapeHtml(lead.phone)}</div>
+                  <div>Email: ${escapeHtml(lead.email)}</div>
+                  <div>Received: ${escapeHtml(dateStr)}</div>
+                  ${due ? `<div class="followup-due${overdue ? ' overdue-text' : ''}">${overdue ? 'Follow-up overdue since' : 'Follow-up on'} ${escapeHtml(due)}</div>` : ''}
                 </div>
               </div>
               <div class="lead-msg">${escapeHtml(lead.message)}</div>
+              <div class="followup-box">
+                <div class="followup-row">
+                  <div>
+                    <label for="lead-status-${lead.id}">Status</label>
+                    <select id="lead-status-${lead.id}">${options}</select>
+                  </div>
+                  <div>
+                    <label for="lead-date-${lead.id}">Follow-up date</label>
+                    <input type="date" id="lead-date-${lead.id}" value="${escapeHtml(due)}" />
+                  </div>
+                </div>
+                <div>
+                  <label for="lead-notes-${lead.id}">Private notes</label>
+                  <textarea id="lead-notes-${lead.id}" maxlength="2000" placeholder="For example: Called, client wants a quote on Friday...">${escapeHtml(lead.notes || '')}</textarea>
+                </div>
+                <button class="btn" type="button" onclick="saveLeadFollowup(${lead.id}, this)">Save Follow-up</button>
+              </div>
               <div class="lead-actions">
-                <a class="btn btn-wa" href="${formatWhatsApp(lead.phone)}" target="_blank">WhatsApp</a>
+                <a class="btn btn-wa" href="${formatWhatsApp(lead.phone)}?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
                 <a class="btn" href="mailto:${escapeHtml(lead.email)}">Email</a>
-                <button class="btn btn-danger" onclick="deleteLead(${lead.id})">Delete</button>
+                <button class="btn btn-danger" type="button" onclick="deleteLead(${lead.id})">Delete</button>
               </div>
             </article>
           `;
         })
         .join('');
+    };
+
+    const applyLeadFilters = () => {
+      const q = searchInput.value.trim().toLowerCase();
+      const filterEl = document.getElementById('leadStatusFilter');
+      const filter = filterEl ? filterEl.value : 'all';
+      const filtered = allLeads.filter((l) => {
+        if (filter === 'overdue' && !isOverdue(l)) return false;
+        if (filter !== 'all' && filter !== 'overdue' && leadStatus(l) !== filter) return false;
+        if (!q) return true;
+        return [l.name, l.phone, l.email, l.service, l.message, l.notes, LEAD_STATUS_LABELS[leadStatus(l)]]
+          .some((v) => String(v || '').toLowerCase().includes(q));
+      });
+      renderLeads(filtered);
     };
 
     const fetchLeads = async () => {
@@ -614,8 +702,31 @@
       if (res.status === 401) { location.href = '/admin-login.html'; return false; }
       const data = await res.json();
       allLeads = data.leads || [];
-      renderLeads(allLeads);
+      applyLeadFilters();
       return true;
+    };
+
+    window.saveLeadFollowup = async (id, btn) => {
+      const status = document.getElementById('lead-status-' + id).value;
+      const followUpDate = document.getElementById('lead-date-' + id).value;
+      const notes = document.getElementById('lead-notes-' + id).value.trim();
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        const res = await fetch(`/api/admin/leads/${id}/followup`, {
+          method: 'PATCH',
+          headers: { 'x-stacklivo-admin': '1', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, notes, follow_up_date: followUpDate })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'The follow-up could not be saved.');
+        const i = allLeads.findIndex((l) => l.id === id);
+        if (i >= 0 && data.lead) allLeads[i] = data.lead;
+        applyLeadFilters();
+        alert('Follow-up saved.');
+      } catch (err) {
+        alert(err.message || 'The follow-up could not be saved.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Follow-up'; }
+      }
     };
 
     window.deleteLead = async (id) => {
@@ -626,21 +737,45 @@
       });
       if (res.ok) {
         allLeads = allLeads.filter((l) => l.id !== id);
-        renderLeads(allLeads);
+        applyLeadFilters();
       }
     };
 
+    searchInput.addEventListener('input', applyLeadFilters);
+    document.getElementById('leadStatusFilter').addEventListener('change', applyLeadFilters);
 
-    searchInput.addEventListener('input', () => {
-      const q = searchInput.value.toLowerCase();
-      const filtered = allLeads.filter(
-        (l) =>
-          (l.name || '').toLowerCase().includes(q) ||
-          (l.phone || '').toLowerCase().includes(q) ||
-          (l.email || '').toLowerCase().includes(q) ||
-          (l.service || '').toLowerCase().includes(q)
-      );
-      renderLeads(filtered);
+    // Download Backup: admin-only JSON export (no secrets, see server note).
+    document.getElementById('downloadBackupBtn').addEventListener('click', async (event) => {
+      const btn = event.currentTarget;
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = 'Preparing...';
+      try {
+        const res = await fetch('/api/admin/backup', {
+          method: 'POST',
+          headers: { 'x-stacklivo-admin': '1' }
+        });
+        if (res.status === 401) { location.href = '/admin-login.html'; return; }
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'The backup could not be created.');
+        }
+        const blob = await res.blob();
+        const match = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = match ? match[1] : 'stacklivo-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (err) {
+        alert(err.message || 'The backup could not be created.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
     });
 
 

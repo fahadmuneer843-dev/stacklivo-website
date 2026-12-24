@@ -51,9 +51,29 @@ async function doInitDB() {
       email VARCHAR(120),
       phone VARCHAR(30),
       service VARCHAR(80),
-      message TEXT
+      message TEXT,
+      status VARCHAR(20) DEFAULT 'new',
+      notes TEXT,
+      follow_up_date VARCHAR(10),
+      updated_at BIGINT
     )
   `);
+
+  // Lead follow-up columns for databases made before this feature.
+  // Safe migration: adds only what is missing, never drops data.
+  for (const [column, def] of [
+    ['status', "VARCHAR(20) DEFAULT 'new'"],
+    ['notes', 'TEXT'],
+    ['follow_up_date', 'VARCHAR(10)'],
+    ['updated_at', 'BIGINT']
+  ]) {
+    try {
+      await pool.query(`ALTER TABLE leads ADD COLUMN ${column} ${def}`);
+    } catch { /* column already there */ }
+  }
+  try {
+    await pool.query("UPDATE leads SET status = 'new' WHERE status IS NULL OR status = ''");
+  } catch { /* ignore */ }
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS applications (
