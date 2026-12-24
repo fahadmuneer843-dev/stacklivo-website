@@ -5,7 +5,7 @@
   window.__stacklivoGoogleReview = true;
   var DEFAULT_URL = 'https://www.google.com/maps/search/?api=1&query=Stacklivo+Solution+Bosan+Road+Basti+Nihal+Multan+59000';
   function starSvg() {
-    return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9 5.99 19.64 7.5 13.19l-5-4.36 6.6-.57z"/></svg>';
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" aria-hidden="true" style="width:18px;height:18px;min-width:18px;flex:0 0 18px;display:block"><path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9 5.99 19.64 7.5 13.19l-5-4.36 6.6-.57z"/></svg>';
   }
   function addFooterButton() {
     var footer = document.querySelector('.site-footer');
