@@ -921,7 +921,7 @@
         grid.innerHTML=list.map(function(p,i){
           var tech=(p.tech||'').split(',').map(function(t){return t.trim();}).filter(Boolean)
             .map(function(t){return '<li>'+esc(t)+'</li>';}).join('');
-          var link=p.link?'<a href="'+esc(p.link)+'" '+(p.link.indexOf('http')===0?'target="_blank" rel="noopener noreferrer"':'')+' class="wd-btn-primary project-open">Open Project \u2197</a>':'';
+          var safeLink=/^https?:\/\//i.test(p.link||'')||/^[a-z0-9][a-z0-9._-]*\.html$/i.test(p.link||''); var link=(p.link&&safeLink)?'<a href="'+esc(p.link)+'" '+(/^https?:\/\//i.test(p.link)?'target="_blank" rel="noopener noreferrer"':'')+' class="wd-btn-primary project-open">Open Project \u2197</a>':'';
           return '<article class="wd-sol-card project-card reveal reveal-up delay-'+(i%4)+' is-visible" data-category="'+esc(p.category||'web')+'">'
             +'<div class="wd-img-slot sol-pic">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async" />':'')
             +(p.badge?'<span class="sol-badge">'+esc(p.badge)+'</span>':'')+'</div>'

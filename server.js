@@ -32,6 +32,8 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https')
+    res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
   res.setHeader(
     'Content-Security-Policy',
     [
@@ -104,6 +106,9 @@ const safeHttpUrl = (v) => {
 // ADMIN SESSIONS (HMAC-SIGNED — WORKS ON VERCEL & LOCALHOST)
 // =========================================================
 const ADMIN_COOKIE = 'stacklivo_admin_session';
+// Optional SESSION_SECRET: if set, a leaked session token cannot be used
+// to brute-force the admin password offline. Falls back to the password.
+const SESSION_SECRET = process.env.SESSION_SECRET || ADMIN_PASSWORD;
 const ADMIN_SESSION_MS = 2 * 60 * 60 * 1000;
 
 const cookiesOf = (req) =>
@@ -114,7 +119,9 @@ const cookiesOf = (req) =>
       .filter(Boolean)
       .map((x) => {
         const i = x.indexOf('=');
-        return i < 0 ? [x, ''] : [x.slice(0, i), decodeURIComponent(x.slice(i + 1))];
+        if (i < 0) return [x, ''];
+        try { return [x.slice(0, i), decodeURIComponent(x.slice(i + 1))]; }
+        catch { return [x.slice(0, i), '']; }
       })
   );
 
@@ -122,7 +129,7 @@ const signSession = (expiry) => {
   const nonce = crypto.randomBytes(16).toString('base64url');
   const payload = `${expiry}.${nonce}`;
   const sig = crypto
-    .createHmac('sha256', ADMIN_PASSWORD || 'fallback')
+    .createHmac('sha256', SESSION_SECRET || 'fallback')
     .update(payload)
     .digest('base64url');
   return `${payload}.${sig}`;
@@ -138,7 +145,7 @@ const adminSession = (req) => {
   const expiry = Number(expiryStr);
   if (!expiry || expiry <= Date.now()) return null;
   const expectedSig = crypto
-    .createHmac('sha256', ADMIN_PASSWORD)
+    .createHmac('sha256', SESSION_SECRET)
     .update(`${expiryStr}.${nonce}`)
     .digest('base64url');
   return safeEqual(sig, expectedSig) ? token : null;
@@ -441,7 +448,7 @@ registerAnalytics(app, {
   adminLimiter,
   rateLimit,
   adminSession,
-  secret: ADMIN_PASSWORD
+  secret: SESSION_SECRET
 });
 
 // Email subscribers + admin notifications (Brevo/Resend, see EMAIL-SETUP.md)
@@ -1051,7 +1058,7 @@ app.post(['/api/project-quote','/api/price-estimate'], contactLimiter, async (re
     const b = req.body || {};
     const name = textField(b.name, 100), phone = textField(b.phone, 30), email = textField(b.email, 120);
     const summary = textField(b.summary, 1400);
-    if (!name || (!phone && !isEmail(email)) || !summary)
+    if (!name || (!phone && !isEmail(email)) || !summary || (phone && !/^[+0-9][0-9\s()-]{6,29}$/.test(phone)))
       return res.status(400).json({ error: 'Name, phone ya email, aur project detail zaroori hai.' });
     await initDB();
     await pool.query('INSERT INTO leads (id,date,name,email,phone,service,message) VALUES (?,?,?,?,?,?,?)',
@@ -1078,9 +1085,12 @@ app.get('/api/projects', async (req, res) => {
 });
 app.get('/api/projects/media/:name', async (req, res) => {
   try { await initDB();
-    const [rows] = await pool.query('SELECT photo_data,photo_mime FROM projects WHERE photo_name=?',[String(req.params.name).slice(0,80)]);
+    const mediaName=String(req.params.name||'');
+    if(!/^[a-f0-9]{24}\.(jpg|jpeg|png|webp|gif)$/.test(mediaName)) return res.status(404).send('Not Found');
+    const [rows] = await pool.query('SELECT photo_data,photo_mime FROM projects WHERE photo_name=?',[mediaName]);
     if (!rows.length || !rows[0].photo_data) return res.status(404).send('Not Found');
-    res.setHeader('Content-Type', rows[0].photo_mime || 'image/jpeg');
+    res.setHeader('Content-Type', ['image/jpeg','image/png','image/webp','image/gif'].includes(rows[0].photo_mime)?rows[0].photo_mime:'image/jpeg');
+    res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Cache-Control','public, max-age=86400, immutable');
     res.send(rows[0].photo_data);
   } catch { res.status(500).send('Error'); }
@@ -1092,7 +1102,7 @@ async function saveProject(req,res){
   try { await initDB(); const b=req.body||{};
     const title=textField(b.title,150); if(!title) return res.status(400).json({error:'Project title zaroori hai.'});
     const cat=['mobile','ai','web'].includes(b.category)?b.category:'web';
-    const link=b.link?safeHttpUrl(b.link):''; if(link===null && !String(b.link).endsWith('.html')) return res.status(400).json({error:'Link sahi nahi hai.'});
+    const rawLink=textField(b.link,500); const link=rawLink?(safeHttpUrl(rawLink)||(/^[a-z0-9][a-z0-9._-]*\.html$/i.test(rawLink)?rawLink:null)):''; if(link===null) return res.status(400).json({error:'Link sahi nahi hai.'});
     const photoUrl=b.photo_url?cleanHttpUrl(b.photo_url):''; if(photoUrl===null) return res.status(400).json({error:'Photo URL sahi nahi hai.'});
     let photoName=null,photoMime=null,photoData=null;
     if (req.file){ const ext=path.extname(req.file.originalname||'').toLowerCase();
@@ -1100,7 +1110,7 @@ async function saveProject(req,res){
         return res.status(400).json({error:'Photo JPG/PNG/WEBP/GIF honi chahiye.'});
       photoName=crypto.randomBytes(12).toString('hex')+ext; photoMime=req.file.mimetype; photoData=req.file.buffer; }
     const vals=[title,cat,textField(b.badge,60),textField(b.description,1000),textField(b.tech,300),
-      link||textField(b.link,500),photoUrl||''];
+      link||'',photoUrl||''];
     if (req.params.id){ const id=Number(req.params.id);
       let sql='UPDATE projects SET title=?,category=?,badge=?,description=?,tech=?,link=?,photo_url=?', args=[...vals];
       if(photoData){ sql+=',photo_name=?,photo_mime=?,photo_data=?'; args.push(photoName,photoMime,photoData); }
@@ -1125,7 +1135,7 @@ app.delete('/api/admin/projects/:id', adminLimiter, requireAdmin, async (req,res
   catch{ res.status(500).json({error:'Delete nahi ho saka.'}); }});
 
 app.get('/api/admin/chatbot-chats', adminLimiter, requireAdmin, async (req,res)=>{
-  try{ await initDB(); const q='%'+textField(req.query.q,100)+'%';
+  try{ await initDB(); const q='%'+textField(req.query.q,100).replace(/[\\%_]/g,'\\$&')+'%';
     const [rows]=await pool.query('SELECT id,session_id,page,question,answer,created_at FROM chatbot_logs WHERE question LIKE ? OR answer LIKE ? ORDER BY id DESC LIMIT 300',[q,q]);
     res.json({chats:rows}); }catch(err){ console.error('Chat logs:',err.message); res.status(500).json({error:'Chats load nahi huin.'}); }});
 app.delete('/api/admin/chatbot-chats/:id', adminLimiter, requireAdmin, async (req,res)=>{

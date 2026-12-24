@@ -36,7 +36,17 @@ function validSubscription(s) {
   const p256dh = clean(keys.p256dh, 200);
   const auth = clean(keys.auth, 100);
   try {
-    if (new URL(endpoint).protocol !== 'https:') return null;
+    const u = new URL(endpoint);
+    if (u.protocol !== 'https:') return null;
+    // Only real browser push services — never an arbitrary https URL,
+    // so a stored endpoint cannot make the server call internal/other hosts.
+    const host = u.hostname.toLowerCase();
+    const okHost = host === 'fcm.googleapis.com' ||
+      host === 'updates.push.services.mozilla.com' ||
+      host === 'web.push.apple.com' ||
+      host.endsWith('.notify.windows.com') ||
+      host.endsWith('.push.apple.com');
+    if (!okHost) return null;
   } catch { return null; }
   if (!/^[A-Za-z0-9_-]{40,200}$/.test(p256dh)) return null;
   if (!/^[A-Za-z0-9_-]{10,100}$/.test(auth)) return null;

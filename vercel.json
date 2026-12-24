@@ -16,6 +16,51 @@
       "dest": "/server.js"
     },
     {
+      "src": "/admin\\.html",
+      "dest": "/server.js"
+    },
+    {
+      "src": "/(?:server|db|analytics|email-subscribe|push-notifications)\\.js",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
+      "src": "/(?:applications|jobs|leads|package|package-lock|Stacklivo_AI_Knowledge_Base)\\.json",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
+      "src": "/(?:Stacklivo_AI_System_Prompt|git|START-HERE)\\.txt",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
+      "src": "/.*\\.md",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
+      "src": "/uploads/(.*)",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
+      "src": "/\\.env(.*)",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
+      "src": "/(.*)",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()"
+      },
+      "continue": true
+    },
+    {
       "src": "/(.*)",
       "dest": "/$1"
     }
