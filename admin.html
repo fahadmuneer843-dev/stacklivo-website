@@ -286,6 +286,7 @@
       <button class="tab-btn" id="tabAnnouncements" type="button">Announcements</button>
       <button class="tab-btn" id="tabProjects" type="button">Projects</button>
       <button class="tab-btn" id="tabChats" type="button">Chatbot Chats</button>
+      <button class="tab-btn" id="tabUsers" type="button">Users</button>
     </div>
 
     <div id="leadsSection">
@@ -534,6 +535,27 @@
       <input type="text" class="search-input" id="chatSearchInput" placeholder="Search questions or answers..."/></div>
       <p style="color:#94a3b8;font-size:.86rem;line-height:1.6;margin-bottom:16px">See what visitors ask the chatbot and how it replies. Names and phone numbers are not saved, only the question, answer and page.</p>
       <section class="leads-grid" id="chatGrid"></section>
+    </div>
+    <div id="usersSection" style="display:none">
+      <div class="controls-row">
+        <div class="stat-pill">Total Users: <strong id="userTotalCount">0</strong></div>
+        <select class="status-select" id="userStatusFilter" aria-label="Filter users by status">
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="disabled">Disabled</option>
+        </select>
+        <input type="text" class="search-input" id="userSearchInput" placeholder="Search by name, email, or phone..." />
+      </div>
+      <p style="color:#94a3b8;font-size:.86rem;line-height:1.6;margin-bottom:16px">People who created an account on the website. Passwords are stored encrypted (hashed) and can never be seen here or anywhere else. Disabling a user logs them out everywhere and blocks login until you enable them again.</p>
+      <section class="visitor-panel">
+        <div style="overflow-x:auto">
+          <table class="visitor-table" style="min-width:760px">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Last login</th><th>Status</th><th></th></tr></thead>
+            <tbody id="userRows"></tbody>
+          </table>
+        </div>
+        <div id="userEmpty"></div>
+      </section>
     </div>
   </main>
 
@@ -798,6 +820,7 @@
       document.getElementById('tabAnnouncements').classList.toggle('active', which === 'announcements');
       document.getElementById('tabProjects').classList.toggle('active', which === 'projects');
       document.getElementById('tabChats').classList.toggle('active', which === 'chats');
+      document.getElementById('tabUsers').classList.toggle('active', which === 'users');
       leadsSection.style.display = which === 'leads' ? 'block' : 'none';
       applicationsSection.style.display = which === 'applications' ? 'block' : 'none';
       document.getElementById('jobsSection').style.display = which === 'jobs' ? 'block' : 'none';
@@ -806,6 +829,7 @@
       document.getElementById('announcementsSection').style.display = which === 'announcements' ? 'block' : 'none';
       document.getElementById('projectsSection').style.display = which === 'projects' ? 'block' : 'none';
       document.getElementById('chatsSection').style.display = which === 'chats' ? 'block' : 'none';
+      document.getElementById('usersSection').style.display = which === 'users' ? 'block' : 'none';
       if (which === 'applications') fetchApplications();
       if (which === 'jobs') fetchJobsAdmin();
       if (which === 'visitors') fetchVisitors();
@@ -813,6 +837,7 @@
       if (which === 'announcements') fetchAnnouncements();
       if (which === 'projects') fetchProjectsAdmin();
       if (which === 'chats') fetchChats();
+      if (which === 'users') fetchUsers();
     };
     tabLeads.addEventListener('click', () => switchTab('leads'));
     tabApplications.addEventListener('click', () => switchTab('applications'));
@@ -822,6 +847,7 @@
     document.getElementById('tabAnnouncements').addEventListener('click', () => switchTab('announcements'));
     document.getElementById('tabProjects').addEventListener('click', () => switchTab('projects'));
     document.getElementById('tabChats').addEventListener('click', () => switchTab('chats'));
+    document.getElementById('tabUsers').addEventListener('click', () => switchTab('users'));
 
     const renderApplications = (list) => {
       appTotalCount.textContent = list.length;
@@ -1536,6 +1562,60 @@
     window.deleteChat=async(id)=>{if(!confirm('Delete this chat?'))return;
       await adminFetch('/api/admin/chatbot-chats/'+id,{method:'DELETE'});fetchChats();};
     document.getElementById('chatSearchInput').addEventListener('input',()=>{clearTimeout(chatTimer);chatTimer=setTimeout(fetchChats,350);});
+    // ---------- Users (website accounts) ----------
+    // Only name/email/phone/joined/last login/status are shown.
+    // Passwords are scrypt hashes on the server and never reach this page.
+    const userRows = document.getElementById('userRows');
+    let userTimer;
+    const userDate = (ts) => ts ? new Date(Number(ts)).toLocaleString() : 'Never';
+    async function fetchUsers() {
+      const q = document.getElementById('userSearchInput').value.trim();
+      const status = document.getElementById('userStatusFilter').value;
+      try {
+        const r = await adminFetch('/api/admin/users?q=' + encodeURIComponent(q) + '&status=' + encodeURIComponent(status));
+        if (r.status === 401) { location.href = '/admin-login.html'; return; }
+        const d = await r.json();
+        const list = d.users || [];
+        document.getElementById('userTotalCount').textContent = d.total != null ? d.total : list.length;
+        document.getElementById('userEmpty').innerHTML = list.length ? '' :
+          '<div class="empty-state">No user accounts yet. When visitors sign up on the website, they will appear here.</div>';
+        userRows.innerHTML = list.map((u) => `<tr>
+          <td><strong>${escapeHtml(u.name)}</strong></td>
+          <td>${escapeHtml(u.email)}</td>
+          <td>${escapeHtml(u.phone || '-')}</td>
+          <td>${escapeHtml(userDate(u.joinedAt))}</td>
+          <td>${escapeHtml(userDate(u.lastLoginAt))}</td>
+          <td>${u.status === 'disabled'
+            ? '<span style="color:#fca5a5;font-weight:700">Disabled</span>'
+            : '<span style="color:#4ade80;font-weight:700">Active</span>'}</td>
+          <td style="white-space:nowrap">
+            <button class="btn" type="button" onclick="toggleUser(${u.id}, '${u.status === 'disabled' ? 'active' : 'disabled'}')">${u.status === 'disabled' ? 'Enable' : 'Disable'}</button>
+            <button class="btn btn-danger" type="button" onclick="deleteUser(${u.id})">Delete</button>
+          </td></tr>`).join('');
+      } catch {
+        document.getElementById('userEmpty').innerHTML = '<div class="empty-state">Users could not be loaded.</div>';
+      }
+    }
+    window.toggleUser = async (id, status) => {
+      if (!confirm(status === 'disabled'
+        ? 'Disable this user? They will be logged out and cannot log in.'
+        : 'Enable this user again?')) return;
+      await adminFetch('/api/admin/users/' + id + '/status', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      fetchUsers();
+    };
+    window.deleteUser = async (id) => {
+      if (!confirm('Delete this user account permanently?')) return;
+      await adminFetch('/api/admin/users/' + id, { method: 'DELETE' });
+      fetchUsers();
+    };
+    document.getElementById('userSearchInput').addEventListener('input', () => {
+      clearTimeout(userTimer); userTimer = setTimeout(fetchUsers, 350);
+    });
+    document.getElementById('userStatusFilter').addEventListener('change', fetchUsers);
 </script>
 </body>
 </html>

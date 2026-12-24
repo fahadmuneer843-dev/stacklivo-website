@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account | Stacklivo Solution</title>
+  <meta name="description" content="Log in or create your Stacklivo Solution account." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: linear-gradient(160deg, #eef4ff 0%, #dbeafe 55%, #eff6ff 100%);
+      color: #0f1f4b; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 28px 16px 48px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #0f1f4b; margin-bottom: 22px; }
+    .brand img { width: 44px; height: 44px; object-fit: contain; }
+    .brand strong { font-size: 1.35rem; letter-spacing: .2px; }
+    .brand small { display: block; font-size: .68rem; letter-spacing: 4px; color: #1565f5; font-weight: 700; }
+    .card {
+      width: 100%; max-width: 460px; background: #ffffff; border-radius: 20px;
+      box-shadow: 0 18px 45px rgba(15, 31, 75, .14); padding: 30px 28px;
+    }
+    h1 { font-size: 1.45rem; margin-bottom: 6px; }
+    .sub { color: #64748b; font-size: .92rem; line-height: 1.55; margin-bottom: 20px; }
+    .tabs { display: flex; background: #eef4ff; border-radius: 12px; padding: 4px; margin-bottom: 22px; }
+    .tabs button {
+      flex: 1; border: none; background: transparent; padding: 10px; border-radius: 9px;
+      font: inherit; font-weight: 700; color: #475569; cursor: pointer;
+    }
+    .tabs button.active { background: #0b5ce5; color: #ffffff; }
+    label { display: block; font-size: .86rem; font-weight: 700; margin: 14px 0 6px; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="password"] {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #dbe4f5; border-radius: 11px;
+      font: inherit; font-size: .98rem; color: #0f1f4b; background: #f8fbff;
+    }
+    input:focus { outline: 2px solid #93c5fd; border-color: #1565f5; background: #ffffff; }
+    .check { display: flex; gap: 9px; align-items: flex-start; font-weight: 500; color: #334155; line-height: 1.45; }
+    .check input { margin-top: 3px; width: 17px; height: 17px; accent-color: #0b5ce5; }
+    .btn {
+      width: 100%; margin-top: 22px; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #1d74ff, #0b5ce5); color: #ffffff;
+      font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer;
+    }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .btn.secondary { background: #eef4ff; color: #0b5ce5; margin-top: 12px; }
+    .msg { display: none; margin-top: 16px; padding: 12px 14px; border-radius: 11px; font-size: .92rem; line-height: 1.5; }
+    .msg.error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .msg.ok { display: block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .link-row { margin-top: 16px; text-align: center; font-size: .92rem; color: #64748b; }
+    .link-row a, .link-row button {
+      color: #0b5ce5; font-weight: 700; text-decoration: none; background: none;
+      border: none; font: inherit; cursor: pointer; padding: 0;
+    }
+    .profile-row { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid #eef2f9; font-size: .95rem; }
+    .profile-row span { color: #64748b; }
+    .profile-row strong { text-align: right; word-break: break-word; }
+    .home-link { margin-top: 20px; color: #0b5ce5; font-weight: 700; text-decoration: none; font-size: .94rem; }
+    .hidden { display: none !important; }
+    @media (max-width: 520px) { .card { padding: 24px 18px; } }
+  </style>
+</head>
+<body>
+  <a class="brand" href="index.html">
+    <img src="logo-192.png" alt="Stacklivo Solution logo" />
+    <span><strong>Stacklivo</strong><small>SOLUTION</small></span>
+  </a>
+
+  <main class="card">
+    <!-- Logged-in account view -->
+    <section id="profileView" class="hidden">
+      <h1 id="profileTitle">My Account</h1>
+      <p class="sub">You are logged in to Stacklivo Solution.</p>
+      <div class="profile-row"><span>Name</span><strong id="profileName"></strong></div>
+      <div class="profile-row"><span>Email</span><strong id="profileEmail"></strong></div>
+      <div class="profile-row"><span>Phone</span><strong id="profilePhone"></strong></div>
+      <div class="profile-row"><span>Member since</span><strong id="profileJoined"></strong></div>
+      <form id="profileForm">
+        <label for="editName">Full name</label>
+        <input id="editName" type="text" autocomplete="name" maxlength="100" required />
+        <label for="editPhone">Phone / WhatsApp number</label>
+        <input id="editPhone" type="tel" autocomplete="tel" maxlength="30" required />
+        <button class="btn" type="submit">Save Changes</button>
+      </form>
+      <button class="btn secondary" id="profileLogout" type="button">Logout</button>
+      <div class="msg" id="profileMsg" role="status"></div>
+    </section>
+
+    <!-- Login / signup / forgot / reset -->
+    <section id="authView">
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="sub" id="authSub">Log in to your Stacklivo Solution account.</p>
+      <div class="tabs" id="authTabs">
+        <button type="button" id="tabLogin" class="active">Login</button>
+        <button type="button" id="tabSignup">Sign Up</button>
+      </div>
+
+      <form id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" autocomplete="email" maxlength="254" required />
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" required />
+        <button class="btn" type="submit">Login</button>
+        <div class="link-row"><button type="button" id="showForgot">Forgot your password?</button></div>
+      </form>
+
+      <form id="signupForm" class="hidden">
+        <label for="signupName">Full name</label>
+        <input id="signupName" type="text" autocomplete="name" maxlength="100" required />
+        <label for="signupEmail">Email</label>
+        <input id="signupEmail" type="email" autocomplete="email" maxlength="254" required />
+        <label for="signupPhone">Phone / WhatsApp number</label>
+        <input id="signupPhone" type="tel" autocomplete="tel" maxlength="30" required />
+        <label for="signupPassword">Password (at least 8 characters)</label>
+        <input id="signupPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        <label class="check" for="signupSubscribe">
+          <input id="signupSubscribe" type="checkbox" checked />
+          <span>Email me Stacklivo updates (new projects, announcements and jobs). You can unsubscribe anytime.</span>
+        </label>
+        <button class="btn" type="submit">Create Account</button>
+      </form>
+
+      <form id="forgotForm" class="hidden">
+        <label for="forgotEmail">Email</label>
+        <input id="forgotEmail" type="email" autocomplete="email" maxlength="254" required />
+        <button class="btn" type="submit">Send Reset Link</button>
+        <div class="link-row"><button type="button" id="backToLogin">Back to login</button></div>
+      </form>
+
+      <form id="resetForm" class="hidden">
+        <label for="resetPassword">New password (at least 8 characters)</label>
+        <input id="resetPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        <button class="btn" type="submit">Set New Password</button>
+      </form>
+
+      <div class="msg" id="authMsg" role="status"></div>
+    </section>
+  </main>
+
+  <a class="home-link" href="index.html">Back to home</a>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var forms = { login: $('loginForm'), signup: $('signupForm'), forgot: $('forgotForm'), reset: $('resetForm') };
+      var resetToken = new URLSearchParams(location.search).get('reset') || '';
+
+      function showMsg(el, text, ok) {
+        el.textContent = text || '';
+        el.className = 'msg' + (text ? (ok ? ' ok' : ' error') : '');
+      }
+      function show(which) {
+        Object.keys(forms).forEach(function (k) { forms[k].classList.toggle('hidden', k !== which); });
+        $('tabLogin').classList.toggle('active', which === 'login' || which === 'forgot' || which === 'reset');
+        $('tabSignup').classList.toggle('active', which === 'signup');
+        $('authTabs').classList.toggle('hidden', which === 'reset');
+        var titles = {
+          login: ['Welcome back', 'Log in to your Stacklivo Solution account.'],
+          signup: ['Create your account', 'Join Stacklivo Solution to get updates and a faster quote.'],
+          forgot: ['Forgot your password?', 'Enter your email and we will send you a reset link.'],
+          reset: ['Choose a new password', 'Enter a new password for your account.']
+        };
+        $('authTitle').textContent = titles[which][0];
+        $('authSub').textContent = titles[which][1];
+        showMsg($('authMsg'), '');
+      }
+      $('tabLogin').addEventListener('click', function () { show('login'); });
+      $('tabSignup').addEventListener('click', function () { show('signup'); });
+      $('showForgot').addEventListener('click', function () { show('forgot'); });
+      $('backToLogin').addEventListener('click', function () { show('login'); });
+
+      function api(path, body, method) {
+        return fetch(path, {
+          method: method || 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-stacklivo-user': '1' },
+          credentials: 'same-origin',
+          body: JSON.stringify(body || {})
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (data) {
+            if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+            return data;
+          });
+        });
+      }
+      function busy(form, on) {
+        var btn = form.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = on;
+      }
+      function handle(form, fn) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          busy(form, true);
+          fn().catch(function (err) { showMsg($('authMsg'), err.message); })
+            .then(function () { busy(form, false); });
+        });
+      }
+
+      function showProfile(user) {
+        $('authView').classList.add('hidden');
+        $('profileView').classList.remove('hidden');
+        $('profileTitle').textContent = 'Hello, ' + String(user.name || '').split(/\s+/)[0];
+        $('profileName').textContent = user.name || '';
+        $('profileEmail').textContent = user.email || '';
+        $('profilePhone').textContent = user.phone || '';
+        $('profileJoined').textContent = user.joinedAt
+          ? new Date(user.joinedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+          : '';
+        $('editName').value = user.name || '';
+        $('editPhone').value = user.phone || '';
+      }
+
+      handle(forms.login, function () {
+        return api('/api/auth/login', {
+          email: $('loginEmail').value, password: $('loginPassword').value
+        }).then(function (data) { showProfile(data.user); });
+      });
+      handle(forms.signup, function () {
+        return api('/api/auth/signup', {
+          name: $('signupName').value,
+          email: $('signupEmail').value,
+          phone: $('signupPhone').value,
+          password: $('signupPassword').value,
+          subscribe: $('signupSubscribe').checked
+        }).then(function (data) { showProfile(data.user); });
+      });
+      handle(forms.forgot, function () {
+        return api('/api/auth/forgot', { email: $('forgotEmail').value })
+          .then(function (data) { showMsg($('authMsg'), data.message, true); });
+      });
+      handle(forms.reset, function () {
+        return api('/api/auth/reset', { token: resetToken, password: $('resetPassword').value })
+          .then(function (data) {
+            history.replaceState(null, '', 'account.html');
+            show('login');
+            showMsg($('authMsg'), data.message, true);
+          });
+      });
+
+      $('profileForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        api('/api/auth/profile', { name: $('editName').value, phone: $('editPhone').value }, 'PATCH')
+          .then(function (data) {
+            showProfile(data.user);
+            showMsg($('profileMsg'), 'Your changes have been saved.', true);
+          })
+          .catch(function (err) { showMsg($('profileMsg'), err.message); });
+      });
+      $('profileLogout').addEventListener('click', function () {
+        api('/api/auth/logout', {}).catch(function () {}).then(function () {
+          location.href = 'index.html';
+        });
+      });
+
+      if (resetToken) {
+        show('reset');
+      } else {
+        show('login');
+        fetch('/api/auth/me', { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) { if (data && data.user) showProfile(data.user); })
+          .catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>

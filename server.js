@@ -9,6 +9,7 @@ const multer = require('multer');
 const { pool, initDB, ensureAnnouncements, ensureProjectsSeeded } = require('./db');
 const { registerAnalytics } = require('./analytics');
 const { registerEmail } = require('./email-subscribe');
+const { registerAccounts } = require('./accounts');
 
 const app = express();
 app.set('trust proxy', 1); // Required for Vercel & rate-limiting
@@ -209,6 +210,7 @@ app.get('/admin.html', (req, res) => {
 // Default-deny static files: public pages/assets + SEO files only.
 const BROWSER_JS = new Set([
   'about-page.js',
+  'account.js',
   'announcement.js',
   'blog-page.js',
   'careers-page.js',
@@ -453,6 +455,12 @@ registerAnalytics(app, {
 
 // Email subscribers + admin notifications (Brevo/Resend, see EMAIL-SETUP.md)
 const { notifySubscribers } = registerEmail(app, { pool, initDB, requireAdmin, adminLimiter, rateLimit });
+// User accounts: signup/login/logout/forgot-password + admin Users tab.
+// Passwords are scrypt hashes only and never leave the server.
+registerAccounts(app, {
+  pool, initDB, requireAdmin, adminLimiter, rateLimit,
+  secret: SESSION_SECRET, isHttps
+});
 const notifyOn = (b) => !(b && (b.notify_subscribers === '0' || b.notify_subscribers === 0 || b.notify_subscribers === false));
 const safeNotify = (opts) => notifySubscribers(opts).catch((e) => { console.error('Subscriber update notify:', e.message); return { failed: true, error: e.message }; });
 
@@ -524,6 +532,8 @@ app.post('/api/admin/backup', adminLimiter, requireAdmin, async (req, res) => {
         'SELECT id, email, status, source_page, consent_at, created_at, updated_at, unsubscribed_at FROM email_subscribers ORDER BY id DESC',
       email_campaigns: 'SELECT * FROM email_campaigns ORDER BY id DESC',
       subscriber_notifications: 'SELECT * FROM subscriber_notifications ORDER BY id DESC',
+      users:
+        'SELECT id, name, email, phone, status, last_login_at, created_at FROM users ORDER BY id DESC',
       chatbot_chats:
         'SELECT id, session_id, page, question, answer, created_at FROM chatbot_logs ORDER BY id DESC'
     };
@@ -571,7 +581,7 @@ app.post('/api/admin/backup', adminLimiter, requireAdmin, async (req, res) => {
       backup: 'Stacklivo Solution website data',
       version: 1,
       exported_at: now.toISOString(),
-      note: 'No secrets are included: no .env values, passwords, API keys, unsubscribe tokens, push endpoints, or binary files (CVs/photos/videos). File names and metadata are included where available.',
+      note: 'No secrets are included: no .env values, passwords or password hashes, API keys, unsubscribe tokens, push endpoints, or binary files (CVs/photos/videos). File names and metadata are included where available.',
       counts,
       visitors_summary: visitors,
       data

@@ -20,7 +20,7 @@
       "dest": "/server.js"
     },
     {
-      "src": "/(?:server|db|analytics|email-subscribe|push-notifications)\\.js",
+      "src": "/(?:server|db|analytics|email-subscribe|push-notifications|accounts)\\.js",
       "status": 404,
       "dest": "/404.html"
     },

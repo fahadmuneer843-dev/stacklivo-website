@@ -87,10 +87,12 @@ function emailContent({ subject, message, link, unsubscribeUrl }) {
 
 async function sendOne(config, recipient, content, subject, unsubscribeUrl, fetchImpl) {
   const doFetch = fetchImpl || fetch;
-  const headers = {
+  // Account emails (password reset) pass no unsubscribe URL and must not
+  // carry list headers; subscriber emails always pass one.
+  const headers = unsubscribeUrl ? {
     'List-Unsubscribe': '<' + unsubscribeUrl + '>',
     'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
-  };
+  } : {};
   let res;
   if (config.provider === 'resend') {
     res = await doFetch('https://api.resend.com/emails', {

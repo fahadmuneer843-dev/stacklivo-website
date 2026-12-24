@@ -242,6 +242,25 @@ async function doInitDB() {
       question TEXT, answer TEXT, created_at BIGINT,
       INDEX idx_chat_ts (created_at), INDEX idx_chat_session (session_id)
     )`);
+  // User accounts (login/signup). Passwords are scrypt hashes only;
+  // see accounts.js. Safe to create on existing databases.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      email VARCHAR(254) NOT NULL UNIQUE,
+      phone VARCHAR(30) DEFAULT '',
+      password_hash VARCHAR(255) NOT NULL,
+      status VARCHAR(20) DEFAULT 'active',
+      token_version INT DEFAULT 1,
+      reset_token_hash VARCHAR(64) NULL,
+      reset_expires_at BIGINT NULL,
+      last_login_at BIGINT NULL,
+      created_at BIGINT NOT NULL,
+      updated_at BIGINT NOT NULL,
+      INDEX idx_users_status (status)
+    )`);
+
   await ensureProjectsSeeded().catch(() => {}); // logged inside; GET /api/projects retries
   await ensureAnnouncements();
 
