@@ -27,6 +27,8 @@ GitHub: https://github.com/fahadmuneer843-dev
 Areas served: Multan, Bahawalpur, Dera Ghazi Khan, Lahore, Karachi, Islamabad and remote clients across Pakistan
 Google Maps: https://www.google.com/maps/search/?api=1&query=Stacklivo+Solution+Bosan+Road+Basti+Nihal+Multan+59000
 - Contact page: https://stacklivo-website.vercel.app/contact.html
+- Terms of Service: https://stacklivo-website.vercel.app/terms.html
+- Privacy Policy: https://stacklivo-website.vercel.app/privacy.html
 
 ## Local search answers
 

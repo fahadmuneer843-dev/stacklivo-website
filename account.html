@@ -41,7 +41,13 @@
     }
     input:focus { outline: 2px solid #93c5fd; border-color: #1565f5; background: #ffffff; }
     .check { display: flex; gap: 9px; align-items: flex-start; font-weight: 500; color: #334155; line-height: 1.45; }
-    .check input { margin-top: 3px; width: 17px; height: 17px; accent-color: #0b5ce5; }
+    .check input { margin-top: 3px; width: 17px; height: 17px; accent-color: #0b5ce5; flex: none; }
+    .check a { color: #0b5ce5; font-weight: 700; }
+    .consent-more { margin: 8px 0 0 26px; font-size: .88rem; color: #475569; line-height: 1.55; }
+    .consent-more summary { cursor: pointer; color: #0b5ce5; font-weight: 700; }
+    .consent-more ul { padding-left: 18px; margin-top: 6px; }
+    .legal-links { margin-top: 14px; text-align: center; font-size: .88rem; color: #64748b; }
+    .legal-links a { color: #0b5ce5; font-weight: 700; text-decoration: none; margin: 0 8px; }
     .btn {
       width: 100%; margin-top: 22px; padding: 13px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, #1d74ff, #0b5ce5); color: #ffffff;
@@ -118,17 +124,29 @@
         <input id="signupPhone" type="tel" autocomplete="tel" maxlength="30" required />
         <label for="signupPassword">Password (at least 8 characters)</label>
         <input id="signupPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
-        <label class="check" for="signupSubscribe">
-          <input id="signupSubscribe" type="checkbox" checked />
-          <span>Email me Stacklivo updates (new projects, announcements and jobs). You can unsubscribe anytime.</span>
+        <label class="check" for="signupConsent">
+          <input id="signupConsent" type="checkbox" required />
+          <span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and
+          <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, and to receive email updates
+          from Stacklivo Solution about new projects, announcements, offers, services and job openings.
+          I can unsubscribe at any time.</span>
         </label>
+        <details class="consent-more">
+          <summary>Read a short summary before you tick</summary>
+          <ul>
+            <li>We record the date and Terms version you accepted.</li>
+            <li>Your email is used for account messages and the updates above. We do not sell your data.</li>
+            <li>Every update email has an unsubscribe link. Unsubscribing does not delete your account.</li>
+            <li>Your password is stored in protected hashed form. We can never see it.</li>
+          </ul>
+        </details>
         <button class="btn" type="submit">Create Account</button>
       </form>
 
       <form id="forgotForm" class="hidden">
         <label for="forgotEmail">Email</label>
         <input id="forgotEmail" type="email" autocomplete="email" maxlength="254" required />
-        <button class="btn" type="submit">Send Reset Link</button>
+        <button class="btn" type="submit">Send Password Reset Link</button>
         <div class="link-row"><button type="button" id="backToLogin">Back to login</button></div>
       </form>
 
@@ -143,6 +161,7 @@
   </main>
 
   <a class="home-link" href="index.html">Back to home</a>
+  <p class="legal-links"><a href="terms.html">Terms of Service</a>&middot;<a href="privacy.html">Privacy Policy</a></p>
 
   <script>
     (function () {
@@ -162,8 +181,8 @@
         var titles = {
           login: ['Welcome back', 'Log in to your Stacklivo Solution account.'],
           signup: ['Create your account', 'Join Stacklivo Solution to get updates and a faster quote.'],
-          forgot: ['Forgot your password?', 'Enter your email and we will send you a reset link.'],
-          reset: ['Choose a new password', 'Enter a new password for your account.']
+          forgot: ['Forgot your password?', 'No problem. Enter the email you signed up with and we will email you a secure link to choose a new password. The link works for 1 hour. Please also check your spam or promotions folder.'],
+          reset: ['Choose a new password', 'Enter a new password for your account, then log in with it. This reset link can be used only once.']
         };
         $('authTitle').textContent = titles[which][0];
         $('authSub').textContent = titles[which][1];
@@ -220,12 +239,16 @@
         }).then(function (data) { showProfile(data.user); });
       });
       handle(forms.signup, function () {
+        if (!$('signupConsent').checked) {
+          return Promise.reject(new Error('Please tick the box to agree to the Terms of Service, Privacy Policy and email updates.'));
+        }
         return api('/api/auth/signup', {
           name: $('signupName').value,
           email: $('signupEmail').value,
           phone: $('signupPhone').value,
           password: $('signupPassword').value,
-          subscribe: $('signupSubscribe').checked
+          consent: $('signupConsent').checked,
+          consentVersion: '2026-12-24-v1'
         }).then(function (data) { showProfile(data.user); });
       });
       handle(forms.forgot, function () {

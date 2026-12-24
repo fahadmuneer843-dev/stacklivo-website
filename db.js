@@ -256,10 +256,27 @@ async function doInitDB() {
       reset_token_hash VARCHAR(64) NULL,
       reset_expires_at BIGINT NULL,
       last_login_at BIGINT NULL,
+      terms_consent_at BIGINT NULL,
+      terms_version VARCHAR(40) DEFAULT '',
+      marketing_consent_at BIGINT NULL,
       created_at BIGINT NOT NULL,
       updated_at BIGINT NOT NULL,
       INDEX idx_users_status (status)
     )`);
+  // Databases made before signup consent: add the consent columns, keep rows.
+  for (const [column, def] of [
+    ['terms_consent_at', 'BIGINT NULL'],
+    ['terms_version', "VARCHAR(40) DEFAULT ''"],
+    ['marketing_consent_at', 'BIGINT NULL']
+  ]) {
+    try {
+      await pool.query(`ALTER TABLE users ADD COLUMN ${column} ${def}`);
+      console.log(`Users: added missing column ${column}`);
+    } catch (err) {
+      if (!/duplicate column/i.test(err.message || ''))
+        console.error(`Users: could not add column ${column}:`, err.message);
+    }
+  }
 
   await ensureProjectsSeeded().catch(() => {}); // logged inside; GET /api/projects retries
   await ensureAnnouncements();

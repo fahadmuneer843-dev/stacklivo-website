@@ -19,6 +19,9 @@ const { mailConfig, sendOne } = require('./email-subscribe');
 const USER_COOKIE = 'stacklivo_user_session';
 const USER_SESSION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const RESET_MS = 60 * 60 * 1000; // 1 hour
+// Bump this when terms.html / privacy.html change. Signup must send this
+// exact version with consent ticked; the accepted version + date are stored.
+const CONSENT_VERSION = '2026-12-24-v1';
 
 const clean = (v, max) =>
   typeof v === 'string' ? v.replace(/[\0-\x1f\x7f]/g, ' ').trim().slice(0, max) : '';
@@ -106,7 +109,9 @@ const publicUser = (r) => ({
   phone: r.phone || '',
   status: r.status === 'disabled' ? 'disabled' : 'active',
   joinedAt: Number(r.created_at || 0),
-  lastLoginAt: r.last_login_at ? Number(r.last_login_at) : null
+  lastLoginAt: r.last_login_at ? Number(r.last_login_at) : null,
+  consentAt: r.terms_consent_at ? Number(r.terms_consent_at) : null,
+  termsVersion: r.terms_version || ''
 });
 
 function validateSignup(body) {
@@ -119,7 +124,10 @@ function validateSignup(body) {
   if (!validPhone(phone)) return { error: 'Please enter a valid phone or WhatsApp number.' };
   if (!validPassword(b.password))
     return { error: 'Password must be at least 8 characters long.' };
-  return { name, email, phone, password: b.password, subscribe: b.subscribe !== false };
+  // One required tick: Terms + Privacy Policy + email updates consent.
+  if (b.consent !== true || b.consentVersion !== CONSENT_VERSION)
+    return { error: 'Please tick the box to agree to the Terms of Service, Privacy Policy and email updates.' };
+  return { name, email, phone, password: b.password, consentVersion: CONSENT_VERSION };
 }
 
 const USERS_TABLE_SQL = `
@@ -134,6 +142,9 @@ const USERS_TABLE_SQL = `
     reset_token_hash VARCHAR(64) NULL,
     reset_expires_at BIGINT NULL,
     last_login_at BIGINT NULL,
+    terms_consent_at BIGINT NULL,
+    terms_version VARCHAR(40) DEFAULT '',
+    marketing_consent_at BIGINT NULL,
     created_at BIGINT NOT NULL,
     updated_at BIGINT NOT NULL,
     INDEX idx_users_status (status)
@@ -187,7 +198,7 @@ function registerAccounts(app, deps) {
     if (!parsed) return null;
     await initDB();
     const [[user]] = await pool.query(
-      'SELECT id, name, email, phone, status, token_version, last_login_at, created_at FROM users WHERE id = ?',
+      'SELECT id, name, email, phone, status, token_version, last_login_at, terms_consent_at, terms_version, created_at FROM users WHERE id = ?',
       [parsed.userId]
     );
     if (!user || user.status === 'disabled') return null;
@@ -208,8 +219,8 @@ function registerAccounts(app, deps) {
     message: { error: 'Too many requests. Please try again later.' }
   });
 
-  // Optional: also add the new user to the email subscribers list, so
-  // announcement/project/job updates reach them. Never blocks signup.
+  // The signup consent tick includes email updates, so the new user is
+  // added to the subscribers list. Never blocks signup.
   async function subscribeUser(email) {
     const now = Date.now();
     const token = crypto.randomBytes(24).toString('base64url');
@@ -236,9 +247,10 @@ function registerAccounts(app, deps) {
       let result;
       try {
         [result] = await pool.query(
-          `INSERT INTO users (name, email, phone, password_hash, status, token_version, last_login_at, created_at, updated_at)
-           VALUES (?, ?, ?, ?, 'active', 1, ?, ?, ?)`,
-          [v.name, v.email, v.phone, passwordHash, now, now, now]
+          `INSERT INTO users (name, email, phone, password_hash, status, token_version, last_login_at,
+             terms_consent_at, terms_version, marketing_consent_at, created_at, updated_at)
+           VALUES (?, ?, ?, ?, 'active', 1, ?, ?, ?, ?, ?, ?)`,
+          [v.name, v.email, v.phone, passwordHash, now, now, v.consentVersion, now, now, now]
         );
       } catch (err) {
         if (err && (err.code === 'ER_DUP_ENTRY' || /duplicate/i.test(err.message || '')))
@@ -246,11 +258,10 @@ function registerAccounts(app, deps) {
         throw err;
       }
       const user = { id: result.insertId, name: v.name, email: v.email, phone: v.phone,
-        status: 'active', token_version: 1, created_at: now, last_login_at: now };
-      if (v.subscribe) {
-        try { await subscribeUser(v.email); }
-        catch (err) { console.error('Account auto-subscribe:', err.message); }
-      }
+        status: 'active', token_version: 1, created_at: now, last_login_at: now,
+        terms_consent_at: now, terms_version: v.consentVersion };
+      try { await subscribeUser(v.email); }
+      catch (err) { console.error('Account auto-subscribe:', err.message); }
       startSession(req, res, user);
       res.setHeader('Cache-Control', 'no-store');
       res.status(201).json({ success: true, user: publicUser(user) });
@@ -268,7 +279,7 @@ function registerAccounts(app, deps) {
         return res.status(401).json({ error: 'Incorrect email or password.' });
       await initDB();
       const [[user]] = await pool.query(
-        'SELECT id, name, email, phone, password_hash, status, token_version, last_login_at, created_at FROM users WHERE email = ?',
+        'SELECT id, name, email, phone, password_hash, status, token_version, last_login_at, terms_consent_at, terms_version, created_at FROM users WHERE email = ?',
         [email]
       );
       const ok = await verifyPassword(password, user ? user.password_hash : await dummyHash());
@@ -326,7 +337,7 @@ function registerAccounts(app, deps) {
   app.post('/api/auth/forgot', forgotLimiter, requireCsrf, async (req, res) => {
     const generic = {
       success: true,
-      message: 'If an account exists with this email, a password reset link has been sent to it.'
+      message: 'If an account exists with this email, we have sent a password reset link to it. Please check your inbox, spam and promotions folders. The link works for 1 hour.'
     };
     try {
       const email = clean((req.body || {}).email, 254).toLowerCase();
@@ -422,7 +433,7 @@ function registerAccounts(app, deps) {
     try {
       await initDB();
       const [rows] = await pool.query(
-        `SELECT id, name, email, phone, status, last_login_at, created_at
+        `SELECT id, name, email, phone, status, last_login_at, terms_consent_at, terms_version, created_at
          FROM users ORDER BY id DESC LIMIT 1000`
       );
       const q = clean(req.query.q, 120).toLowerCase();
@@ -451,7 +462,7 @@ function registerAccounts(app, deps) {
       );
       if (!result.affectedRows) return res.status(404).json({ error: 'User not found.' });
       const [[user]] = await pool.query(
-        'SELECT id, name, email, phone, status, last_login_at, created_at FROM users WHERE id = ?',
+        'SELECT id, name, email, phone, status, last_login_at, terms_consent_at, terms_version, created_at FROM users WHERE id = ?',
         [userId]
       );
       res.json({ success: true, user: publicUser(user) });
@@ -480,6 +491,6 @@ function registerAccounts(app, deps) {
 }
 
 module.exports = {
-  registerAccounts, hashPassword, verifyPassword, validateSignup,
+  registerAccounts, hashPassword, verifyPassword, validateSignup, CONSENT_VERSION,
   signUserSession, parseUserSession, publicUser, USERS_TABLE_SQL, USER_COOKIE
 };

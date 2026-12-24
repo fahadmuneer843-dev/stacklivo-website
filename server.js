@@ -533,7 +533,7 @@ app.post('/api/admin/backup', adminLimiter, requireAdmin, async (req, res) => {
       email_campaigns: 'SELECT * FROM email_campaigns ORDER BY id DESC',
       subscriber_notifications: 'SELECT * FROM subscriber_notifications ORDER BY id DESC',
       users:
-        'SELECT id, name, email, phone, status, last_login_at, created_at FROM users ORDER BY id DESC',
+        'SELECT id, name, email, phone, status, last_login_at, terms_consent_at, terms_version, marketing_consent_at, created_at FROM users ORDER BY id DESC',
       chatbot_chats:
         'SELECT id, session_id, page, question, answer, created_at FROM chatbot_logs ORDER BY id DESC'
     };
