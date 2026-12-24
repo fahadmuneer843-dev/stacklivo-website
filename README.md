@@ -72,3 +72,11 @@ Is package mein sab kuch hai: Visitors, Subscribers, welcome email, Web Push, au
 5. Naye folder mein `npm install`, phir `npm start`, browser mein Ctrl+Shift+R.
 
 MySQL wala data (visitors, subscribers, push devices, announcements) database mein rehta hai — folder badalne se wo delete nahi hota. Server sirf `CREATE TABLE IF NOT EXISTS` chalata hai, yani jo table pehle se hai wo waisi ki waisi rehti hai, sirf nayi `announcements` table banti hai. Koi table drop ya khali nahi hoti.
+
+### Google review button
+The **Review us on Google** button appears under the home page reviews, on the
+contact page, and in the footer. By default it opens a Google Maps search for
+Stacklivo Solution, Bosan Road, Multan. To send visitors straight to the review
+box, open Admin -> Settings, paste the exact Google Business Profile review
+link, and press **Save Review Link**. Clear the field and save to return to
+the default Maps search.

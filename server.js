@@ -464,7 +464,67 @@ registerAccounts(app, {
 const notifyOn = (b) => !(b && (b.notify_subscribers === '0' || b.notify_subscribers === 0 || b.notify_subscribers === false));
 const safeNotify = (opts) => notifySubscribers(opts).catch((e) => { console.error('Subscriber update notify:', e.message); return { failed: true, error: e.message }; });
 
-app.get('/api/admin/leads', adminLimiter, requireAdmin, async (req, res) => {
+// Google review button: default opens the Stacklivo Solution listing search
+// on Google Maps. Admin can paste the exact Google review link in the
+// Settings tab; it is stored in site_settings and overrides the default.
+const DEFAULT_GOOGLE_REVIEW_URL =
+  'https://www.google.com/maps/search/?api=1&query=Stacklivo+Solution+Bosan+Road+Basti+Nihal+Multan+59000';
+const validGoogleReviewUrl = (value) => {
+  try {
+    const u = new URL(String(value || '').trim());
+    if (u.protocol !== 'https:') return '';
+    const host = u.hostname.toLowerCase();
+    const ok = host === 'g.page' || host === 'maps.app.goo.gl' ||
+      host === 'goo.gl' || host === 'google.com' || host.endsWith('.google.com') ||
+      /^www\.google\.[a-z.]+$/.test(host) || /^maps\.google\.[a-z.]+$/.test(host);
+    return ok ? u.toString() : '';
+  } catch { return ''; }
+};
+async function googleReviewSetting() {
+  try {
+    await initDB();
+    const [[row]] = await pool.query(
+      "SELECT setting_value FROM site_settings WHERE setting_key = 'google_review_url'");
+    const custom = validGoogleReviewUrl(row && row.setting_value);
+    return { url: custom || DEFAULT_GOOGLE_REVIEW_URL, custom: Boolean(custom),
+      custom_url: custom, default_url: DEFAULT_GOOGLE_REVIEW_URL };
+  } catch (err) {
+    console.error('Google review setting:', err.message);
+    return { url: DEFAULT_GOOGLE_REVIEW_URL, custom: false, custom_url: '',
+      default_url: DEFAULT_GOOGLE_REVIEW_URL };
+  }
+}
+app.get('/api/site-settings/google-review', async (req, res) => {
+  const setting = await googleReviewSetting();
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.json({ url: setting.url, custom: setting.custom });
+});
+app.get('/api/admin/settings/google-review', adminLimiter, requireAdmin, async (req, res) => {
+  res.json(await googleReviewSetting());
+});
+app.put('/api/admin/settings/google-review', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    const raw = textField((req.body || {}).url, 600);
+    const url = raw ? validGoogleReviewUrl(raw) : '';
+    if (raw && !url)
+      return res.status(400).json({ error: 'Paste a valid Google review link (it must start with https:// and be a Google Maps or g.page link).' });
+    await initDB();
+    if (url) {
+      await pool.query(
+        `INSERT INTO site_settings (setting_key, setting_value, updated_at) VALUES ('google_review_url', ?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = VALUES(updated_at)`,
+        [url, Date.now()]);
+    } else {
+      await pool.query("DELETE FROM site_settings WHERE setting_key = 'google_review_url'");
+    }
+    res.json({ success: true, ...(await googleReviewSetting()) });
+  } catch (err) {
+    console.error('Admin Google Review Setting Error:', err.message);
+    res.status(500).json({ error: 'The Google review link could not be saved.' });
+  }
+});
+
+app.get('/api/admin/leads' , adminLimiter, requireAdmin, async (req, res) => {
   try {
     await initDB();
     const [leads] = await pool.query('SELECT * FROM leads ORDER BY id DESC');
@@ -534,6 +594,7 @@ app.post('/api/admin/backup', adminLimiter, requireAdmin, async (req, res) => {
       subscriber_notifications: 'SELECT * FROM subscriber_notifications ORDER BY id DESC',
       users:
         'SELECT id, name, email, phone, status, last_login_at, terms_consent_at, terms_version, marketing_consent_at, created_at FROM users ORDER BY id DESC',
+      site_settings: 'SELECT setting_key, setting_value, updated_at FROM site_settings ORDER BY setting_key',
       chatbot_chats:
         'SELECT id, session_id, page, question, answer, created_at FROM chatbot_logs ORDER BY id DESC'
     };

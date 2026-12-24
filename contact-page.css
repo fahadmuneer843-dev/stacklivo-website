@@ -1793,3 +1793,12 @@ html, body { overflow-x: hidden; }
   .nav-links .nav-link { font-size: 0.86rem; }
   .nav-main-pill { padding: 10px 22px 10px 20px; }
 }
+
+/* Google review button beside Live Chat on the contact page */
+.cp-support-right { flex-wrap: wrap; gap: 12px; }
+.cp-support-right .google-review-btn {
+  display: inline-flex; align-items: center; gap: 9px; padding: 11px 18px;
+  border-radius: 999px; background: #fff; color: #0a1433; font-weight: 800;
+  font-size: .88rem; text-decoration: none; box-shadow: 0 8px 22px rgba(10,20,51,.14);
+}
+.cp-support-right .google-review-btn svg { width: 18px; height: 18px; color: #f59e0b; }

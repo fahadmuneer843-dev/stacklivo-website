@@ -4804,3 +4804,12 @@ a.dir-value:hover {
   .nav-links .nav-link { font-size: 0.86rem; }
   .nav-main-pill { padding: 10px 22px 10px 20px; }
 }
+
+/* Google review call-to-action under the home reviews */
+.reviews-google-cta { text-align: center; padding: 6px 20px 4px; }
+.reviews-google-cta p { color: #475569; font-size: .92rem; margin: 0 0 14px; }
+.reviews-google-cta .google-review-btn {
+  background: linear-gradient(135deg, #1d74ff, #0b5ce5); color: #fff !important;
+  border-color: transparent; box-shadow: 0 10px 26px rgba(11,92,229,.28);
+}
+.reviews-google-cta .google-review-btn svg { color: #fbbf24; }

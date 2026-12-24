@@ -278,6 +278,13 @@ async function doInitDB() {
     }
   }
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      setting_key VARCHAR(80) PRIMARY KEY,
+      setting_value TEXT,
+      updated_at BIGINT
+    )`);
+
   await ensureProjectsSeeded().catch(() => {}); // logged inside; GET /api/projects retries
   await ensureAnnouncements();
 

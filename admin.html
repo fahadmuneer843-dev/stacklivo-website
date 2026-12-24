@@ -287,6 +287,7 @@
       <button class="tab-btn" id="tabProjects" type="button">Projects</button>
       <button class="tab-btn" id="tabChats" type="button">Chatbot Chats</button>
       <button class="tab-btn" id="tabUsers" type="button">Users</button>
+      <button class="tab-btn" id="tabSettings" type="button">Settings</button>
     </div>
 
     <div id="leadsSection">
@@ -557,6 +558,28 @@
         <div id="userEmpty"></div>
       </section>
     </div>
+
+    <div id="settingsSection" style="display:none">
+      <section class="visitor-panel" style="max-width:760px">
+        <h3>Google Review Link</h3>
+        <p style="color:#94a3b8;font-size:.88rem;line-height:1.7;margin-bottom:14px">
+          The <strong style="color:#e2e8f0">Review us on Google</strong> button on the home page,
+          contact page and footer opens this link. Paste the exact review link from your
+          Google Business Profile here so visitors go straight to the review box.
+          Leave it empty to use the default Google Maps search for Stacklivo Solution, Multan.
+        </p>
+        <form id="googleReviewForm">
+          <input class="search-input" style="max-width:none;width:100%;margin-bottom:12px" id="googleReviewUrl"
+            placeholder="Paste your Google review link (https://g.page/r/... or Google Maps link)" />
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn" type="submit" style="background:linear-gradient(135deg,#1d74ff,#0b5ce5);border-color:transparent;color:#fff">Save Review Link</button>
+            <a class="btn" id="googleReviewTest" href="#" target="_blank" rel="noopener noreferrer">Test Current Link</a>
+            <span id="googleReviewMsg" style="color:#94a3b8;font-size:.86rem"></span>
+          </div>
+          <p id="googleReviewCurrent" style="color:#94a3b8;font-size:.82rem;line-height:1.6;margin-top:14px;word-break:break-all"></p>
+        </form>
+      </section>
+    </div>
   </main>
 
   <script>
@@ -821,6 +844,7 @@
       document.getElementById('tabProjects').classList.toggle('active', which === 'projects');
       document.getElementById('tabChats').classList.toggle('active', which === 'chats');
       document.getElementById('tabUsers').classList.toggle('active', which === 'users');
+      document.getElementById('tabSettings').classList.toggle('active', which === 'settings');
       leadsSection.style.display = which === 'leads' ? 'block' : 'none';
       applicationsSection.style.display = which === 'applications' ? 'block' : 'none';
       document.getElementById('jobsSection').style.display = which === 'jobs' ? 'block' : 'none';
@@ -830,6 +854,7 @@
       document.getElementById('projectsSection').style.display = which === 'projects' ? 'block' : 'none';
       document.getElementById('chatsSection').style.display = which === 'chats' ? 'block' : 'none';
       document.getElementById('usersSection').style.display = which === 'users' ? 'block' : 'none';
+      document.getElementById('settingsSection').style.display = which === 'settings' ? 'block' : 'none';
       if (which === 'applications') fetchApplications();
       if (which === 'jobs') fetchJobsAdmin();
       if (which === 'visitors') fetchVisitors();
@@ -838,6 +863,7 @@
       if (which === 'projects') fetchProjectsAdmin();
       if (which === 'chats') fetchChats();
       if (which === 'users') fetchUsers();
+      if (which === 'settings') fetchGoogleReviewSetting();
     };
     tabLeads.addEventListener('click', () => switchTab('leads'));
     tabApplications.addEventListener('click', () => switchTab('applications'));
@@ -848,6 +874,7 @@
     document.getElementById('tabProjects').addEventListener('click', () => switchTab('projects'));
     document.getElementById('tabChats').addEventListener('click', () => switchTab('chats'));
     document.getElementById('tabUsers').addEventListener('click', () => switchTab('users'));
+    document.getElementById('tabSettings').addEventListener('click', () => switchTab('settings'));
 
     const renderApplications = (list) => {
       appTotalCount.textContent = list.length;
@@ -1562,6 +1589,44 @@
     window.deleteChat=async(id)=>{if(!confirm('Delete this chat?'))return;
       await adminFetch('/api/admin/chatbot-chats/'+id,{method:'DELETE'});fetchChats();};
     document.getElementById('chatSearchInput').addEventListener('input',()=>{clearTimeout(chatTimer);chatTimer=setTimeout(fetchChats,350);});
+
+    // ---------- Settings: Google review link ----------
+    async function fetchGoogleReviewSetting() {
+      const msg = document.getElementById('googleReviewMsg');
+      try {
+        const res = await fetch('/api/admin/settings/google-review', { headers: { 'x-stacklivo-admin': '1' } });
+        if (res.status === 401) { location.href = '/admin-login.html'; return; }
+        const d = await res.json();
+        document.getElementById('googleReviewUrl').value = d.custom_url || '';
+        document.getElementById('googleReviewTest').href = d.url;
+        document.getElementById('googleReviewCurrent').textContent = d.custom
+          ? 'Current button link (your saved link): ' + d.url
+          : 'Current button link (default Google Maps search): ' + d.url;
+        msg.textContent = '';
+      } catch { msg.textContent = 'The current link could not be loaded.'; }
+    }
+    document.getElementById('googleReviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('googleReviewMsg');
+      const url = document.getElementById('googleReviewUrl').value.trim();
+      msg.textContent = 'Saving...';
+      try {
+        const res = await fetch('/api/admin/settings/google-review', {
+          method: 'PUT',
+          headers: { 'x-stacklivo-admin': '1', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || 'The link could not be saved.');
+        document.getElementById('googleReviewTest').href = d.url;
+        document.getElementById('googleReviewCurrent').textContent = d.custom
+          ? 'Current button link (your saved link): ' + d.url
+          : 'Current button link (default Google Maps search): ' + d.url;
+        msg.textContent = d.custom ? 'Saved. The website button now opens your review link.'
+          : 'Saved. The website button now uses the default Google Maps search.';
+      } catch (err) { msg.textContent = err.message || 'The link could not be saved.'; }
+    });
+
     // ---------- Users (website accounts) ----------
     // Only name/email/phone/joined/last login/status are shown.
     // Passwords are scrypt hashes on the server and never reach this page.

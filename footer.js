@@ -1,3 +1,40 @@
+/* Google review button: appears in every footer and updates every
+   [data-google-review] button (home reviews + contact) to the exact
+   link saved in Admin > Settings, or the default Maps search. */
+(function () {
+  if (window.__stacklivoGoogleReview) return;
+  window.__stacklivoGoogleReview = true;
+  var DEFAULT_URL = 'https://www.google.com/maps/search/?api=1&query=Stacklivo+Solution+Bosan+Road+Basti+Nihal+Multan+59000';
+  function starSvg() {
+    return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9 5.99 19.64 7.5 13.19l-5-4.36 6.6-.57z"/></svg>';
+  }
+  function addFooterButton() {
+    var footer = document.querySelector('.site-footer');
+    if (!footer || footer.querySelector('[data-google-review]')) return;
+    var host = footer.querySelector('.footer-contact-news') || footer.querySelector('.footer-container');
+    if (!host) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'footer-google-review';
+    wrap.innerHTML = '<p>Worked with Stacklivo Solution?</p>' +
+      '<a class="google-review-btn" data-google-review href="' + DEFAULT_URL +
+      '" target="_blank" rel="noopener noreferrer">' + starSvg() +
+      '<span>Review us on Google</span></a>';
+    host.appendChild(wrap);
+  }
+  function applyUrl(url) {
+    document.querySelectorAll('[data-google-review]').forEach(function (a) { a.href = url; });
+  }
+  function init() {
+    addFooterButton();
+    fetch('/api/site-settings/google-review')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && /^https:\/\//.test(d.url || '')) applyUrl(d.url); })
+      .catch(function () { /* default link stays */ });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
 /* =========================================================
    FOOTER NEWSLETTER SUBSCRIBE (real — email only)
    The visitor types an email, presses Subscribe, and it is
