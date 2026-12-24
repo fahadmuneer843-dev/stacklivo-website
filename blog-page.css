@@ -1409,3 +1409,11 @@ html, body { overflow-x: hidden; }
   .bp-layout { grid-template-columns: 1fr; }
   .bp-hero-grid { grid-template-columns: 1fr; }
 }
+
+/* Navbar single-line fix: Pricing label + nowrap (mobile menu <=1120px unchanged) */
+.nav-links .nav-link { white-space: nowrap; }
+@media (min-width: 1121px) and (max-width: 1400px) {
+  .nav-links { gap: 14px; }
+  .nav-links .nav-link { font-size: 0.86rem; }
+  .nav-main-pill { padding: 10px 22px 10px 20px; }
+}

@@ -21,6 +21,26 @@ async function initDB() {
   return initPromise;
 }
 
+async function ensureProjectsSeeded() {
+try {
+  const [[c]] = await pool.query('SELECT COUNT(*) AS n FROM projects');
+  if (!c.n) {
+      console.log('Projects table empty — seeding default projects...');
+    const seed = [
+      ['RYDO — Ride-Hailing & Delivery','mobile','MOBILE APP','A multi-tier ride-hailing and delivery platform with passenger and rider Flutter apps, a React admin panel, and a Node.js and MySQL backend.','Flutter passenger & rider apps, React admin panel, Node.js Express & MySQL','https://github.com/fahadmuneer843-dev','images/mobile-operations-apps.jpg'],
+      ['RoadGuard AI — Vision & Crowd Scanner','ai','AI / COMPUTER VISION','A real-time computer vision scanner and map dashboard for road hazards, potholes, vehicles, and motion-filtered human counting.','Python & FastAPI, OpenCV & YOLOv8, Map dashboard','https://github.com/fahadmuneer843-dev/ai-human-counter','images/ai-existing-system.jpg'],
+      ['Stacklivo WA AI — AI Reply Dashboard','ai','AI ASSISTANT','A Gemini-powered AI auto-reply dashboard with controlled answers and a human handoff path when a conversation needs a person.','Node.js, Gemini AI, Human handoff','https://github.com/fahadmuneer843-dev','images/ai-chatbots.jpg'],
+      ['PDFMaster & Image Compressor','web','WEB TOOLS','Fast browser-based document and image utilities, including an Image-to-PDF converter, a smart Image Compressor, and PDF tools.','HTML CSS & JavaScript, Image-to-PDF converter, Image compressor & PDF tools','https://github.com/fahadmuneer843-dev','cap-web.jpg'],
+      ['Stacklivo Invoice Ultimate & POS','web','COMING SOON / PHASE 1','A full-stack invoice, inventory, double-entry accounting, and installment management system with payment reminders for grocery and retail POS.','Node.js, Express, MySQL, React','','cap-saas.jpg'],
+      ['Stacklivo Share (Local Wi-Fi Transfer)','mobile','COMING SOON / PHASE 2','A cross-platform local network utility that discovers nearby devices and transfers files at high speed without internet.','Python, TCP/UDP Sockets, Flutter','','images/mobile-business-apps.jpg'],
+      ['Stacklivo AI Project Price Estimator','ai','COMING SOON / PHASE 3','A smart web portal that calculates instant software cost, timeline, and feature breakdowns for clients, with an admin inquiry dashboard.','Next.js, Gemini API','price-calculator.html','images/ai-document-assistants.jpg']
+    ];
+    for (let i=0;i<seed.length;i++){ const p=seed[i];
+      await pool.query('INSERT INTO projects (id,title,category,badge,description,tech,link,photo_url,sort_order,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',[Date.now()+i,p[0],p[1],p[2],p[3],p[4],p[5],p[6],i,Date.now()]); }
+  }
+} catch(e){ console.error('Projects seed failed:', e.message); throw e; }
+}
+
 async function doInitDB() {
 
   await pool.query(`
@@ -187,22 +207,7 @@ async function doInitDB() {
       question TEXT, answer TEXT, created_at BIGINT,
       INDEX idx_chat_ts (created_at), INDEX idx_chat_session (session_id)
     )`);
-  try {
-    const [[c]] = await pool.query('SELECT COUNT(*) AS n FROM projects');
-    if (!c.n) {
-      const seed = [
-        ['RYDO — Ride-Hailing & Delivery','mobile','MOBILE APP','A multi-tier ride-hailing and delivery platform with passenger and rider Flutter apps, a React admin panel, and a Node.js and MySQL backend.','Flutter passenger & rider apps, React admin panel, Node.js Express & MySQL','https://github.com/fahadmuneer843-dev','images/mobile-operations-apps.jpg'],
-        ['RoadGuard AI — Vision & Crowd Scanner','ai','AI / COMPUTER VISION','A real-time computer vision scanner and map dashboard for road hazards, potholes, vehicles, and motion-filtered human counting.','Python & FastAPI, OpenCV & YOLOv8, Map dashboard','https://github.com/fahadmuneer843-dev/ai-human-counter','images/ai-existing-system.jpg'],
-        ['Stacklivo WA AI — AI Reply Dashboard','ai','AI ASSISTANT','A Gemini-powered AI auto-reply dashboard with controlled answers and a human handoff path when a conversation needs a person.','Node.js, Gemini AI, Human handoff','https://github.com/fahadmuneer843-dev','images/ai-chatbots.jpg'],
-        ['PDFMaster & Image Compressor','web','WEB TOOLS','Fast browser-based document and image utilities, including an Image-to-PDF converter, a smart Image Compressor, and PDF tools.','HTML CSS & JavaScript, Image-to-PDF converter, Image compressor & PDF tools','https://github.com/fahadmuneer843-dev','cap-web.jpg'],
-        ['Stacklivo Invoice Ultimate & POS','web','COMING SOON / PHASE 1','A full-stack invoice, inventory, double-entry accounting, and installment management system with payment reminders for grocery and retail POS.','Node.js, Express, MySQL, React','','cap-saas.jpg'],
-        ['Stacklivo Share (Local Wi-Fi Transfer)','mobile','COMING SOON / PHASE 2','A cross-platform local network utility that discovers nearby devices and transfers files at high speed without internet.','Python, TCP/UDP Sockets, Flutter','','images/mobile-business-apps.jpg'],
-        ['Stacklivo AI Project Price Estimator','ai','COMING SOON / PHASE 3','A smart web portal that calculates instant software cost, timeline, and feature breakdowns for clients, with an admin inquiry dashboard.','Next.js, Gemini API','price-calculator.html','images/ai-document-assistants.jpg']
-      ];
-      for (let i=0;i<seed.length;i++){ const p=seed[i];
-        await pool.query('INSERT INTO projects (id,title,category,badge,description,tech,link,photo_url,sort_order,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',[Date.now()+i,p[0],p[1],p[2],p[3],p[4],p[5],p[6],i,Date.now()]); }
-    }
-  } catch(e){ console.error('Projects seed:', e.message); }
+  await ensureProjectsSeeded().catch(() => {}); // logged inside; GET /api/projects retries
   await ensureAnnouncements();
 
   // Keep analytics for 180 days only. Cleanup must never stop the website.
@@ -270,4 +275,4 @@ async function ensureAnnouncements() {
   return annPromise;
 }
 
-module.exports = { pool, initDB, ensureAnnouncements };
+module.exports = { pool, initDB, ensureAnnouncements, ensureProjectsSeeded };

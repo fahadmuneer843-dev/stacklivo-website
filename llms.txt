@@ -37,4 +37,4 @@ Google Maps: https://www.google.com/maps/search/?api=1&query=Stacklivo+Solution+
 - UI/UX design in Multan: https://stacklivo-website.vercel.app/ui-ux-design.html
 - Local guides: https://stacklivo-website.vercel.app/blog.html#best-software-house-in-multan-guide
 
-- Price Calculator: https://stacklivo-website.vercel.app/price-calculator.html (instant PKR estimate, websites from Rs. 5,000)
+- Get a Project Quote: https://stacklivo-website.vercel.app/price-calculator.html (project inquiry form — website, app, AI or UI/UX; quote sent on WhatsApp)

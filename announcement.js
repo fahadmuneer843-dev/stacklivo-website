@@ -1,8 +1,14 @@
 /* Stacklivo announcement popup — reference design, latest active announcement. */
 (function () {
   'use strict';
-  /* Show on EVERY page load while Active. Clear the old once-only key. */
-  try { localStorage.removeItem('stacklivo_announcement_seen'); } catch (e) {}
+  /* Home page only, once per visitor per announcement version.
+     Band karne ke baad dobara nahi dikhegi; nayi/edited announcement
+     (naya id ya updated_at) phir ek bar dikhegi. */
+  var path = location.pathname.replace(/\/+$/, '');
+  if (path !== '' && path !== '/index.html') return;
+  function seenKey(a) { return 'stacklivo_ann_seen_' + a.id + '_' + (a.updated_at || a.created_at || ''); }
+  function alreadySeen(a) { try { return !!localStorage.getItem(seenKey(a)); } catch (e) { return false; } }
+  function markSeen(a) { try { localStorage.setItem(seenKey(a), '1'); } catch (e) {} }
   var DEF_HEADING = 'A New Partnership, A Stronger Future!';
   var DEF_SUB = 'Stacklivo Solution is proud to announce its official partnership through a Memorandum of Understanding (MoU). Together, we aim to create new opportunities through technology and innovation.';
   function esc(s) {
@@ -88,7 +94,8 @@
       tryPlay();
     }
     function close() {
-      /* Close hides only for this page view; next load/refresh shows again. */
+      /* Ek bar dikh gayi — band karne ke baad dobara nahi ayegi. */
+      markSeen(a);
       overlay.classList.remove('show');
       document.removeEventListener('keydown', onKey);
       setTimeout(function () { overlay.remove(); }, 380);
@@ -112,8 +119,8 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         var a = data && data.announcement;
-        if (!a) return;
-        setTimeout(function () { show(a); }, 800);
+        if (!a || alreadySeen(a)) return;
+        setTimeout(function () { markSeen(a); show(a); }, 800);
       })
       .catch(function () { /* announcement must never break the website */ });
   }

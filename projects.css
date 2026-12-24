@@ -35,3 +35,5 @@
   .project-grid-3 { grid-template-columns: 1fr; }
   .project-filter { padding: 8px 15px; font-size: 0.82rem; }
 }
+/* Project cards visible by default — never hidden waiting for reveal/API */
+#projectGrid .project-card, .project-grid-3 .project-card { opacity: 1; transform: none; }

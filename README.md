@@ -41,7 +41,7 @@ delete contact-form inquiries. Leads are stored in `leads.json`.
   edit that file to update what the bot knows.
 
 ## Announcements (popup)
-Admin panel -> Announcements tab se title, text, photo/video upload ya YouTube/media URL, button text/link laga kar Active karein. Website khulte hi sab se nayi active announcement popup mein dikhegi. Visitor band kar de to wahi announcement dobara nahi dikhegi; nayi ya edit ki hui phir dikhegi. Photo/video MySQL mein save hoti hai, is liye Vercel par bhi chalegi.
+Admin panel -> Announcements tab se title, text, photo/video upload ya YouTube/media URL, button text/link laga kar Active karein. Website khulte hi sab se nayi active announcement popup mein dikhegi. Announcement sirf home page par har visitor ko ek bar dikhegi; band karne ke baad dobara nahi ayegi, nayi/edited announcement phir ek bar dikhegi. Splash screen bhi sirf home page par hai. Photo/video MySQL mein save hoti hai, is liye Vercel par bhi chalegi.
 
 ## Update karna — koi data lost nahi hoga
 Is package mein sab kuch hai: Visitors, Subscribers, welcome email, Web Push, aur Announcements. Kuch bhi delete nahi hota.

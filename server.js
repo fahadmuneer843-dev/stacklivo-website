@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
-const { pool, initDB, ensureAnnouncements } = require('./db');
+const { pool, initDB, ensureAnnouncements, ensureProjectsSeeded } = require('./db');
 const { registerAnalytics } = require('./analytics');
 const { registerEmail } = require('./email-subscribe');
 
@@ -1044,20 +1044,20 @@ app.delete('/api/admin/announcements/:id', adminLimiter, requireAdmin, async (re
 
 
 // =========================================================
-// 6. PRICE CALCULATOR LEAD + PROJECTS ADMIN + CHATBOT LOGS
+// 6. PROJECT QUOTE LEAD + PROJECTS ADMIN + CHATBOT LOGS
 // =========================================================
-app.post('/api/price-estimate', contactLimiter, async (req, res) => {
+app.post(['/api/project-quote','/api/price-estimate'], contactLimiter, async (req, res) => {
   try {
     const b = req.body || {};
     const name = textField(b.name, 100), phone = textField(b.phone, 30), email = textField(b.email, 120);
     const summary = textField(b.summary, 1400);
     if (!name || (!phone && !isEmail(email)) || !summary)
-      return res.status(400).json({ error: 'Name, phone ya email, aur estimate summary zaroori hai.' });
+      return res.status(400).json({ error: 'Name, phone ya email, aur project detail zaroori hai.' });
     await initDB();
     await pool.query('INSERT INTO leads (id,date,name,email,phone,service,message) VALUES (?,?,?,?,?,?,?)',
-      [Date.now(), new Date().toISOString(), name, isEmail(email)?email:'N/A', phone||'N/A', 'Price Calculator', summary]);
+      [Date.now(), new Date().toISOString(), name, isEmail(email)?email:'N/A', phone||'N/A', 'Project Quote', summary]);
     res.json({ success: true });
-  } catch (err) { console.error('Price estimate:', err.message); res.status(500).json({ error: 'Save nahi ho saka, WhatsApp par bhej dein.' }); }
+  } catch (err) { console.error('Project quote:', err.message); res.status(500).json({ error: 'Save nahi ho saka, WhatsApp par bhej dein.' }); }
 });
 
 const projPublic = (p) => ({ id:p.id, title:p.title, category:p.category, badge:p.badge||'',
@@ -1066,7 +1066,12 @@ const projPublic = (p) => ({ id:p.id, title:p.title, category:p.category, badge:
 
 app.get('/api/projects', async (req, res) => {
   try { await initDB();
-    const [rows] = await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC, id DESC');
+    let [rows] = await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC, id DESC');
+    if (!rows.length) { // table empty (seed missed/failed earlier) — seed now and re-read
+      console.warn('Projects API: table empty, seeding defaults...');
+      await ensureProjectsSeeded();
+      [rows] = await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC, id DESC');
+    }
     res.setHeader('Cache-Control','public, max-age=60');
     res.json({ projects: rows.map(projPublic) });
   } catch (err) { console.error('Projects API:', err.message); res.status(500).json({ error:'Projects load nahi hue.' }); }
@@ -1138,6 +1143,8 @@ app.use((err, req, res, next) => {
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`🚀 Stacklivo Website, AI & Admin running on http://localhost:${PORT}`);
+    initDB().then(() => ensureProjectsSeeded())
+      .catch((err) => console.error('Startup DB/projects seed:', err.message));
   });
 }
 

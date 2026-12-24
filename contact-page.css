@@ -1785,3 +1785,11 @@ html, body { overflow-x: hidden; }
 .cp-hero-title { color: #ffffff; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45); }
 .cp-hero-title span { color: #38bdf8; }
 .cp-hero-desc { color: #f1f5f9; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+
+/* Navbar single-line fix: Pricing label + nowrap (mobile menu <=1120px unchanged) */
+.nav-links .nav-link { white-space: nowrap; }
+@media (min-width: 1121px) and (max-width: 1400px) {
+  .nav-links { gap: 14px; }
+  .nav-links .nav-link { font-size: 0.86rem; }
+  .nav-main-pill { padding: 10px 22px 10px 20px; }
+}

@@ -4796,3 +4796,11 @@ a.dir-value:hover {
 .hero .watch-label { color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
 .hero .stat-info strong { color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
 .hero .stat-info span { color: #dbeafe; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+
+/* Navbar single-line fix: Pricing label + nowrap (mobile menu <=1120px unchanged) */
+.nav-links .nav-link { white-space: nowrap; }
+@media (min-width: 1121px) and (max-width: 1400px) {
+  .nav-links { gap: 14px; }
+  .nav-links .nav-link { font-size: 0.86rem; }
+  .nav-main-pill { padding: 10px 22px 10px 20px; }
+}
