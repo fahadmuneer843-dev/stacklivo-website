@@ -468,6 +468,7 @@
                 <li><a href="index.html#clients">Client Work</a></li>
               </ul>
             </li>
+            <li><a href="price-calculator.html" class="nav-link">Price Calculator</a></li>
             <li><a href="blog.html" class="nav-link">Blog</a></li>
             <li><a href="web-development.html#webFaq" class="nav-link">FAQ</a></li>
             <li><a href="careers.html" class="nav-link">Career</a></li>
@@ -906,5 +907,27 @@
   </script>
   <script src="tracker.js?v=1" defer></script>
   <script src="announcement.js?v=7" defer></script>
+
+  <script>
+    // Projects from admin (API). If API empty/fails, static cards above stay as fallback.
+    (function(){ var grid=document.getElementById('projectGrid'); if(!grid) return;
+      fetch('/api/projects').then(function(r){return r.json();}).then(function(d){
+        var list=(d&&d.projects)||[]; if(!list.length) return;
+        var esc=function(x){var e=document.createElement('div');e.textContent=x||'';return e.innerHTML;};
+        grid.innerHTML=list.map(function(p,i){
+          var tech=(p.tech||'').split(',').map(function(t){return t.trim();}).filter(Boolean)
+            .map(function(t){return '<li>'+esc(t)+'</li>';}).join('');
+          var link=p.link?'<a href="'+esc(p.link)+'" '+(p.link.indexOf('http')===0?'target="_blank" rel="noopener noreferrer"':'')+' class="wd-btn-primary project-open">Open Project ↗</a>':'';
+          return '<article class="wd-sol-card project-card reveal reveal-up delay-'+(i%4)+' visible" data-category="'+esc(p.category||'web')+'">'
+            +'<div class="wd-img-slot sol-pic">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async" />':'')
+            +(p.badge?'<span class="sol-badge">'+esc(p.badge)+'</span>':'')+'</div>'
+            +'<div class="sol-body"><h3>'+esc(p.title)+'</h3><p>'+esc(p.description)+'</p>'
+            +(tech?'<ul class="sol-list">'+tech+'</ul>':'')+link+'</div></article>';
+        }).join('');
+        var active=document.querySelector('.project-filter.active');
+        if(active) active.click();
+      }).catch(function(){});
+    })();
+  </script>
 </body>
 </html>

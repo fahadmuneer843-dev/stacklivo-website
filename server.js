@@ -336,6 +336,12 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
       'Sorry, a reply could not be generated right now. Please try again.';
 
     res.json({ reply });
+    // Log Q/A for admin Chatbot Chats tab (anonymous session hash, no personal data).
+    (async () => { try { await initDB();
+      const sid = crypto.createHash('sha256').update(String(req.ip||'')+'|'+String(req.headers['user-agent']||'')+'|'+new Date().toISOString().slice(0,10)).digest('hex').slice(0,16);
+      let page='/'; try { page = new URL(req.headers.referer||'').pathname.slice(0,120); } catch {}
+      await pool.query('INSERT INTO chatbot_logs (session_id,page,question,answer,created_at) VALUES (?,?,?,?,?)',[sid,page,message.trim().slice(0,1000),String(reply).slice(0,2000),Date.now()]);
+    } catch {} })();
   } catch (error) {
     console.error('Chat API Error:', error.message);
     res.status(500).json({
@@ -1035,6 +1041,91 @@ app.delete('/api/admin/announcements/:id', adminLimiter, requireAdmin, async (re
     res.status(500).json({ error: 'Announcement delete nahi ho saki.' });
   }
 });
+
+
+// =========================================================
+// 6. PRICE CALCULATOR LEAD + PROJECTS ADMIN + CHATBOT LOGS
+// =========================================================
+app.post('/api/price-estimate', contactLimiter, async (req, res) => {
+  try {
+    const b = req.body || {};
+    const name = textField(b.name, 100), phone = textField(b.phone, 30), email = textField(b.email, 120);
+    const summary = textField(b.summary, 1400);
+    if (!name || (!phone && !isEmail(email)) || !summary)
+      return res.status(400).json({ error: 'Name, phone ya email, aur estimate summary zaroori hai.' });
+    await initDB();
+    await pool.query('INSERT INTO leads (id,date,name,email,phone,service,message) VALUES (?,?,?,?,?,?,?)',
+      [Date.now(), new Date().toISOString(), name, isEmail(email)?email:'N/A', phone||'N/A', 'Price Calculator', summary]);
+    res.json({ success: true });
+  } catch (err) { console.error('Price estimate:', err.message); res.status(500).json({ error: 'Save nahi ho saka, WhatsApp par bhej dein.' }); }
+});
+
+const projPublic = (p) => ({ id:p.id, title:p.title, category:p.category, badge:p.badge||'',
+  description:p.description||'', tech:p.tech||'', link:p.link||'',
+  photo: p.photo_name ? `/api/projects/media/${p.photo_name}` : (p.photo_url||''), photo_url:p.photo_url||'' });
+
+app.get('/api/projects', async (req, res) => {
+  try { await initDB();
+    const [rows] = await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC, id DESC');
+    res.setHeader('Cache-Control','public, max-age=60');
+    res.json({ projects: rows.map(projPublic) });
+  } catch (err) { console.error('Projects API:', err.message); res.status(500).json({ error:'Projects load nahi hue.' }); }
+});
+app.get('/api/projects/media/:name', async (req, res) => {
+  try { await initDB();
+    const [rows] = await pool.query('SELECT photo_data,photo_mime FROM projects WHERE photo_name=?',[String(req.params.name).slice(0,80)]);
+    if (!rows.length || !rows[0].photo_data) return res.status(404).send('Not Found');
+    res.setHeader('Content-Type', rows[0].photo_mime || 'image/jpeg');
+    res.setHeader('Cache-Control','public, max-age=86400, immutable');
+    res.send(rows[0].photo_data);
+  } catch { res.status(500).send('Error'); }
+});
+const projUpload = multer({ storage: multer.memoryStorage(), limits:{ fileSize:5*1024*1024, files:1, fields:12, fieldSize:8192 } });
+const projUploadHandler = (req,res,next)=> projUpload.single('photo')(req,res,(err)=>{
+  if (err) return res.status(400).json({ error:'Photo 5MB se bari hai.' }); next(); });
+async function saveProject(req,res){
+  try { await initDB(); const b=req.body||{};
+    const title=textField(b.title,150); if(!title) return res.status(400).json({error:'Project title zaroori hai.'});
+    const cat=['mobile','ai','web'].includes(b.category)?b.category:'web';
+    const link=b.link?safeHttpUrl(b.link):''; if(link===null && !String(b.link).endsWith('.html')) return res.status(400).json({error:'Link sahi nahi hai.'});
+    const photoUrl=b.photo_url?cleanHttpUrl(b.photo_url):''; if(photoUrl===null) return res.status(400).json({error:'Photo URL sahi nahi hai.'});
+    let photoName=null,photoMime=null,photoData=null;
+    if (req.file){ const ext=path.extname(req.file.originalname||'').toLowerCase();
+      if(!ANN_IMAGE[ext]||!ANN_IMAGE[ext].includes(req.file.mimetype)||!annMagicOk(req.file.buffer,ext))
+        return res.status(400).json({error:'Photo JPG/PNG/WEBP/GIF honi chahiye.'});
+      photoName=crypto.randomBytes(12).toString('hex')+ext; photoMime=req.file.mimetype; photoData=req.file.buffer; }
+    const vals=[title,cat,textField(b.badge,60),textField(b.description,1000),textField(b.tech,300),
+      link||textField(b.link,500),photoUrl||''];
+    if (req.params.id){ const id=Number(req.params.id);
+      let sql='UPDATE projects SET title=?,category=?,badge=?,description=?,tech=?,link=?,photo_url=?', args=[...vals];
+      if(photoData){ sql+=',photo_name=?,photo_mime=?,photo_data=?'; args.push(photoName,photoMime,photoData); }
+      if(b.remove_photo==='1'){ sql+=',photo_name=NULL,photo_mime=NULL,photo_data=NULL'; }
+      const [r]=await pool.query(sql+' WHERE id=?',[...args,id]);
+      if(!r.affectedRows) return res.status(404).json({error:'Project nahi mila.'});
+      return res.json({success:true,id});
+    }
+    const id=Date.now();
+    await pool.query('INSERT INTO projects (id,title,category,badge,description,tech,link,photo_url,photo_name,photo_mime,photo_data,sort_order,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,-1,?)',
+      [id,...vals,photoName,photoMime,photoData,Date.now()]);
+    res.json({success:true,id});
+  } catch(err){ console.error('Save project:',err.message); res.status(500).json({error:'Project save nahi ho saka.'}); }
+}
+app.get('/api/admin/projects', adminLimiter, requireAdmin, async (req,res)=>{
+  try{ await initDB(); const [rows]=await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC,id DESC');
+    res.json({projects:rows.map(projPublic)}); }catch(err){ res.status(500).json({error:'Projects load nahi hue.'}); }});
+app.post('/api/admin/projects', adminLimiter, requireAdmin, projUploadHandler, saveProject);
+app.put('/api/admin/projects/:id', adminLimiter, requireAdmin, projUploadHandler, saveProject);
+app.delete('/api/admin/projects/:id', adminLimiter, requireAdmin, async (req,res)=>{
+  try{ await initDB(); await pool.query('DELETE FROM projects WHERE id=?',[Number(req.params.id)]); res.json({success:true}); }
+  catch{ res.status(500).json({error:'Delete nahi ho saka.'}); }});
+
+app.get('/api/admin/chatbot-chats', adminLimiter, requireAdmin, async (req,res)=>{
+  try{ await initDB(); const q='%'+textField(req.query.q,100)+'%';
+    const [rows]=await pool.query('SELECT id,session_id,page,question,answer,created_at FROM chatbot_logs WHERE question LIKE ? OR answer LIKE ? ORDER BY id DESC LIMIT 300',[q,q]);
+    res.json({chats:rows}); }catch(err){ console.error('Chat logs:',err.message); res.status(500).json({error:'Chats load nahi huin.'}); }});
+app.delete('/api/admin/chatbot-chats/:id', adminLimiter, requireAdmin, async (req,res)=>{
+  try{ await initDB(); await pool.query('DELETE FROM chatbot_logs WHERE id=?',[Number(req.params.id)]); res.json({success:true}); }
+  catch{ res.status(500).json({error:'Delete nahi ho saka.'}); }});
 
 app.use((req, res) => res.status(404).json({ error: 'Not Found' }));
 app.use((err, req, res, next) => {
