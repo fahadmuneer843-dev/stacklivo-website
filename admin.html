@@ -295,6 +295,7 @@
           </select>
         </div>
         <textarea class="search-input" style="max-width:none; width:100%; margin-top:12px;" id="jobDescription" rows="3" placeholder="Job description (optional) — it will appear on the website card"></textarea>
+        <label style="display:block;color:#cbd5e1;font-size:.9rem;margin-top:12px"><input type="checkbox" id="jobNotify" checked /> Notify subscribers (email + phone/PC banner) when this job is added</label>
         <div style="display:flex; gap:10px; margin-top:14px;">
           <button class="btn" type="submit" style="background:linear-gradient(135deg,#1d74ff,#0b5ce5); border-color:transparent; color:#fff;">💾 Save</button>
           <button class="btn" type="button" id="jobFormCancel">Cancel</button>
@@ -420,6 +421,7 @@
           </select>
         </div>
         <textarea class="search-input" style="max-width:none;width:100%;margin-top:12px" id="annText" rows="3" placeholder="Announcement text..."></textarea>
+        <label style="display:block;color:#cbd5e1;font-size:.9rem;margin-top:12px"><input type="checkbox" id="annNotify" checked /> Notify subscribers (email + phone/PC banner) when this announcement becomes Active</label>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px">
           <label style="color:#cbd5e1;font-size:.88rem">📷 1) Photo upload — upar dikhegi (5MB max)
             <input type="file" id="annPhotoFile" accept="image/jpeg,image/png,image/webp,image/gif" style="display:block;margin-top:8px;color:#e2e8f0" />
@@ -491,6 +493,7 @@
           <label id="projRemoveWrap" style="display:none;color:#fca5a5;font-size:.88rem"><input type="checkbox" id="projRemovePhoto"/> Remove the current uploaded photo</label>
         </div>
         <textarea class="search-input" style="max-width:none;width:100%;margin-top:12px" id="projDesc" rows="3" placeholder="Project description..."></textarea>
+        <label style="display:block;color:#cbd5e1;font-size:.9rem;margin-top:12px"><input type="checkbox" id="projNotify" checked /> Notify subscribers (email + phone/PC banner) when this project is added</label>
         <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
           <button class="btn" type="submit" style="background:linear-gradient(135deg,#1d74ff,#0b5ce5);border-color:transparent;color:#fff">Save Project</button>
           <button class="btn" type="button" id="projFormCancel">Cancel</button></div>
@@ -836,6 +839,7 @@
       document.getElementById('jobLocation').value = job ? job.location : 'Multan, Pakistan';
       document.getElementById('jobType').value = job ? job.type : 'Full Time';
       document.getElementById('jobDescription').value = job ? (job.description || '') : '';
+      document.getElementById('jobNotify').checked = !job;
       jobForm.style.display = 'block';
       jobForm.scrollIntoView({ behavior: 'smooth' });
     };
@@ -862,7 +866,8 @@
         department: document.getElementById('jobDepartment').value.trim(),
         location: document.getElementById('jobLocation').value.trim(),
         type: document.getElementById('jobType').value,
-        description: document.getElementById('jobDescription').value.trim()
+        description: document.getElementById('jobDescription').value.trim(),
+        notify_subscribers: document.getElementById('jobNotify').checked ? '1' : '0'
       };
       const res = await fetch(id ? `/api/admin/jobs/${id}` : '/api/admin/jobs', {
         method: id ? 'PUT' : 'POST',
@@ -1207,6 +1212,7 @@
       document.getElementById('annButtonText').value = a ? a.button_text : '';
       document.getElementById('annButtonLink').value = a ? a.button_link : '';
       document.getElementById('annActive').value = a && !a.active ? '0' : '1';
+      document.getElementById('annNotify').checked = true;
       document.getElementById('annPhotoUrl').value = a && a.photo_url && !String(a.photo_url).startsWith('/api/') ? a.photo_url : '';
       document.getElementById('annVideoUrl').value = a && a.video_url && !String(a.video_url).startsWith('/api/') ? a.video_url : '';
       document.getElementById('annPhotoFile').value = '';
@@ -1287,6 +1293,7 @@
       fd.append('button_text', document.getElementById('annButtonText').value.trim());
       fd.append('button_link', document.getElementById('annButtonLink').value.trim());
       fd.append('active', document.getElementById('annActive').value);
+      fd.append('notify_subscribers', document.getElementById('annNotify').checked ? '1' : '0');
       fd.append('photo_url', document.getElementById('annPhotoUrl').value.trim());
       const crop = annCrop();
       fd.append('photo_fit', crop.photo_fit); fd.append('photo_zoom', crop.photo_zoom);
@@ -1322,7 +1329,7 @@
       fd.append('heading', a.heading || ''); fd.append('subtitle', a.subtitle || '');
       fd.append('title', a.title); fd.append('text', a.text);
       fd.append('button_text', a.button_text); fd.append('button_link', a.button_link);
-      fd.append('active', a.active ? '0' : '1');
+      fd.append('active', a.active ? '0' : '1'); fd.append('notify_subscribers', '1');
       fd.append('photo_fit', a.photo_fit || 'contain'); fd.append('photo_zoom', a.photo_zoom || 100);
       fd.append('photo_x', a.photo_x != null ? a.photo_x : 50); fd.append('photo_y', a.photo_y != null ? a.photo_y : 50);
       await fetch(`/api/admin/announcements/${id}`, { method: 'PUT', headers: { 'x-stacklivo-admin': '1' }, body: fd });
@@ -1354,7 +1361,7 @@
     }catch{ projGrid.innerHTML='<div class="empty-state">Projects could not be loaded.</div>'; } }
     const projForm=document.getElementById('projForm');
     document.getElementById('newProjBtn').addEventListener('click',()=>{projForm.reset();document.getElementById('projId').value='';
-      document.getElementById('projFormTitle').textContent='New Project';document.getElementById('projRemoveWrap').style.display='none';projForm.style.display='block';});
+      document.getElementById('projFormTitle').textContent='New Project';document.getElementById('projRemoveWrap').style.display='none';document.getElementById('projNotify').checked=true;projForm.style.display='block';});
     document.getElementById('projFormCancel').addEventListener('click',()=>projForm.style.display='none');
     window.editProject=(id)=>{const p=allProjects.find(x=>x.id===id);if(!p)return;
       document.getElementById('projId').value=p.id;document.getElementById('projTitle').value=p.title||'';
@@ -1371,7 +1378,7 @@
       fd.append('title',document.getElementById('projTitle').value);fd.append('category',document.getElementById('projCategory').value);
       fd.append('badge',document.getElementById('projBadge').value);fd.append('tech',document.getElementById('projTech').value);
       fd.append('link',document.getElementById('projLink').value);fd.append('photo_url',document.getElementById('projPhotoUrl').value);
-      fd.append('description',document.getElementById('projDesc').value);
+      fd.append('description',document.getElementById('projDesc').value);fd.append('notify_subscribers',document.getElementById('projNotify').checked?'1':'0');
       if(document.getElementById('projRemovePhoto').checked)fd.append('remove_photo','1');
       const f=document.getElementById('projPhotoFile').files[0];if(f)fd.append('photo',f);
       const r=await adminFetch('/api/admin/projects'+(id?'/'+id:''),{method:id?'PUT':'POST',body:fd});

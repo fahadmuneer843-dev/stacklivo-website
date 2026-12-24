@@ -452,7 +452,9 @@ registerAnalytics(app, {
 });
 
 // Email subscribers + admin notifications (Brevo/Resend, see EMAIL-SETUP.md)
-registerEmail(app, { pool, initDB, requireAdmin, adminLimiter, rateLimit });
+const { notifySubscribers } = registerEmail(app, { pool, initDB, requireAdmin, adminLimiter, rateLimit });
+const notifyOn = (b) => !(b && (b.notify_subscribers === '0' || b.notify_subscribers === 0 || b.notify_subscribers === false));
+const safeNotify = (opts) => notifySubscribers(opts).catch((e) => { console.error('Subscriber update notify:', e.message); return { failed: true, error: e.message }; });
 
 app.get('/api/admin/leads', adminLimiter, requireAdmin, async (req, res) => {
   try {
@@ -700,7 +702,15 @@ app.post('/api/admin/jobs', adminLimiter, requireAdmin, async (req, res) => {
       [newJob.id, newJob.title, newJob.department, newJob.location, newJob.type, newJob.description]
     );
     console.log(`💼 New Job Created: ${newJob.title}`);
-    res.json({ success: true, job: newJob });
+    const notification = notifyOn(req.body) ? await safeNotify({
+      eventKey: 'job:' + newJob.id,
+      subject: 'New job opening: ' + newJob.title,
+      message: 'Stacklivo Solution has a new job opening.\n\n' + newJob.title +
+        ' (' + newJob.department + ') — ' + newJob.location + ', ' + newJob.type +
+        (newJob.description ? '\n\n' + newJob.description : '') +
+        '\n\nOpen the Careers page to see the role and apply.',
+      link: '/careers.html', req }) : { skipped: true };
+    res.json({ success: true, job: newJob, notification });
   } catch (err) {
     console.error('Admin Create Job Error:', err.message);
     res.status(500).json({ error: 'The job could not be created.' });
@@ -1021,7 +1031,17 @@ const saveAnnouncement = async (req, res) => {
         cols.map((c) => values[c])
       );
     }
-    res.json({ success: true, announcement: publicAnnouncement({ id, created_at: existing ? existing.created_at : now, ...ann, media_type: media.type, media_url: media.url, media_name: media.name, photo_url: photo.url, photo_name: photo.name, video_type: video.type, video_url: video.url, video_name: video.name, updated_at: now }) });
+    let notification = { skipped: true };
+    const becameActive = ann.active && (!existing || !existing.active);
+    if (becameActive && notifyOn(body)) {
+      notification = await safeNotify({
+        eventKey: 'announcement:' + id,
+        subject: 'New announcement: ' + (ann.title || ann.heading || 'Stacklivo Solution update'),
+        message: [ann.heading, ann.subtitle, ann.title, ann.text].filter(Boolean).join('\n\n') ||
+          'There is a new announcement on the Stacklivo Solution website.',
+        link: ann.button_link || '/', req });
+    }
+    res.json({ success: true, notification, announcement: publicAnnouncement({ id, created_at: existing ? existing.created_at : now, ...ann, media_type: media.type, media_url: media.url, media_name: media.name, photo_url: photo.url, photo_name: photo.name, video_type: video.type, video_url: video.url, video_name: video.name, updated_at: now }) });
   } catch (err) {
     console.error('Save Announcement Error:', err.message);
     res.status(500).json({ error: 'Announcement save nahi ho saki.' });
@@ -1122,7 +1142,16 @@ async function saveProject(req,res){
     const id=Date.now();
     await pool.query('INSERT INTO projects (id,title,category,badge,description,tech,link,photo_url,photo_name,photo_mime,photo_data,sort_order,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,-1,?)',
       [id,...vals,photoName,photoMime,photoData,Date.now()]);
-    res.json({success:true,id});
+    const notification = notifyOn(b) ? await safeNotify({
+      eventKey: 'project:' + id,
+      subject: 'New project: ' + title,
+      message: 'Stacklivo Solution has added a new project.\n\n' + title +
+        (vals[2] ? ' (' + vals[2] + ')' : '') +
+        (vals[3] ? '\n\n' + vals[3] : '') +
+        (vals[4] ? '\n\nTech: ' + vals[4] : '') +
+        '\n\nOpen the Projects page to see it.',
+      link: link && /^https?:\/\//i.test(link) ? link : '/projects.html', req }) : { skipped: true };
+    res.json({success:true,id,notification});
   } catch(err){ console.error('Save project:',err.message); res.status(500).json({error:'Project save nahi ho saka.'}); }
 }
 app.get('/api/admin/projects', adminLimiter, requireAdmin, async (req,res)=>{

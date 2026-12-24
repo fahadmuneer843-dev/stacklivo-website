@@ -164,6 +164,21 @@ async function doInitDB() {
     )
   `);
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS subscriber_notifications (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      event_key VARCHAR(160) NOT NULL UNIQUE,
+      status VARCHAR(30) DEFAULT 'sending',
+      created_at BIGINT NOT NULL,
+      updated_at BIGINT NOT NULL,
+      subject VARCHAR(150), message TEXT, link VARCHAR(500) DEFAULT '',
+      provider VARCHAR(30), recipient_count INT DEFAULT 0,
+      sent_count INT DEFAULT 0, failed_count INT DEFAULT 0, failures TEXT,
+      push_recipient_count INT DEFAULT 0, push_sent_count INT DEFAULT 0,
+      push_failed_count INT DEFAULT 0
+    )
+  `);
+
   // Databases made before push notifications: add the counts, keep the rows.
   for (const column of ['push_recipient_count', 'push_sent_count', 'push_failed_count']) {
     try {

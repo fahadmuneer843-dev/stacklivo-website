@@ -317,6 +317,102 @@ function registerEmail(app, deps) {
     }
   });
 
+  // Automatic update notification (announcement/project/job). Dedupe log:
+  // one event_key can only send once; edits/retries return duplicate:true.
+  // If email is not configured yet the event is honestly queued in the log
+  // (status queued_email) and push still goes out; after Brevo/Resend is
+  // added, saving/activating again sends only the queued email, no repeat push.
+  async function notifySubscribers({ eventKey, subject, message, link, req } = {}) {
+    const key = clean(eventKey, 160);
+    subject = clean(subject, 150);
+    message = typeof message === 'string' ? message.trim().slice(0, 5000) : '';
+    if (!key || !subject || !message) return { skipped: true, reason: 'missing-fields' };
+    const config = mailConfig();
+    const base = config.siteUrl || 'https://stacklivo-website.vercel.app';
+    let absLink = '';
+    if (link) {
+      const raw = clean(link, 500);
+      absLink = /^https?:\/\//i.test(raw) ? (safeLink(raw) || '') :
+        (/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(raw) ? base + raw : '');
+    }
+    if (!absLink) absLink = base;
+    await initDB();
+    const now = Date.now();
+    let emailOnlyRetry = false;
+    try {
+      await pool.query(
+        `INSERT INTO subscriber_notifications
+         (event_key,status,created_at,updated_at,subject,message,link,provider)
+         VALUES (?,'sending',?,?,?,?,?,?)`,
+        [key, now, now, subject, message, absLink, config.configured ? config.provider : 'queued']);
+    } catch (err) {
+      if (err.code !== 'ER_DUP_ENTRY') throw err;
+      const [[old]] = await pool.query(
+        'SELECT * FROM subscriber_notifications WHERE event_key = ?', [key]);
+      if (!old || old.status !== 'queued_email' || !config.configured || Number(old.sent_count) > 0) {
+        return { duplicate: true, status: old ? old.status : 'unknown' };
+      }
+      emailOnlyRetry = true;
+      await pool.query(
+        "UPDATE subscriber_notifications SET status='sending', provider=?, updated_at=? WHERE event_key=?",
+        [config.provider, now, key]);
+    }
+    try {
+      const rows = await loadSubscribers();
+      const active = rows.filter((r) => r.status === 'active');
+      const devices = emailOnlyRetry ? [] : push.activeDevices(
+        await push.loadDevices(), new Set(active.map((r) => r.email)));
+      const recipients = config.configured ? active.slice(0, MAX_RECIPIENTS) : [];
+      const failures = []; let sent = 0;
+      for (let i = 0; i < recipients.length; i += 5) {
+        const batch = recipients.slice(i, i + 5);
+        const results = await Promise.allSettled(batch.map(async (r) => {
+          const unsubscribeUrl = config.siteUrl + '/api/email/unsubscribe?token=' +
+            encodeURIComponent(r.unsubscribe_token);
+          await sendOne(config, r,
+            emailContent({ subject, message, link: absLink, unsubscribeUrl }),
+            subject, unsubscribeUrl);
+        }));
+        results.forEach((result, j) => {
+          if (result.status === 'fulfilled') sent++;
+          else failures.push({ email: batch[j].email,
+            error: clean(result.reason && result.reason.message, 160) });
+        });
+        if (i + 5 < recipients.length) await new Promise((r) => setTimeout(r, 300));
+      }
+      const pushResult = emailOnlyRetry
+        ? { devices: 0, sent: 0, failed: 0 }
+        : await push.sendToDevices(devices, { title: subject, body: message, link: absLink }, req);
+      const status = config.configured ? 'sent' : 'queued_email';
+      await pool.query(
+        `UPDATE subscriber_notifications SET status=?, updated_at=?, provider=?,
+         recipient_count=?, sent_count=?, failed_count=?, failures=?,
+         push_recipient_count=push_recipient_count+?,
+         push_sent_count=push_sent_count+?, push_failed_count=push_failed_count+?
+         WHERE event_key=?`,
+        [status, Date.now(), config.configured ? config.provider : 'queued (email not set up)',
+         recipients.length, sent, failures.length, JSON.stringify(failures.slice(0, 100)),
+         pushResult.devices, pushResult.sent, pushResult.failed, key]);
+      await pool.query(
+        `INSERT INTO email_campaigns
+         (created_at, subject, message, link, provider, recipient_count, sent_count,
+          failed_count, failures, push_recipient_count, push_sent_count, push_failed_count)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [Date.now(), subject, message, absLink,
+         config.configured ? config.provider : 'queued (email not set up)',
+         recipients.length, sent, failures.length, JSON.stringify(failures.slice(0, 100)),
+         pushResult.devices, pushResult.sent, pushResult.failed]);
+      return { success: true, status, emailConfigured: config.configured,
+        missing: config.missing, recipients: recipients.length, sent,
+        failed: failures.length, push: pushResult };
+    } catch (err) {
+      await pool.query(
+        "UPDATE subscriber_notifications SET status='failed', updated_at=? WHERE event_key=?",
+        [Date.now(), key]).catch(() => {});
+      throw err;
+    }
+  }
+
   app.post('/api/admin/subscribers/send', adminLimiter, requireAdmin, async (req, res) => {
     try {
       const b = req.body || {};
@@ -393,6 +489,7 @@ function registerEmail(app, deps) {
       res.status(500).json({ error: 'The email could not be sent. Check the database and email service, then try again.' });
     }
   });
+  return { notifySubscribers };
 }
 
 module.exports = {

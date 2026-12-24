@@ -14,8 +14,14 @@ Once an email service is set up, a new subscriber also gets one automatic
 subscribes again gets it again; subscribing twice while already subscribed
 does not). If no service is set up yet, or the welcome email fails, the
 subscription is still saved as normal — only the welcome email is skipped.
-Notifications about new projects, jobs or blogs are not automatic: those
-go out only when you send them yourself from the admin panel.
+Automatic update emails: when you add a new project, add a new job, or make
+an announcement Active, every active subscriber is emailed automatically
+(and people who tapped Allow also get a phone/PC banner). Each form has a
+"Notify subscribers" checkbox, on by default — untick it to stay quiet.
+Editing the same item never emails twice. If no email service is set up yet,
+the update is saved in the notification log as queued and only the banner
+goes out; after you add Brevo/Resend below, save/activate that item once
+more and the queued email is sent (the banner is not repeated).
 
 ## Option A: Brevo
 
