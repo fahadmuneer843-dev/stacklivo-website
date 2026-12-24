@@ -1,5 +1,4 @@
-/* Google review button: appears in every footer and updates every
-   [data-google-review] button (home reviews + contact) to the exact
+/* Google review button: appears in every footer and updates it to the exact
    link saved in Admin > Settings, or the default Maps search. */
 (function () {
   if (window.__stacklivoGoogleReview) return;
