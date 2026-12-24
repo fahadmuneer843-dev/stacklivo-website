@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stacklivo Admin — Leads & Career Applications</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#060d20" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Stacklivo Admin" />
+  <link rel="manifest" href="/admin-manifest.json" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
@@ -203,6 +210,28 @@
     .visitor-table { width:100%; border-collapse:collapse; font-size:.84rem; min-width:820px; }
     .visitor-table th { text-align:left; color:#94a3b8; padding:10px; border-bottom:1px solid rgba(148,163,184,.18); }
     .visitor-table td { padding:10px; border-bottom:1px solid rgba(148,163,184,.09); color:#e2e8f0; }
+
+    .btn-install { background: linear-gradient(135deg, #1d74ff, #0b5ce5); border-color: transparent; color: #fff; }
+    .install-help {
+      display: none; background: #0d1836; border: 1px solid rgba(56,189,248,.35);
+      border-radius: 16px; padding: 18px 20px; margin-bottom: 22px; line-height: 1.65;
+      color: #cbd5e1; font-size: .9rem;
+    }
+    .install-help.open { display: block; }
+    .install-help h2 { color: #f1f5f9; font-size: 1rem; margin-bottom: 8px; }
+    .install-help ol { margin: 6px 0 10px 20px; }
+    @media (max-width: 700px) {
+      .dashboard { padding: 18px 12px 44px; }
+      .topbar { align-items: flex-start; }
+      .topbar h1 { font-size: 1.25rem; }
+      .topbar-actions { width: 100%; flex-wrap: wrap; }
+      .topbar-actions .btn { flex: 1 1 auto; text-align: center; padding: 11px 10px; }
+      .tabs-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+      .tab-btn { flex: 0 0 auto; white-space: nowrap; padding: 11px 16px; }
+      .leads-grid { grid-template-columns: minmax(0, 1fr); }
+      .controls-row .search-input { max-width: none; }
+      .visitor-table { min-width: 640px; }
+    }
   </style>
   <link rel="stylesheet" href="announcement.css?v=7">
 </head>
@@ -211,11 +240,24 @@
     <header class="topbar">
       <h1>Stacklivo <span>Admin Panel</span></h1>
       <div class="topbar-actions">
+        <button class="btn btn-install" id="installAppBtn" type="button">Install App</button>
         <button class="btn" id="refreshBtn" type="button">↻ Refresh</button>
         <a class="btn" href="/">View Website</a>
         <button class="btn btn-danger" id="logoutBtn" type="button">Logout</button>
       </div>
     </header>
+
+
+    <section class="install-help" id="installHelp" aria-live="polite">
+      <h2>Install Stacklivo Admin on your phone</h2>
+      <p><strong>Android (Chrome):</strong></p>
+      <ol><li>Tap <strong>Install App</strong> above and confirm <strong>Install</strong>.</li>
+      <li>If no install box appears, tap Chrome menu (three dots), then <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li></ol>
+      <p><strong>iPhone (Safari):</strong></p>
+      <ol><li>Tap the <strong>Share</strong> button in Safari.</li>
+      <li>Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li></ol>
+      <p>The app icon will open this admin panel. Your admin password is still required to log in.</p>
+    </section>
 
     <div class="tabs-row">
       <button class="tab-btn active" id="tabLeads" type="button">Client Leads</button>
@@ -465,6 +507,44 @@
   </main>
 
   <script>
+
+    // ---------- Install admin as a phone app (PWA) ----------
+    // This button only exists inside the logged-in admin panel. The installed
+    // app opens /admin.html, which the server still protects with the admin
+    // password login.
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById('installAppBtn');
+    const installHelp = document.getElementById('installHelp');
+    const isStandaloneApp = () =>
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandaloneApp() && installAppBtn) installAppBtn.style.display = 'none';
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installAppBtn) installAppBtn.style.display = 'none';
+      if (installHelp) installHelp.classList.remove('open');
+    });
+    if (installAppBtn) installAppBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch { /* dismissed */ }
+        deferredInstallPrompt = null;
+        return;
+      }
+      if (installHelp) {
+        installHelp.classList.toggle('open');
+        if (installHelp.classList.contains('open')) installHelp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => { /* install help still works */ });
+      });
+    }
+
     const dashboard = document.getElementById('dashboard');
     const leadsGrid = document.getElementById('leadsGrid');
     const totalCount = document.getElementById('totalCount');
