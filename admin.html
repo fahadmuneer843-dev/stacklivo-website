@@ -218,14 +218,14 @@
     </header>
 
     <div class="tabs-row">
-      <button class="tab-btn active" id="tabLeads" type="button">📩 Client Leads</button>
-      <button class="tab-btn" id="tabApplications" type="button">🧑‍💼 Career Applications</button>
-      <button class="tab-btn" id="tabJobs" type="button">💼 Manage Jobs</button>
-      <button class="tab-btn" id="tabVisitors" type="button">📊 Visitors</button>
-      <button class="tab-btn" id="tabSubscribers" type="button">✉️ Subscribers</button>
-      <button class="tab-btn" id="tabAnnouncements" type="button">📣 Announcements</button>
-      <button class="tab-btn" id="tabProjects" type="button">🗂 Projects</button>
-      <button class="tab-btn" id="tabChats" type="button">🤖 Chatbot Chats</button>
+      <button class="tab-btn active" id="tabLeads" type="button">Client Leads</button>
+      <button class="tab-btn" id="tabApplications" type="button">Career Applications</button>
+      <button class="tab-btn" id="tabJobs" type="button">Manage Jobs</button>
+      <button class="tab-btn" id="tabVisitors" type="button">Visitors</button>
+      <button class="tab-btn" id="tabSubscribers" type="button">Subscribers</button>
+      <button class="tab-btn" id="tabAnnouncements" type="button">Announcements</button>
+      <button class="tab-btn" id="tabProjects" type="button">Projects</button>
+      <button class="tab-btn" id="tabChats" type="button">Chatbot Chats</button>
     </div>
 
     <div id="leadsSection">
@@ -434,23 +434,23 @@
 
     <div id="projectsSection" style="display:none">
       <div class="controls-row"><div class="stat-pill">Total Projects: <strong id="projTotalCount">0</strong></div>
-      <button class="btn" id="newProjBtn" type="button">➕ New Project</button></div>
-      <p style="color:#94a3b8;font-size:.86rem;line-height:1.6;margin-bottom:16px">Yahan se project add/edit karein, website ke Projects page par khud aa jayega. Code chhune ki zaroorat nahi.</p>
+      <button class="btn" id="newProjBtn" type="button">New Project</button></div>
+      <p style="color:#94a3b8;font-size:.86rem;line-height:1.6;margin-bottom:16px">Add or edit projects here and they will appear automatically on the Projects page. No code changes needed.</p>
       <form id="projForm" style="display:none;background:#0d1836;border:1px solid rgba(56,189,248,.25);border-radius:16px;padding:20px;margin-bottom:22px">
         <h3 id="projFormTitle" style="margin-bottom:14px">New Project</h3><input type="hidden" id="projId"/>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
           <input class="search-input" style="max-width:none" id="projTitle" placeholder="Project title *" maxlength="150" required/>
           <select class="status-select" id="projCategory"><option value="web">Web Tools</option><option value="mobile">Mobile Apps</option><option value="ai">AI</option></select>
           <input class="search-input" style="max-width:none" id="projBadge" placeholder="Badge (MOBILE APP / AI / WEB TOOLS)" maxlength="60"/>
-          <input class="search-input" style="max-width:none" id="projTech" placeholder="Tech, comma se alag (Node.js, MySQL)" maxlength="300"/>
+          <input class="search-input" style="max-width:none" id="projTech" placeholder="Tech stack, comma separated (Node.js, MySQL)" maxlength="300"/>
           <input class="search-input" style="max-width:none" id="projLink" placeholder="Project link https://..."/>
-          <input class="search-input" style="max-width:none" id="projPhotoUrl" placeholder="Photo URL ya images/...jpg"/>
-          <label style="color:#cbd5e1;font-size:.88rem">📷 Photo upload (5MB max)<input type="file" id="projPhotoFile" accept="image/jpeg,image/png,image/webp,image/gif" style="display:block;margin-top:8px;color:#e2e8f0"/></label>
-          <label id="projRemoveWrap" style="display:none;color:#fca5a5;font-size:.88rem"><input type="checkbox" id="projRemovePhoto"/> Mojooda uploaded photo hata do</label>
+          <input class="search-input" style="max-width:none" id="projPhotoUrl" placeholder="Photo URL or images/...jpg"/>
+          <label style="color:#cbd5e1;font-size:.88rem">Photo upload (5MB max)<input type="file" id="projPhotoFile" accept="image/jpeg,image/png,image/webp,image/gif" style="display:block;margin-top:8px;color:#e2e8f0"/></label>
+          <label id="projRemoveWrap" style="display:none;color:#fca5a5;font-size:.88rem"><input type="checkbox" id="projRemovePhoto"/> Remove the current uploaded photo</label>
         </div>
         <textarea class="search-input" style="max-width:none;width:100%;margin-top:12px" id="projDesc" rows="3" placeholder="Project description..."></textarea>
         <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
-          <button class="btn" type="submit" style="background:linear-gradient(135deg,#1d74ff,#0b5ce5);border-color:transparent;color:#fff">💾 Save Project</button>
+          <button class="btn" type="submit" style="background:linear-gradient(135deg,#1d74ff,#0b5ce5);border-color:transparent;color:#fff">Save Project</button>
           <button class="btn" type="button" id="projFormCancel">Cancel</button></div>
         <p id="projMsg" style="margin-top:12px;font-size:.9rem"></p>
       </form>
@@ -458,8 +458,8 @@
     </div>
     <div id="chatsSection" style="display:none">
       <div class="controls-row"><div class="stat-pill">Total Chats: <strong id="chatTotalCount">0</strong></div>
-      <input type="text" class="search-input" id="chatSearchInput" placeholder="Search sawal ya jawab..."/></div>
-      <p style="color:#94a3b8;font-size:.86rem;line-height:1.6;margin-bottom:16px">Log chatbot se kya poochte hain aur bot kya jawab deta hai. Naam/phone save nahi hota, sirf sawal jawab aur page.</p>
+      <input type="text" class="search-input" id="chatSearchInput" placeholder="Search questions or answers..."/></div>
+      <p style="color:#94a3b8;font-size:.86rem;line-height:1.6;margin-bottom:16px">See what visitors ask the chatbot and how it replies. Names and phone numbers are not saved, only the question, answer and page.</p>
       <section class="leads-grid" id="chatGrid"></section>
     </div>
   </main>
@@ -1265,13 +1265,13 @@
       projGrid.innerHTML=allProjects.length?allProjects.map(p=>`<article class="lead-card"><div>
         ${p.photo?`<img src="${escapeHtml(p.photo)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:12px"/>`:''}
         <div class="lead-head"><h3>${escapeHtml(p.title)}</h3><span class="lead-service">${escapeHtml(p.badge||p.category)}</span></div>
-        <div class="lead-meta"><div>🏷 ${escapeHtml(p.category)}</div><div>🛠 ${escapeHtml(p.tech||'—')}</div>
-        ${p.link?`<div>🔗 ${escapeHtml(p.link)}</div>`:''}</div>
+        <div class="lead-meta"><div>${escapeHtml(p.category)}</div><div>${escapeHtml(p.tech||'—')}</div>
+        ${p.link?`<div>${escapeHtml(p.link)}</div>`:''}</div>
         ${p.description?`<div class="lead-msg">${escapeHtml(p.description)}</div>`:''}</div>
-        <div class="lead-actions"><button class="btn" onclick="editProject(${p.id})">✏️ Edit</button>
-        <button class="btn btn-danger" onclick="deleteProject(${p.id})">🗑 Delete</button></div></article>`).join('')
-        :'<div class="empty-state">Abhi koi project nahi. New Project dabayein.</div>';
-    }catch{ projGrid.innerHTML='<div class="empty-state">Projects load nahi hue.</div>'; } }
+        <div class="lead-actions"><button class="btn" onclick="editProject(${p.id})">Edit</button>
+        <button class="btn btn-danger" onclick="deleteProject(${p.id})">Delete</button></div></article>`).join('')
+        :'<div class="empty-state">No projects yet. Click New Project to add one.</div>';
+    }catch{ projGrid.innerHTML='<div class="empty-state">Projects could not be loaded.</div>'; } }
     const projForm=document.getElementById('projForm');
     document.getElementById('newProjBtn').addEventListener('click',()=>{projForm.reset();document.getElementById('projId').value='';
       document.getElementById('projFormTitle').textContent='New Project';document.getElementById('projRemoveWrap').style.display='none';projForm.style.display='block';});
@@ -1284,7 +1284,7 @@
       document.getElementById('projFormTitle').textContent='Edit Project';
       document.getElementById('projRemoveWrap').style.display=p.photo&&p.photo.startsWith('/api/')?'block':'none';
       projForm.style.display='block';projForm.scrollIntoView({behavior:'smooth'});};
-    window.deleteProject=async(id)=>{if(!confirm('Ye project delete kar dein?'))return;
+    window.deleteProject=async(id)=>{if(!confirm('Delete this project?'))return;
       await adminFetch('/api/admin/projects/'+id,{method:'DELETE'});fetchProjectsAdmin();};
     projForm.addEventListener('submit',async(e)=>{e.preventDefault();const msg=document.getElementById('projMsg');
       const fd=new FormData();const id=document.getElementById('projId').value;
@@ -1296,22 +1296,22 @@
       const f=document.getElementById('projPhotoFile').files[0];if(f)fd.append('photo',f);
       const r=await adminFetch('/api/admin/projects'+(id?'/'+id:''),{method:id?'PUT':'POST',body:fd});
       const d=await r.json().catch(()=>({}));
-      if(r.ok){msg.style.color='#4ade80';msg.textContent='✅ Save ho gaya, website par aa jayega.';projForm.style.display='none';fetchProjectsAdmin();}
-      else{msg.style.color='#fca5a5';msg.textContent='❌ '+(d.error||'Save nahi ho saka.');}});
+      if(r.ok){msg.style.color='#4ade80';msg.textContent='Saved. It will now appear on the website.';projForm.style.display='none';fetchProjectsAdmin();}
+      else{msg.style.color='#fca5a5';msg.textContent=(d.error||'Could not save the project.');}});
     // ---------- Chatbot Chats ----------
     const chatGrid=document.getElementById('chatGrid');let chatTimer;
     async function fetchChats(){ const q=document.getElementById('chatSearchInput').value.trim();
       try{ const r=await adminFetch('/api/admin/chatbot-chats?q='+encodeURIComponent(q)); const d=await r.json();
       const list=d.chats||[];document.getElementById('chatTotalCount').textContent=list.length;
       chatGrid.innerHTML=list.length?list.map(c=>`<article class="lead-card"><div>
-        <div class="lead-head"><h3>❓ ${escapeHtml(c.question)}</h3></div>
-        <div class="lead-meta"><div>📄 ${escapeHtml(c.page||'/')}</div><div>🕒 ${escapeHtml(new Date(Number(c.created_at)).toLocaleString())}</div>
-        <div>👤 Session ${escapeHtml(String(c.session_id||'').slice(0,8))}</div></div>
-        <div class="lead-msg">🤖 ${escapeHtml(c.answer||'')}</div></div>
-        <div class="lead-actions"><button class="btn btn-danger" onclick="deleteChat(${c.id})">🗑 Delete</button></div></article>`).join('')
-        :'<div class="empty-state">Abhi koi chatbot chat nahi hai. Jab log website par chatbot se baat karenge, yahan nazar ayegi.</div>';
-      }catch{ chatGrid.innerHTML='<div class="empty-state">Chats load nahi huin.</div>'; } }
-    window.deleteChat=async(id)=>{if(!confirm('Ye chat delete kar dein?'))return;
+        <div class="lead-head"><h3>${escapeHtml(c.question)}</h3></div>
+        <div class="lead-meta"><div>${escapeHtml(c.page||'/')}</div><div>${escapeHtml(new Date(Number(c.created_at)).toLocaleString())}</div>
+        <div>Session ${escapeHtml(String(c.session_id||'').slice(0,8))}</div></div>
+        <div class="lead-msg">${escapeHtml(c.answer||'')}</div></div>
+        <div class="lead-actions"><button class="btn btn-danger" onclick="deleteChat(${c.id})">Delete</button></div></article>`).join('')
+        :'<div class="empty-state">No chatbot chats yet. When visitors talk to the chatbot, their chats will appear here.</div>';
+      }catch{ chatGrid.innerHTML='<div class="empty-state">Chats could not be loaded.</div>'; } }
+    window.deleteChat=async(id)=>{if(!confirm('Delete this chat?'))return;
       await adminFetch('/api/admin/chatbot-chats/'+id,{method:'DELETE'});fetchChats();};
     document.getElementById('chatSearchInput').addEventListener('input',()=>{clearTimeout(chatTimer);chatTimer=setTimeout(fetchChats,350);});
 </script>
