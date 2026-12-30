@@ -68,6 +68,15 @@
       "continue": true
     },
     {
+      "src": "/admin",
+      "dest": "/server.js"
+    },
+    {
+      "src": "/\\.(git|env|gitignore|npmrc|vercel)(.*)",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
       "handle": "filesystem"
     },
     {
