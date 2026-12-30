@@ -264,9 +264,9 @@ function registerAnalytics(app, deps) {
 
   const loadRows = async () => {
     await initDB();
-    const [views] = await pool.query('SELECT * FROM page_views WHERE ts >= ? ORDER BY ts DESC LIMIT 100000',
+    const [views] = await pool.query('SELECT visitor_id,session_id,ts,page,referrer,utm_source,utm_medium,utm_campaign,device,browser,os,language,country,region,city,masked_ip,is_bot,duration_sec,scroll_depth FROM page_views WHERE ts >= ? ORDER BY ts DESC LIMIT 20000',
       [Date.now() - 180 * DAY_MS]);
-    const [events] = await pool.query('SELECT * FROM analytics_events WHERE ts >= ? ORDER BY ts DESC LIMIT 100000',
+    const [events] = await pool.query('SELECT visitor_id,session_id,ts,event_name,page,is_bot FROM analytics_events WHERE ts >= ? ORDER BY ts DESC LIMIT 20000',
       [Date.now() - 180 * DAY_MS]);
     return { views, events };
   };

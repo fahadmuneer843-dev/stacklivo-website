@@ -8,7 +8,16 @@ const pool = mysql.createPool({
   database: process.env.MYSQL_DATABASE || 'test',
   ssl: { rejectUnauthorized: true },
   waitForConnections: true,
-  connectionLimit: 5
+  // Serverless-safe: many warm instances each get a small pool, so total
+  // connections stay bounded. Raise MYSQL_POOL_LIMIT only with a DB plan
+  // that allows it. Queue is bounded too: overload fails fast, not hangs.
+  connectionLimit: Math.min(20, Math.max(1, Number(process.env.MYSQL_POOL_LIMIT || (process.env.VERCEL ? 3 : 5)) || 3)),
+  queueLimit: 50,
+  connectTimeout: 10000,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
+  idleTimeout: 60000,
+  maxIdle: 2
 });
 
 let initialized = false;
@@ -295,7 +304,39 @@ async function doInitDB() {
     await pool.query('DELETE FROM analytics_events WHERE ts < ?', [cutoff]);
   } catch { /* ignore cleanup errors */ }
 
+  await ensureIndexes();
   initialized = true;
+}
+
+// Hot-path indexes for existing databases. Idempotent: duplicate-index
+// errors are expected on later boots and ignored; a failed index never
+// stops the site (queries still work, just slower).
+async function ensureIndexes() {
+  const indexes = [
+    ['leads', 'idx_leads_status_id', 'status, id'],
+    ['leads', 'idx_leads_followup', 'follow_up_date'],
+    ['applications', 'idx_applications_status_id', 'status, id'],
+    ['projects', 'idx_projects_sort_id', 'sort_order, id'],
+    ['projects', 'idx_projects_photo_name', 'photo_name'],
+    ['announcements', 'idx_ann_active_updated', 'active, updated_at, id'],
+    ['announcements', 'idx_ann_media_name', 'media_name'],
+    ['announcements', 'idx_ann_photo_name', 'photo_name'],
+    ['announcements', 'idx_ann_video_name', 'video_name'],
+    ['chatbot_logs', 'idx_chat_id_desc', 'id'],
+    ['users', 'idx_users_status_id', 'status, id'],
+    ['users', 'idx_users_reset_token', 'reset_token_hash'],
+    ['email_subscribers', 'idx_subscribers_status_created', 'status, created_at'],
+    ['email_campaigns', 'idx_campaigns_created', 'created_at'],
+    ['page_views', 'idx_views_bot_ts', 'is_bot, ts'],
+    ['analytics_events', 'idx_events_bot_ts', 'is_bot, ts']
+  ];
+  for (const [table, name, cols] of indexes) {
+    try { await pool.query(`CREATE INDEX ${name} ON ${table} (${cols})`); }
+    catch (err) {
+      if (!/duplicate|already exists/i.test(err.message || ''))
+        console.error(`Index ${name}:`, err.message);
+    }
+  }
 }
 
 // --- Announcements: bulletproof table/column setup ---

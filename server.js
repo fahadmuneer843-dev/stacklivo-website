@@ -80,6 +80,28 @@ app.use(
   })
 );
 app.use(express.json({ limit: '32kb' }));
+app.use(express.urlencoded({ extended: false, limit: '32kb', parameterLimit: 50 }));
+
+// Small in-memory cache for public read-mostly data. Per-instance only;
+// admin mutations clear it, and short TTLs bound staleness across instances.
+const publicCache = new Map();
+const cacheGet = (key) => {
+  const hit = publicCache.get(key);
+  if (!hit || hit.expires <= Date.now()) { publicCache.delete(key); return null; }
+  return hit.value;
+};
+const cacheSet = (key, value, ttlMs) => { publicCache.set(key, { value, expires: Date.now() + ttlMs }); return value; };
+const cacheClear = (...keys) => keys.forEach((k) => publicCache.delete(k));
+const pageParams = (req, def = 500, max = 1000) => ({
+  limit: Math.min(max, Math.max(1, Number(req.query.limit) || def)),
+  offset: Math.min(100000, Math.max(0, Number(req.query.offset) || 0))
+});
+
+// Cheap liveness probe (no DB hit, so health checks never load MySQL).
+app.get('/api/health', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, uptime_sec: Math.round(process.uptime()) });
+});
 
 const safeEqual = (a, b) =>
   crypto.timingSafeEqual(
@@ -271,7 +293,15 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(__dirname, { dotfiles: 'deny', index: 'index.html' }));
+app.use(express.static(__dirname, {
+  dotfiles: 'deny', index: 'index.html', etag: true, lastModified: true,
+  setHeaders: (res, filePath) => {
+    if (/\.(?:css|js|png|jpg|jpeg|webp|svg|ico|woff2?|mp4|webm)$/i.test(filePath))
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+    else if (/\.html$/i.test(filePath))
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
+  }
+}));
 
 // Load the AI System Prompt and Knowledge Base
 let systemInstruction = '';
@@ -341,7 +371,8 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
           temperature: 0.6,
           maxOutputTokens: 500
         }
-      })
+      }),
+      signal: AbortSignal.timeout(20000)
     });
 
     const data = await response.json();
@@ -496,13 +527,14 @@ const validGoogleReviewUrl = (value) => {
   } catch { return ''; }
 };
 async function googleReviewSetting() {
+  const cached = cacheGet('google-review'); if (cached) return cached;
   try {
     await initDB();
     const [[row]] = await pool.query(
       "SELECT setting_value FROM site_settings WHERE setting_key = 'google_review_url'");
     const custom = validGoogleReviewUrl(row && row.setting_value);
-    return { url: custom || DEFAULT_GOOGLE_REVIEW_URL, custom: Boolean(custom),
-      custom_url: custom, default_url: DEFAULT_GOOGLE_REVIEW_URL };
+    return cacheSet('google-review', { url: custom || DEFAULT_GOOGLE_REVIEW_URL, custom: Boolean(custom),
+      custom_url: custom, default_url: DEFAULT_GOOGLE_REVIEW_URL }, 5 * 60 * 1000);
   } catch (err) {
     console.error('Google review setting:', err.message);
     return { url: DEFAULT_GOOGLE_REVIEW_URL, custom: false, custom_url: '',
@@ -532,6 +564,7 @@ app.put('/api/admin/settings/google-review', adminLimiter, requireAdmin, async (
     } else {
       await pool.query("DELETE FROM site_settings WHERE setting_key = 'google_review_url'");
     }
+    cacheClear('google-review');
     res.json({ success: true, ...(await googleReviewSetting()) });
   } catch (err) {
     console.error('Admin Google Review Setting Error:', err.message);
@@ -548,6 +581,7 @@ const validGaId = (v) => {
   return /^G-[A-Z0-9]{4,20}$/.test(id) ? id : '';
 };
 async function gaSetting() {
+  const cached = cacheGet('ga'); if (cached) return cached;
   const envId = validGaId(process.env.GA_MEASUREMENT_ID);
   if (envId) return { measurement_id: envId, source: 'env', custom_id: '' };
   try {
@@ -555,7 +589,7 @@ async function gaSetting() {
     const [[row]] = await pool.query(
       "SELECT setting_value FROM site_settings WHERE setting_key = 'ga_measurement_id'");
     const custom = validGaId(row && row.setting_value);
-    return { measurement_id: custom, source: custom ? 'admin' : 'none', custom_id: custom };
+    return cacheSet('ga', { measurement_id: custom, source: custom ? 'admin' : 'none', custom_id: custom }, 5 * 60 * 1000);
   } catch (err) {
     console.error('GA setting:', err.message);
     return { measurement_id: '', source: 'none', custom_id: '' };
@@ -584,6 +618,7 @@ app.put('/api/admin/settings/analytics', adminLimiter, requireAdmin, async (req,
     } else {
       await pool.query("DELETE FROM site_settings WHERE setting_key = 'ga_measurement_id'");
     }
+    cacheClear('ga');
     res.json({ success: true, ...(await gaSetting()) });
   } catch (err) {
     console.error('Admin GA Setting Error:', err.message);
@@ -594,8 +629,9 @@ app.put('/api/admin/settings/analytics', adminLimiter, requireAdmin, async (req,
 app.get('/api/admin/leads' , adminLimiter, requireAdmin, async (req, res) => {
   try {
     await initDB();
-    const [leads] = await pool.query('SELECT * FROM leads ORDER BY id DESC');
-    res.json({ leads });
+    const { limit, offset } = pageParams(req);
+    const [leads] = await pool.query('SELECT * FROM leads ORDER BY id DESC LIMIT ? OFFSET ?', [limit, offset]);
+    res.json({ leads, limit, offset });
   } catch (err) {
     console.error('Admin Get Leads Error:', err.message);
     res.status(500).json({ error: 'There was a problem loading the leads.' });
@@ -870,7 +906,8 @@ app.get('/api/admin/applications', adminLimiter, requireAdmin, async (req, res) 
   try {
     await initDB();
     const [applications] = await pool.query(
-      'SELECT id, date, name, email, phone, role, portfolio, note, cv_name AS cvOriginalName, status FROM applications ORDER BY id DESC'
+      'SELECT id, date, name, email, phone, role, portfolio, note, cv_name AS cvOriginalName, status FROM applications ORDER BY id DESC LIMIT ? OFFSET ?',
+      (() => { const p = pageParams(req); return [p.limit, p.offset]; })()
     );
     res.json({ applications });
   } catch (err) {
@@ -946,8 +983,13 @@ const cleanJob = (body) => ({
 
 app.get('/api/jobs', async (req, res) => {
   try {
-    await initDB();
-    const [jobs] = await pool.query('SELECT * FROM jobs ORDER BY id DESC');
+    let jobs = cacheGet('jobs');
+    if (!jobs) {
+      await initDB();
+      [jobs] = await pool.query('SELECT id,title,department,location,type,description FROM jobs ORDER BY id DESC LIMIT 200');
+      cacheSet('jobs', jobs, 60 * 1000);
+    }
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json({ jobs });
   } catch (err) {
     console.error('Jobs API Error:', err.message);
@@ -966,6 +1008,7 @@ app.post('/api/admin/jobs', adminLimiter, requireAdmin, async (req, res) => {
       [newJob.id, newJob.title, newJob.department, newJob.location, newJob.type, newJob.description]
     );
     console.log(`💼 New Job Created: ${newJob.title}`);
+    cacheClear('jobs');
     const notification = notifyOn(req.body) ? await safeNotify({
       eventKey: 'job:' + newJob.id,
       subject: 'New job opening: ' + newJob.title,
@@ -992,6 +1035,7 @@ app.put('/api/admin/jobs/:id', adminLimiter, requireAdmin, async (req, res) => {
       [job.title, job.department, job.location, job.type, job.description, id]
     );
     if (!result.affectedRows) return res.status(404).json({ error: 'Job not found.' });
+    cacheClear('jobs');
     res.json({ success: true, job: { id, ...job } });
   } catch (err) {
     console.error('Admin Edit Job Error:', err.message);
@@ -1003,6 +1047,7 @@ app.delete('/api/admin/jobs/:id', adminLimiter, requireAdmin, async (req, res) =
   try {
     await initDB();
     await pool.query('DELETE FROM jobs WHERE id = ?', [Number(req.params.id)]);
+    cacheClear('jobs');
     res.json({ success: true });
   } catch (err) {
     console.error('Admin Delete Job Error:', err.message);
@@ -1106,12 +1151,19 @@ const publicAnnouncement = (row) => {
 // Latest active announcement for the website popup.
 app.get('/api/announcement', async (req, res) => {
   try {
-    await ensureAnnouncements();
-    const [rows] = await pool.query(
-      'SELECT * FROM announcements WHERE active = 1 ORDER BY updated_at DESC, id DESC LIMIT 1'
-    );
-    res.setHeader('Cache-Control', 'no-store');
-    res.json({ announcement: publicAnnouncement(rows[0]) || null });
+    let announcement = cacheGet('announcement');
+    if (announcement === null) {
+      const cols = await ensureAnnouncements();
+      const wanted = ['id','title','heading','subtitle','text','button_text','button_link','media_type','media_url','media_name','photo_url','photo_name','photo_zoom','photo_x','photo_y','photo_fit','video_type','video_url','video_name','active','created_at','updated_at']
+        .filter((c) => cols.has(c));
+      const [rows] = await pool.query(
+        `SELECT ${wanted.join(',')} FROM announcements WHERE active = 1 ORDER BY updated_at DESC, id DESC LIMIT 1`
+      );
+      announcement = publicAnnouncement(rows[0]) || false;
+      cacheSet('announcement', announcement, 30 * 1000);
+    }
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    res.json({ announcement: announcement || null });
   } catch (err) {
     console.error('Announcement API Error:', err.message);
     res.json({ announcement: null }); // popup must never break the website
@@ -1184,8 +1236,11 @@ app.get('/api/announcement/media/:name', async (req, res) => {
 app.get('/api/admin/announcements', adminLimiter, requireAdmin, async (req, res) => {
   try {
     await ensureAnnouncements();
-    const [rows] = await pool.query('SELECT * FROM announcements ORDER BY updated_at DESC, id DESC');
-    res.json({ announcements: rows.map(publicAnnouncement) });
+    const cols = await ensureAnnouncements();
+    const wanted = ['id','title','heading','subtitle','text','button_text','button_link','media_type','media_url','media_name','photo_url','photo_name','photo_zoom','photo_x','photo_y','photo_fit','video_type','video_url','video_name','active','created_at','updated_at'].filter((c) => cols.has(c));
+    const { limit, offset } = pageParams(req, 100, 500);
+    const [rows] = await pool.query(`SELECT ${wanted.join(',')} FROM announcements ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?`, [limit, offset]);
+    res.json({ announcements: rows.map(publicAnnouncement), limit, offset });
   } catch (err) {
     console.error('Admin Announcements Error:', err.code || '', err.message);
     // Admin must still open even if the DB hiccups: empty list + error note.
@@ -1305,6 +1360,7 @@ const saveAnnouncement = async (req, res) => {
           'There is a new announcement on the Stacklivo Solution website.',
         link: ann.button_link || '/', req });
     }
+    cacheClear('announcement');
     res.json({ success: true, notification, announcement: publicAnnouncement({ id, created_at: existing ? existing.created_at : now, ...ann, media_type: media.type, media_url: media.url, media_name: media.name, photo_url: photo.url, photo_name: photo.name, video_type: video.type, video_url: video.url, video_name: video.name, updated_at: now }) });
   } catch (err) {
     console.error('Save Announcement Error:', err.message);
@@ -1326,6 +1382,7 @@ app.delete('/api/admin/announcements/:id', adminLimiter, requireAdmin, async (re
     await ensureAnnouncements();
     // Deleting the row also deletes its uploaded photo/video (stored in the row).
     await pool.query('DELETE FROM announcements WHERE id = ?', [Number(req.params.id)]);
+    cacheClear('announcement');
     res.json({ success: true });
   } catch (err) {
     console.error('Delete Announcement Error:', err.message);
@@ -1357,15 +1414,20 @@ const projPublic = (p) => ({ id:p.id, title:p.title, category:p.category, badge:
   photo: p.photo_name ? `/api/projects/media/${p.photo_name}` : (p.photo_url||''), photo_url:p.photo_url||'' });
 
 app.get('/api/projects', async (req, res) => {
-  try { await initDB();
-    let [rows] = await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC, id DESC');
-    if (!rows.length) { // table empty (seed missed/failed earlier) — seed now and re-read
-      console.warn('Projects API: table empty, seeding defaults...');
-      await ensureProjectsSeeded();
-      [rows] = await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC, id DESC');
+  try {
+    let projects = cacheGet('projects');
+    if (!projects) {
+      await initDB();
+      let [rows] = await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC, id DESC LIMIT 200');
+      if (!rows.length) {
+        console.warn('Projects API: table empty, seeding defaults...');
+        await ensureProjectsSeeded();
+        [rows] = await pool.query('SELECT id,title,category,badge,description,tech,link,photo_url,photo_name FROM projects ORDER BY sort_order ASC, id DESC LIMIT 200');
+      }
+      projects = cacheSet('projects', rows.map(projPublic), 60 * 1000);
     }
-    res.setHeader('Cache-Control','public, max-age=60');
-    res.json({ projects: rows.map(projPublic) });
+    res.setHeader('Cache-Control','public, max-age=60, stale-while-revalidate=300');
+    res.json({ projects });
   } catch (err) { console.error('Projects API:', err.message); res.status(500).json({ error:'Projects load nahi hue.' }); }
 });
 app.get('/api/projects/media/:name', async (req, res) => {
@@ -1402,7 +1464,7 @@ async function saveProject(req,res){
       if(b.remove_photo==='1'){ sql+=',photo_name=NULL,photo_mime=NULL,photo_data=NULL'; }
       const [r]=await pool.query(sql+' WHERE id=?',[...args,id]);
       if(!r.affectedRows) return res.status(404).json({error:'Project nahi mila.'});
-      return res.json({success:true,id});
+      cacheClear('projects'); return res.json({success:true,id});
     }
     const id=Date.now();
     await pool.query('INSERT INTO projects (id,title,category,badge,description,tech,link,photo_url,photo_name,photo_mime,photo_data,sort_order,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,-1,?)',
@@ -1416,7 +1478,7 @@ async function saveProject(req,res){
         (vals[4] ? '\n\nTech: ' + vals[4] : '') +
         '\n\nOpen the Projects page to see it.',
       link: link && /^https?:\/\//i.test(link) ? link : '/projects.html', req }) : { skipped: true };
-    res.json({success:true,id,notification});
+    cacheClear('projects'); res.json({success:true,id,notification});
   } catch(err){ console.error('Save project:',err.message); res.status(500).json({error:'Project save nahi ho saka.'}); }
 }
 app.get('/api/admin/projects', adminLimiter, requireAdmin, async (req,res)=>{
@@ -1425,12 +1487,12 @@ app.get('/api/admin/projects', adminLimiter, requireAdmin, async (req,res)=>{
 app.post('/api/admin/projects', adminLimiter, requireAdmin, projUploadHandler, saveProject);
 app.put('/api/admin/projects/:id', adminLimiter, requireAdmin, projUploadHandler, saveProject);
 app.delete('/api/admin/projects/:id', adminLimiter, requireAdmin, async (req,res)=>{
-  try{ await initDB(); await pool.query('DELETE FROM projects WHERE id=?',[Number(req.params.id)]); res.json({success:true}); }
+  try{ await initDB(); await pool.query('DELETE FROM projects WHERE id=?',[Number(req.params.id)]); cacheClear('projects'); res.json({success:true}); }
   catch{ res.status(500).json({error:'Delete nahi ho saka.'}); }});
 
 app.get('/api/admin/chatbot-chats', adminLimiter, requireAdmin, async (req,res)=>{
   try{ await initDB(); const q='%'+textField(req.query.q,100).replace(/[\\%_]/g,'\\$&')+'%';
-    const [rows]=await pool.query('SELECT id,session_id,page,question,answer,created_at FROM chatbot_logs WHERE question LIKE ? OR answer LIKE ? ORDER BY id DESC LIMIT 300',[q,q]);
+    const [rows]=await pool.query('SELECT id,session_id,page,question,answer,created_at FROM chatbot_logs WHERE question LIKE ? OR answer LIKE ? ORDER BY id DESC LIMIT ? OFFSET ?',[q,q,pageParams(req,300,500).limit,pageParams(req,300,500).offset]);
     res.json({chats:rows}); }catch(err){ console.error('Chat logs:',err.message); res.status(500).json({error:'Chats load nahi huin.'}); }});
 app.delete('/api/admin/chatbot-chats/:id', adminLimiter, requireAdmin, async (req,res)=>{
   try{ await initDB(); await pool.query('DELETE FROM chatbot_logs WHERE id=?',[Number(req.params.id)]); res.json({success:true}); }

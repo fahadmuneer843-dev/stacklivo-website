@@ -181,7 +181,7 @@ function registerEmail(app, deps) {
   push.registerRoutes(app, rateLimit);
   const loadSubscribers = async () => {
     await initDB();
-    const [rows] = await pool.query('SELECT * FROM email_subscribers ORDER BY created_at DESC LIMIT 10000');
+    const [rows] = await pool.query('SELECT id,email,status,source_page,consent_at,created_at,updated_at,unsubscribed_at FROM email_subscribers ORDER BY created_at DESC LIMIT 1000');
     return rows;
   };
 
