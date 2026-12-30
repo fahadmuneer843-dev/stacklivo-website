@@ -67,3 +67,17 @@ Target searches: software house in Multan, web development company Multan, mobil
 Done on site: local titles/H1s, service-page local sections with areas served, expanded FAQ, full Bosan Road address + map + areaServed + service catalog schema, 3 local blog guides, sitemap and llms.txt updated.
 Fahad's steps still matter most: Search Console sitemap submit + request indexing, Google Business Profile hours/photos/services/reviews, own domain, social profiles with same name/address/phone, client reviews and backlinks.
 Honest note: no one can guarantee #1 ranking or a Knowledge Panel. Competitor stacklivo.com has its own older domain; local relevance + reviews + domain + time are what move rank.
+
+## Fresh Website SEO Process — applied 2026-12-30
+Code side done: 13 public pages unique title/meta/canonical/robots/OG/Twitter/theme; one H1 + semantic landmarks; image alt/width/height/lazy (hero eager); internal links, no broken local links found; sitemap.xml 13 URLs lastmod 2026-12-30 (admin/account/404/thank-you excluded — no thank-you page by owner's choice); robots.txt blocks admin/account/api/404 and links sitemap; llms.txt owner/services/contact; JSON-LD Organization/ProfessionalService + Person owner + WebSite + WebPage on all 13, Service+Breadcrumb on 4 service pages, Breadcrumb elsewhere, FAQPage matching visible home FAQ; scripts deferred; static asset cache headers on Vercel (compression is automatic on Vercel); 404 recursion bug fixed.
+Honest note: ranking, Knowledge Panel/side photo and AI answers are Google's decision — no guarantee. Indexing takes days to weeks. Competitor stacklivo.com sits on its own older domain while this site is on a free vercel.app subdomain; own domain is the biggest single lever.
+
+### Off-page steps in exact order (Fahad)
+1. Search Console: verify property https://stacklivo-website.vercel.app, resubmit sitemap.xml, URL Inspection > Request Indexing for home, about, web-development, mobile-app-development, ai-solutions.
+2. Google Business Profile: website link, hours, logo + founder photo, services, then ask every happy client for a Google review.
+3. Bing Webmaster Tools: import from Search Console or submit sitemap.
+4. Social profiles: one name "Stacklivo Solution" + same logo/phone/website on Facebook, Instagram, LinkedIn; send real links to add to schema sameAs.
+5. Directories: Clutch, GoodFirms, DesignRush, Pakistan/Multan business listings.
+6. Weekly blog article linked to a service page; client footer backlinks "Website by Stacklivo Solution" with permission.
+7. Own domain (stacklivo.pk or similar) connected to Vercel; then canonical/sitemap/schema URLs get updated.
+8. Add GA4 measurement ID in Admin > Settings (setup already in code) to measure traffic.

@@ -238,7 +238,7 @@ const send404 = (req, res) => {
   if ((req.method === 'GET' || req.method === 'HEAD') &&
       String(req.headers.accept || '').includes('text/html'))
     return res.status(404).sendFile(path.join(__dirname, '404.html'));
-  return send404(req, res);
+  return res.status(404).send('Not Found');
 };
 
 app.use((req, res, next) => {

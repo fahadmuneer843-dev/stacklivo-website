@@ -4,5 +4,6 @@ Disallow: /admin.html
 Disallow: /account.html
 Disallow: /admin-login.html
 Disallow: /api/
+Disallow: /404.html
 
 Sitemap: https://stacklivo-website.vercel.app/sitemap.xml

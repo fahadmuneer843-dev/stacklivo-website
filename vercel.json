@@ -61,6 +61,13 @@
       "continue": true
     },
     {
+      "src": "/(.*\\.(?:css|js|png|jpg|jpeg|webp|svg|ico|woff2?|mp4|webm))",
+      "headers": {
+        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
+      },
+      "continue": true
+    },
+    {
       "handle": "filesystem"
     },
     {
