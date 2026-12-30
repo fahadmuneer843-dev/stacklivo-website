@@ -141,6 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
       formData.append('role', roleInput.value);
       formData.append('portfolio', document.getElementById('appPortfolio').value.trim());
       formData.append('note', document.getElementById('appNote').value.trim());
+      formData.append('company_website', (document.querySelector('#careerApplyForm .hp-company-website') || {}).value || '');
       formData.append('cv', cvFile);
 
       try {

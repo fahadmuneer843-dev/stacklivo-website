@@ -709,7 +709,8 @@ document.addEventListener('DOMContentLoaded', () => {
       email: document.getElementById('cEmail').value.trim(),
       service: document.getElementById('cService').value,
       message: document.getElementById('cMessage').value.trim(),
-      consent: document.getElementById('cConsent').checked
+      consent: document.getElementById('cConsent').checked,
+      company_website: (document.querySelector('#contactForm .hp-company-website') || {}).value || ''
     };
 
     try {
@@ -788,7 +789,8 @@ function initContactForm() {
       email: document.getElementById('cEmail').value.trim(),
       service: document.getElementById('cService').value,
       message: document.getElementById('cMessage').value.trim(),
-      consent: document.getElementById('cConsent').checked
+      consent: document.getElementById('cConsent').checked,
+      company_website: (document.querySelector('#contactForm .hp-company-website') || {}).value || ''
     };
 
     try {

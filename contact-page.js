@@ -82,7 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
       phone: 'Not Provided',
       service: document.getElementById('cpSubject').value.trim(),
       message: document.getElementById('cpMessage').value.trim(),
-      consent: true
+      consent: true,
+      company_website: (document.querySelector('#contactPageForm .hp-company-website') || {}).value || ''
     };
 
     try {

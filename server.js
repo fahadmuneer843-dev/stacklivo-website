@@ -39,12 +39,12 @@ app.use((req, res, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob: data: https:",
-      "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+      "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
       "frame-src https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com",
       "object-src 'none'",
       "base-uri 'self'",
@@ -91,6 +91,10 @@ const isEmail = (v) =>
   typeof v === 'string' && v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 const textField = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+// Honeypot: real visitors never see/fill this field; bots that fill every
+// field get a fake success and nothing is saved.
+const isHoneypot = (body) => Boolean(body && typeof body.company_website === 'string' && body.company_website.trim());
 
 const safeHttpUrl = (v) => {
   const value = textField(v, 300);
@@ -218,6 +222,7 @@ const BROWSER_JS = new Set([
   'contact-page.js',
   'contact.js',
   'footer.js',
+  'ga.js',
   'script.js',
   'site-search.js',
   'sw.js', // service worker: push banners (was blocked, so it never loaded)
@@ -228,6 +233,14 @@ const PUBLIC_FILES = new Set(['robots.txt', 'sitemap.xml', 'manifest.json', 'adm
 const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.ico', '.avif']);
 const PUBLIC_EXT = new Set([...IMAGE_EXT, '.html', '.css', '.mp4', '.webm', '.woff', '.woff2', '.ttf', '.otf']);
 
+const send404 = (req, res) => {
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Not Found' });
+  if ((req.method === 'GET' || req.method === 'HEAD') &&
+      String(req.headers.accept || '').includes('text/html'))
+    return res.status(404).sendFile(path.join(__dirname, '404.html'));
+  return send404(req, res);
+};
+
 app.use((req, res, next) => {
   let p = req.path;
   try {
@@ -237,14 +250,14 @@ app.use((req, res, next) => {
       p = d;
     }
   } catch {
-    return res.status(404).send('Not Found');
+    return send404(req, res);
   }
   p = p.replace(/\\/g, '/');
   if (p === '/' || p.startsWith('/api/')) return next();
-  if (p.includes('\0')) return res.status(404).send('Not Found');
+  if (p.includes('\0')) return send404(req, res);
   const parts = p.split('/').slice(1);
   if (!parts.length || parts.some((x) => !x || x === '.' || x === '..' || x.startsWith('.'))) {
-    return res.status(404).send('Not Found');
+    return send404(req, res);
   }
   const name = parts[parts.length - 1].toLowerCase();
   const ext = path.posix.extname(name);
@@ -254,7 +267,7 @@ app.use((req, res, next) => {
   } else if (parts[0].toLowerCase() === 'images') {
     ok = IMAGE_EXT.has(ext);
   }
-  if (!ok) return res.status(404).send('Not Found');
+  if (!ok) return send404(req, res);
   next();
 });
 
@@ -369,6 +382,8 @@ const contactLimiter = rateLimit({
 });
 
 app.post('/api/contact', contactLimiter, async (req, res) => {
+  if (isHoneypot(req.body))
+    return res.json({ success: true, message: 'Thank you! Your inquiry has been received. Our team will contact you soon.' });
   try {
     await initDB();
     const { name, email, phone = '', service, subject, message, consent } = req.body || {};
@@ -521,6 +536,58 @@ app.put('/api/admin/settings/google-review', adminLimiter, requireAdmin, async (
   } catch (err) {
     console.error('Admin Google Review Setting Error:', err.message);
     res.status(500).json({ error: 'The Google review link could not be saved.' });
+  }
+});
+
+
+// Google Analytics (GA4): measurement ID from GA_MEASUREMENT_ID env, or
+// saved by admin in Settings (site_settings). Only a valid G- ID is ever
+// exposed to public pages; with no ID, ga.js loads nothing.
+const validGaId = (v) => {
+  const id = String(v || '').trim().toUpperCase();
+  return /^G-[A-Z0-9]{4,20}$/.test(id) ? id : '';
+};
+async function gaSetting() {
+  const envId = validGaId(process.env.GA_MEASUREMENT_ID);
+  if (envId) return { measurement_id: envId, source: 'env', custom_id: '' };
+  try {
+    await initDB();
+    const [[row]] = await pool.query(
+      "SELECT setting_value FROM site_settings WHERE setting_key = 'ga_measurement_id'");
+    const custom = validGaId(row && row.setting_value);
+    return { measurement_id: custom, source: custom ? 'admin' : 'none', custom_id: custom };
+  } catch (err) {
+    console.error('GA setting:', err.message);
+    return { measurement_id: '', source: 'none', custom_id: '' };
+  }
+}
+app.get('/api/site-settings/analytics', async (req, res) => {
+  const setting = await gaSetting();
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.json({ measurement_id: setting.measurement_id });
+});
+app.get('/api/admin/settings/analytics', adminLimiter, requireAdmin, async (req, res) => {
+  res.json(await gaSetting());
+});
+app.put('/api/admin/settings/analytics', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    const raw = textField((req.body || {}).measurement_id, 40);
+    const id = raw ? validGaId(raw) : '';
+    if (raw && !id)
+      return res.status(400).json({ error: 'Paste a valid GA4 measurement ID (it looks like G-XXXXXXXXXX).' });
+    await initDB();
+    if (id) {
+      await pool.query(
+        `INSERT INTO site_settings (setting_key, setting_value, updated_at) VALUES ('ga_measurement_id', ?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = VALUES(updated_at)`,
+        [id, Date.now()]);
+    } else {
+      await pool.query("DELETE FROM site_settings WHERE setting_key = 'ga_measurement_id'");
+    }
+    res.json({ success: true, ...(await gaSetting()) });
+  } catch (err) {
+    console.error('Admin GA Setting Error:', err.message);
+    res.status(500).json({ error: 'The measurement ID could not be saved.' });
   }
 });
 
@@ -727,6 +794,8 @@ app.post('/api/careers/apply', careerLimiter, (req, res) => {
           : uploadErr.message || 'The CV could not be uploaded.';
       return res.status(400).json({ error: msg });
     }
+    if (isHoneypot(req.body))
+      return res.json({ success: true, message: 'Your application has been received! Our team will review your CV and contact you.' });
     try {
       await initDB();
       const { name, email, phone, role, portfolio, note } = req.body || {};
@@ -1269,6 +1338,7 @@ app.delete('/api/admin/announcements/:id', adminLimiter, requireAdmin, async (re
 // 6. PROJECT QUOTE LEAD + PROJECTS ADMIN + CHATBOT LOGS
 // =========================================================
 app.post(['/api/project-quote','/api/price-estimate'], contactLimiter, async (req, res) => {
+  if (isHoneypot(req.body)) return res.json({ success: true });
   try {
     const b = req.body || {};
     const name = textField(b.name, 100), phone = textField(b.phone, 30), email = textField(b.email, 120);
@@ -1366,7 +1436,7 @@ app.delete('/api/admin/chatbot-chats/:id', adminLimiter, requireAdmin, async (re
   try{ await initDB(); await pool.query('DELETE FROM chatbot_logs WHERE id=?',[Number(req.params.id)]); res.json({success:true}); }
   catch{ res.status(500).json({error:'Delete nahi ho saka.'}); }});
 
-app.use((req, res) => res.status(404).json({ error: 'Not Found' }));
+app.use((req, res) => send404(req, res));
 app.use((err, req, res, next) => {
   console.error('Server Error:', err.message);
   if (res.headersSent) return next(err);

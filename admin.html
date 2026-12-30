@@ -578,6 +578,23 @@
           <p id="googleReviewCurrent" style="color:#94a3b8;font-size:.82rem;line-height:1.6;margin-top:14px;word-break:break-all"></p>
         </form>
       </section>
+      <section class="visitor-panel" style="max-width:760px;margin-top:18px">
+        <h3>Google Analytics (GA4)</h3>
+        <p style="color:#94a3b8;font-size:.88rem;line-height:1.7;margin-bottom:14px">
+          Paste your GA4 measurement ID (it looks like <strong style="color:#e2e8f0">G-XXXXXXXXXX</strong>).
+          Get it from analytics.google.com: Admin, then Data Streams, then your web stream.
+          Leave it empty to turn Google Analytics off. The Visitors tab keeps working either way.
+        </p>
+        <form id="gaForm">
+          <input class="search-input" style="max-width:none;width:100%;margin-bottom:12px" id="gaMeasurementId"
+            placeholder="G-XXXXXXXXXX" autocomplete="off" />
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn" type="submit" style="background:linear-gradient(135deg,#1d74ff,#0b5ce5);border-color:transparent;color:#fff">Save Measurement ID</button>
+            <span id="gaMsg" style="color:#94a3b8;font-size:.86rem"></span>
+          </div>
+          <p id="gaCurrent" style="color:#94a3b8;font-size:.82rem;line-height:1.6;margin-top:14px"></p>
+        </form>
+      </section>
     </div>
   </main>
 
@@ -862,7 +879,7 @@
       if (which === 'projects') fetchProjectsAdmin();
       if (which === 'chats') fetchChats();
       if (which === 'users') fetchUsers();
-      if (which === 'settings') fetchGoogleReviewSetting();
+      if (which === 'settings') { fetchGoogleReviewSetting(); fetchGaSetting(); }
     };
     tabLeads.addEventListener('click', () => switchTab('leads'));
     tabApplications.addEventListener('click', () => switchTab('applications'));
@@ -1624,6 +1641,40 @@
         msg.textContent = d.custom ? 'Saved. The website button now opens your review link.'
           : 'Saved. The website button now uses the default Google Maps search.';
       } catch (err) { msg.textContent = err.message || 'The link could not be saved.'; }
+    });
+
+    // ---------- Settings: Google Analytics measurement ID ----------
+    async function fetchGaSetting() {
+      const msg = document.getElementById('gaMsg');
+      try {
+        const res = await fetch('/api/admin/settings/analytics', { headers: { 'x-stacklivo-admin': '1' } });
+        if (res.status === 401) { location.href = '/admin-login.html'; return; }
+        const d = await res.json();
+        document.getElementById('gaMeasurementId').value = d.custom_id || '';
+        document.getElementById('gaCurrent').textContent = d.measurement_id
+          ? 'Google Analytics is ON with ' + d.measurement_id + (d.source === 'env' ? ' (set in Vercel env GA_MEASUREMENT_ID, that wins over this box).' : '.')
+          : 'Google Analytics is OFF. Paste your measurement ID to turn it on.';
+        msg.textContent = '';
+      } catch { msg.textContent = 'The current setting could not be loaded.'; }
+    }
+    document.getElementById('gaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('gaMsg');
+      const measurement_id = document.getElementById('gaMeasurementId').value.trim();
+      msg.textContent = 'Saving...';
+      try {
+        const res = await fetch('/api/admin/settings/analytics', {
+          method: 'PUT',
+          headers: { 'x-stacklivo-admin': '1', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ measurement_id })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || 'The measurement ID could not be saved.');
+        document.getElementById('gaCurrent').textContent = d.measurement_id
+          ? 'Google Analytics is ON with ' + d.measurement_id + (d.source === 'env' ? ' (set in Vercel env GA_MEASUREMENT_ID, that wins over this box).' : '.')
+          : 'Google Analytics is OFF.';
+        msg.textContent = 'Saved.';
+      } catch (err) { msg.textContent = err.message || 'The measurement ID could not be saved.'; }
     });
 
     // ---------- Users (website accounts) ----------

@@ -542,6 +542,7 @@
         <button type="button" id="pcWhats" class="wd-btn-primary wd-btn-lg" style="border:none;cursor:pointer">Send on WhatsApp</button>
         <button type="button" id="pcSave" class="wd-btn-glass" style="cursor:pointer;color:#0b5ce5;border:1.5px solid #bcd7ff;background:#fff;padding:14px 22px;border-radius:999px;font-weight:700">Send Inquiry</button>
       </div>
+      <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden"><label>Company website<input type="text" id="pcCompanyWebsite" name="company_website" tabindex="-1" autocomplete="off" /></label></div>
       <p id="pcMsg" style="margin-top:12px;font-size:.92rem"></p>
     </div>
   </div></section>
@@ -581,7 +582,7 @@
     var name=document.getElementById('pcName').value.trim(),phone=document.getElementById('pcPhone').value.trim(),email=document.getElementById('pcEmail').value.trim();
     if(!name||(!phone&&!email)){msg.style.color='#dc2626';msg.textContent='Please enter your name and a WhatsApp number or email.';return;}
     try{var r=await fetch('/api/project-quote',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name:name,phone:phone,email:email,summary:summary()})});
+      body:JSON.stringify({name:name,phone:phone,email:email,summary:summary(),company_website:document.getElementById('pcCompanyWebsite').value})});
       var d=await r.json().catch(function(){return{};});
       msg.style.color=r.ok?'#16a34a':'#dc2626';
       msg.textContent=r.ok?'Received. We will send your quote shortly.':''+(d.error||'Could not save your inquiry. Please send it on WhatsApp.');
@@ -942,6 +943,7 @@
   <script defer src="footer.js?v=6"></script>
   <script defer src="chatbot.js?v=4"></script>
   <script defer src="site-search.js?v=2"></script>
+  <script src="ga.js?v=1" defer></script>
   <script src="tracker.js?v=1" defer></script>
 
   <script src="account.js?v=1" defer></script>
