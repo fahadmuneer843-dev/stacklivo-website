@@ -77,7 +77,10 @@ body {
   object-fit: cover;
   object-position: center;
   display: block;
+  opacity: 0;
+  transition: opacity .5s ease;
 }
+.hero-bg-media.is-playing { opacity: 1; }
 
 .hero-overlay {
   position: absolute;
@@ -2363,7 +2366,10 @@ body {
   object-fit: cover;
   object-position: center;
   display: block;
+  opacity: 0;
+  transition: opacity .5s ease;
 }
+.services-bg-media.is-playing { opacity: 1; }
 
 /* Soft white-blue overlay so the video shows through and the text stays 100% clear */
 .services-overlay {
