@@ -4839,13 +4839,3 @@ a.dir-value:hover {
 .site-footer a.google-review-btn span { display: inline; white-space: nowrap; }
 .site-footer a.google-review-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.3); }
 @media (max-width: 600px) { .site-footer a.google-review-btn { width: 100%; } }
-
-
-/* Admin-managed team/reviews extras */
-.team-bio{margin:8px 0 0;font-size:.9rem;line-height:1.55;color:#475569}
-.team-link{display:inline-block;margin-top:8px;font-weight:600;color:#1d74ff;text-decoration:none}
-.author-photo{overflow:hidden;padding:0}
-.author-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.review-project-link{display:block;margin-top:2px;font-size:.82rem;font-weight:600;color:#1d74ff;text-decoration:none}
-
-.team-initials{width:100%;height:100%;min-height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#dbeafe,#eff6ff);color:#1d4ed8;font-size:3rem;font-weight:800;letter-spacing:.04em}
