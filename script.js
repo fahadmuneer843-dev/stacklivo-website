@@ -869,7 +869,7 @@ if (document.readyState === 'loading') {
     fetch('/api/team').then((r) => r.json()).then((d) => {
       const team = (d && d.team) || [];
       if (!team.length) return; // keep static fallback cards
-      teamGrid.replaceChildren(...team.map((m) => {
+      teamGrid.replaceChildren(...team.slice(0, 4).map((m) => {
         const card = el('div', 'team-card');
         const wrap = el('div', 'team-photo-wrap');
         if (m.photo) wrap.appendChild(safeImg(m.photo, m.name));
@@ -922,9 +922,9 @@ if (document.readyState === 'loading') {
         card.append(top, el('p', 'review-text', '"' + r.text + '"'), author);
         return card;
       };
-      const cards = reviews.map(cardOf);
+      const cards = reviews.slice(0, 6).map(cardOf);
       // Duplicate once for the seamless marquee loop.
-      const copies = reviews.map((r) => { const c = cardOf(r); c.setAttribute('aria-hidden', 'true'); return c; });
+      const copies = reviews.slice(0, 6).map((r) => { const c = cardOf(r); c.setAttribute('aria-hidden', 'true'); return c; });
       reviewsTrack.replaceChildren(...cards, ...copies);
     }).catch(() => { /* static fallback stays */ });
   }

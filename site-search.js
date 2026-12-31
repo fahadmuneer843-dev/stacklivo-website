@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { title: 'Our Team', url: 'index.html#team', keys: 'team members founder developers' },
     { title: 'Our Projects', url: 'projects.html', keys: 'portfolio projects work rydo roadguard pdfmaster apps ai tools' },
     { title: 'Upcoming Projects', url: 'projects.html#upcoming', keys: 'upcoming coming soon invoice pos estimator share' },
-    { title: 'Client Work', url: 'index.html#clients', keys: 'portfolio clients case' },
+    { title: 'Client Work', url: 'projects.html', keys: 'portfolio clients case' },
     { title: 'Reviews', url: 'index.html#reviews', keys: 'reviews testimonials rating case studies' },
     { title: 'Blog', url: 'blog.html', keys: 'blog articles news tips' },
     { title: 'Careers', url: 'careers.html', keys: 'career careers jobs hiring cv apply' },
