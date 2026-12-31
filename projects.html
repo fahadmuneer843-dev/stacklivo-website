@@ -924,7 +924,7 @@
             .map(function(t){return '<li>'+esc(t)+'</li>';}).join('');
           var safeLink=/^https?:\/\//i.test(p.link||'')||/^[a-z0-9][a-z0-9._-]*\.html$/i.test(p.link||''); var link=(p.link&&safeLink)?'<a href="'+esc(p.link)+'" '+(/^https?:\/\//i.test(p.link)?'target="_blank" rel="noopener noreferrer"':'')+' class="wd-btn-primary project-open">Open Project \u2197</a>':'';
           return '<article class="wd-sol-card project-card reveal reveal-up delay-'+(i%4)+' is-visible" data-category="'+esc(p.category||'web')+'">'
-            +'<div class="wd-img-slot sol-pic">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="'+esc(p.title)+'" width="800" height="600" loading="lazy" decoding="async" />':'')
+            +'<div class="wd-img-slot sol-pic">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="'+esc(p.title)+'" width="800" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='cap-web.jpg'" />':'')
             +(p.badge?'<span class="sol-badge">'+esc(p.badge)+'</span>':'')+'</div>'
             +'<div class="sol-body"><h3>'+esc(p.title)+'</h3><p>'+esc(p.description)+'</p>'
             +(tech?'<ul class="sol-list">'+tech+'</ul>':'')+link+'</div></article>';

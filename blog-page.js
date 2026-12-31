@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Stay ahead with the latest web development trends that are shaping modern business websites...',
       date: 'Apr 24, 2026',
       readTime: '5 min read',
-      image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
+      image: 'cap-web.jpg',
       content: [
         'Modern web development is shifting rapidly toward faster performance, edge rendering, and AI-assisted user experiences. Businesses that invest in clean architecture see stronger conversion rates and lower bounce rates.',
         'At Stacklivo Solution, we focus on modular codebases, responsive layouts, and SEO-ready structures so your website scales effortlessly as your traffic grows.'
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Discover effective digital marketing strategies to boost your brand visibility and lead generation...',
       date: 'Apr 20, 2026',
       readTime: '7 min read',
-      image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ui-dashboard-design.jpg',
       content: [
         'Sustainable digital growth combines technical SEO, high-converting landing pages, and data-driven content marketing.',
         'By aligning your website speed, clear calls-to-action, and analytics tracking, you can turn everyday visitors into qualified long-term clients.'
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Create seamless and engaging user experiences with these modern interface design principles...',
       date: 'Apr 16, 2026',
       readTime: '6 min read',
-      image: 'https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ui-website-design.jpg',
       content: [
         'Great UI/UX design reduces friction. Clear typography, consistent spacing, and intuitive navigation guide users naturally toward their goal.',
         'Always design mobile-first, test contrast ratios for readability, and keep forms short and effortless to complete.'
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Learn how custom software can streamline your daily operations and eliminate manual bottlenecks...',
       date: 'Apr 12, 2026',
       readTime: '5 min read',
-      image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80',
+      image: 'cap-saas.jpg',
       content: [
         'Off-the-shelf tools often force businesses to change their workflow. Custom SaaS, POS, and ERP systems are built around your exact operations.',
         'From automated invoicing to real-time inventory dashboards, tailored software saves hours every week and scales with your team.'
@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Boost your engineering workflow and code quality with these must-have developer tools...',
       date: 'Apr 08, 2026',
       readTime: '6 min read',
-      image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
+      image: 'images/mobile-step-build.jpg',
       content: [
         'The right development setup can cut delivery times in half. Modern code editors, automated testing pipelines, and API debugging tools keep teams shipping reliably.',
         'Standardizing linting, Git workflows, and local environment scripts ensures every developer stays productive from day one.'
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'We are excited to share our journey, vision, and upcoming AI & SaaS products with you...',
       date: 'Apr 05, 2026',
       readTime: '4 min read',
-      image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+      image: 'about-office.jpg',
       content: [
         'Stacklivo Solution continues to expand its engineering capabilities across Web Development, Cross-Platform Mobile Apps, and Custom AI Agents.',
         'Our mission remains simple: deliver clean, reliable, and high-impact digital products for ambitious businesses in Pakistan and worldwide.'
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Customers search online first. Here is how a fast, professional website turns searches into sales...',
       date: 'Apr 02, 2026',
       readTime: '5 min read',
-      image: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ui-why-main.jpg',
       content: [
         'Most customers check a business online before they call or visit. Without a website, you are invisible at the exact moment they are ready to buy.',
         'A clean website with your services, prices, location, and a WhatsApp button builds instant trust and brings enquiries while you sleep.'
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Manual billing causes errors, stock mismatch, and slow queues. A smart POS fixes all three...',
       date: 'Mar 29, 2026',
       readTime: '6 min read',
-      image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80',
+      image: 'images/mobile-shopping-apps.jpg',
       content: [
         'Handwritten bills and register-based stock tracking quietly leak money every single day through mistakes and missed entries.',
         'A modern POS system automates billing, updates inventory in real time, and gives you daily sales reports on your phone.'
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Broadcasts, catalogs, and quick replies — simple WhatsApp habits that convert chats into orders...',
       date: 'Mar 25, 2026',
       readTime: '5 min read',
-      image: 'https://images.unsplash.com/photo-1611746872915-64382b5c76da?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ai-chatbots.jpg',
       content: [
         'WhatsApp is where Pakistani customers already are. A complete business profile, product catalog, and fast replies can double your enquiry rate.',
         'Send useful updates to opted-in customers, never spam. One helpful message a week beats ten promotional blasts.'
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Slow pages, tiny buttons, cluttered layouts — fix these five issues and watch enquiries grow...',
       date: 'Mar 21, 2026',
       readTime: '4 min read',
-      image: 'https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ui-product-redesign.jpg',
       content: [
         'Visitors decide in seconds whether to stay. If your main message, phone number, or order button is hard to find, they leave.',
         'Use one clear call-to-action per section, large tap targets on mobile, and real photos of your work instead of generic stock images.'
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Backups, strong passwords, and access control — a simple security checklist for small teams...',
       date: 'Mar 17, 2026',
       readTime: '6 min read',
-      image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ai-existing-system.jpg',
       content: [
         'One failed hard drive or one stolen phone can wipe out years of customer records. Automatic cloud backups prevent that disaster.',
         'Use unique passwords with two-factor authentication, and give every team member only the access their role actually needs.'
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Track customers, devices, and monthly installments without registers, confusion, or missed payments...',
       date: 'Mar 13, 2026',
       readTime: '7 min read',
-      image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=800&q=80',
+      image: 'cap-mobile.jpg',
       content: [
         'Shops selling phones on installments juggle customer records, guarantors, IMEI numbers, and due dates. Registers cannot keep up.',
         'Dedicated installment software shows who owes what, sends payment reminders, and prints receipts — all from one dashboard.'
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Every extra second of loading time costs you customers. Here is how we optimize for speed...',
       date: 'Mar 09, 2026',
       readTime: '5 min read',
-      image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+      image: 'images/mobile-admin-backend.jpg',
       content: [
         'Compressed images, clean code, and smart caching are the difference between a site that loads instantly and one visitors abandon.',
         'We measure every project with real performance tools and optimize until pages feel instant, even on slow mobile networks.'
@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Designers, developers, and problem-solvers from Multan building software for businesses everywhere...',
       date: 'Mar 05, 2026',
       readTime: '4 min read',
-      image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+      image: 'gallery2.jpg',
       content: [
         'Stacklivo Solution is a small, focused team. Every project gets direct communication with the people actually building it.',
         'That means faster decisions, honest timelines, and support from developers who know your system inside out.'
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Your shop can appear on Google Maps and search for free. Set it up properly in 15 minutes...',
       date: 'Mar 01, 2026',
       readTime: '5 min read',
-      image: 'https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ui-step-understand.jpg',
       content: [
         'When someone searches for a service near them, Google shows map results first. A complete profile puts your business in that list.',
         'Add real photos, correct hours, your WhatsApp number, and reply to every review. It is the highest-return free marketing available.'
@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Over 80% of visitors come from phones. Designing for mobile first is no longer optional...',
       date: 'Feb 25, 2026',
       readTime: '5 min read',
-      image: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ui-mobile-design.jpg',
       content: [
         'A website that looks great on desktop but breaks on phones loses most of its audience before the first scroll.',
         'We design the mobile experience first, then scale up — so every visitor gets a fast, thumb-friendly interface.'
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Answer customer questions 24/7, capture leads at midnight, and reduce repetitive WhatsApp replies...',
       date: 'Feb 20, 2026',
       readTime: '6 min read',
-      image: 'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?auto=format&fit=crop&w=800&q=80',
+      image: 'images/ai-workflow-automation.jpg',
       content: [
         'Most customer questions are the same five: price, location, timing, delivery, and availability. An AI chatbot answers them instantly, day or night.',
         'Trained on your own business information, it captures leads while you sleep and hands over to you when a human is needed.'
@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
       excerpt: 'Orders, kitchen display, inventory, and daily reports — how restaurants go fully digital...',
       date: 'Feb 16, 2026',
       readTime: '7 min read',
-      image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
+      image: 'images/mobile-operations-apps.jpg',
       content: [
         'Paper order slips get lost, stock counts drift, and end-of-day totals never match. A restaurant management system connects it all.',
         'Orders flow from table to kitchen instantly, inventory deducts automatically, and owners see live sales from anywhere.'
@@ -401,7 +401,7 @@ document.addEventListener('DOMContentLoaded', () => {
         (post) => `
         <article class="bp-card">
           <div class="bp-card-thumb">
-            <img src="${post.image}" alt="${post.title}" loading="lazy" />
+            <img src="${post.image}" alt="${post.title}" loading="lazy" onerror="this.onerror=null;this.src='cap-web.jpg'" />
             <span class="bp-cat-pill">${post.category}</span>
           </div>
           <div class="bp-card-body">
@@ -428,7 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .map(
         (post) => `
         <div class="bp-recent-item" data-id="${post.id}">
-          <img src="${post.image}" alt="${post.title}" loading="lazy" />
+          <img src="${post.image}" alt="${post.title}" loading="lazy" onerror="this.onerror=null;this.src='cap-web.jpg'" />
           <div>
             <h4>${post.title}</h4>
             <span>${post.date}</span>
