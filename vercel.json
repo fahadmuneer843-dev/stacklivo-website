@@ -84,5 +84,11 @@
       "status": 404,
       "dest": "/404.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/backup",
+      "schedule": "0 3 * * 1"
+    }
   ]
 }

@@ -684,91 +684,106 @@ app.patch('/api/admin/leads/:id/followup', adminLimiter, requireAdmin, async (re
   }
 });
 
-// Admin backup: one JSON file with the website data. POST + admin session +
-// CSRF header (requireAdmin). Secrets are never included: no .env values, no
-// admin password, no API/VAPID keys, no unsubscribe tokens, no push endpoints,
-// and no binary files (CVs, photos, videos) — only their names/metadata.
+// Admin backup: one JSON file with the website data. Secrets are never
+// included: no .env values, no admin password, no API/VAPID keys, no
+// unsubscribe tokens, no push endpoints, and no binary files (CVs, photos,
+// videos) — only their names/metadata. Used by the manual Download Backup
+// button and by the weekly automatic snapshot (see Backups section below).
+async function buildBackup() {
+  await initDB();
+  const annCols = await ensureAnnouncements().catch(() => null);
+  const annSelect = annCols
+    ? [...annCols].filter((c) => !['media_data', 'photo_data', 'video_data'].includes(c))
+    : ['id', 'title', 'text', 'active', 'created_at', 'updated_at'];
+  const tables = {
+    leads: 'SELECT * FROM leads ORDER BY id DESC',
+    applications:
+      'SELECT id, date, name, email, phone, role, portfolio, note, cv_name, cv_mime, status FROM applications ORDER BY id DESC',
+    jobs: 'SELECT * FROM jobs ORDER BY id DESC',
+    announcements: `SELECT ${annSelect.join(', ')} FROM announcements ORDER BY id DESC`,
+    projects:
+      'SELECT id, title, category, badge, description, tech, link, photo_url, photo_name, photo_mime, sort_order, created_at FROM projects ORDER BY sort_order ASC, id DESC',
+    team_members:
+      'SELECT id, name, role, bio, photo_url, photo_name, photo_mime, link, sort_order, active, created_at, updated_at FROM team_members ORDER BY sort_order ASC, id ASC',
+    client_reviews:
+      'SELECT id, name, company, city, rating, text, photo_url, photo_name, photo_mime, project_link, sort_order, active, created_at, updated_at FROM client_reviews ORDER BY sort_order ASC, id ASC',
+    subscribers:
+      'SELECT id, email, status, source_page, consent_at, created_at, updated_at, unsubscribed_at FROM email_subscribers ORDER BY id DESC',
+    email_campaigns: 'SELECT * FROM email_campaigns ORDER BY id DESC',
+    subscriber_notifications: 'SELECT * FROM subscriber_notifications ORDER BY id DESC',
+    users:
+      'SELECT id, name, email, phone, status, last_login_at, terms_consent_at, terms_version, marketing_consent_at, created_at FROM users ORDER BY id DESC',
+    site_settings: 'SELECT setting_key, setting_value, updated_at FROM site_settings ORDER BY setting_key',
+    chatbot_chats:
+      'SELECT id, session_id, page, question, answer, created_at FROM chatbot_logs ORDER BY id DESC'
+  };
+  const data = {};
+  const counts = {};
+  for (const [name, sql] of Object.entries(tables)) {
+    try {
+      const [rows] = await pool.query(sql);
+      data[name] = rows;
+      counts[name] = rows.length;
+    } catch (err) {
+      console.error(`Backup table ${name}:`, err.message);
+      data[name] = [];
+      counts[name] = 0;
+    }
+  }
+  // Visitors: summary numbers only, no raw visit rows or IP data.
+  const visitors = {};
+  const summaryQueries = {
+    total_page_views: 'SELECT COUNT(*) AS n FROM page_views WHERE is_bot = 0',
+    unique_visitors: 'SELECT COUNT(DISTINCT visitor_id) AS n FROM page_views WHERE is_bot = 0',
+    push_devices: 'SELECT COUNT(*) AS n FROM push_subscriptions'
+  };
+  for (const [name, sql] of Object.entries(summaryQueries)) {
+    try {
+      const [[row]] = await pool.query(sql);
+      visitors[name] = Number(row.n || 0);
+    } catch { visitors[name] = 0; }
+  }
+  const groupQueries = {
+    views_by_page: 'SELECT page AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY page ORDER BY n DESC LIMIT 50',
+    views_by_device: 'SELECT device AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY device ORDER BY n DESC',
+    views_by_country: 'SELECT country AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY country ORDER BY n DESC LIMIT 50',
+    events_by_name: 'SELECT event_name AS name, COUNT(*) AS n FROM analytics_events WHERE is_bot = 0 GROUP BY event_name ORDER BY n DESC'
+  };
+  for (const [name, sql] of Object.entries(groupQueries)) {
+    try {
+      const [rows] = await pool.query(sql);
+      visitors[name] = rows.map((r) => ({ name: r.name || 'Unknown', count: Number(r.n || 0) }));
+    } catch { visitors[name] = []; }
+  }
+  const now = new Date();
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+  const backup = {
+    backup: 'Stacklivo Solution website data',
+    version: 2,
+    exported_at: now.toISOString(),
+    note: 'No secrets are included: no .env values, passwords or password hashes, API keys, unsubscribe tokens, push endpoints, or binary files (CVs/photos/videos). File names and metadata are included where available.',
+    counts,
+    visitors_summary: visitors,
+    data
+  };
+  const json = JSON.stringify(backup, (key, value) => {
+    // Belt and braces: even if a query ever returns a binary/secret column,
+    // it never reaches the backup file.
+    if (['photo_data','media_data','video_data','cv_data','password_hash',
+         'reset_token_hash','unsubscribe_token','private_key'].includes(key)) return undefined;
+    if (typeof value === 'bigint') return Number(value);
+    if (Buffer.isBuffer(value)) return undefined;
+    if (value && value.type === 'Buffer' && Array.isArray(value.data)) return undefined;
+    return value;
+  }, 2);
+  return { json, counts, filename: `stacklivo-backup-${stamp}.json` };
+}
+
 app.post('/api/admin/backup', adminLimiter, requireAdmin, async (req, res) => {
   try {
-    await initDB();
-    const annCols = await ensureAnnouncements().catch(() => null);
-    const annSelect = annCols
-      ? [...annCols].filter((c) => !['media_data', 'photo_data', 'video_data'].includes(c))
-      : ['id', 'title', 'text', 'active', 'created_at', 'updated_at'];
-    const tables = {
-      leads: 'SELECT * FROM leads ORDER BY id DESC',
-      applications:
-        'SELECT id, date, name, email, phone, role, portfolio, note, cv_name, cv_mime, status FROM applications ORDER BY id DESC',
-      jobs: 'SELECT * FROM jobs ORDER BY id DESC',
-      announcements: `SELECT ${annSelect.join(', ')} FROM announcements ORDER BY id DESC`,
-      projects:
-        'SELECT id, title, category, badge, description, tech, link, photo_url, photo_name, photo_mime, sort_order, created_at FROM projects ORDER BY sort_order ASC, id DESC',
-      subscribers:
-        'SELECT id, email, status, source_page, consent_at, created_at, updated_at, unsubscribed_at FROM email_subscribers ORDER BY id DESC',
-      email_campaigns: 'SELECT * FROM email_campaigns ORDER BY id DESC',
-      subscriber_notifications: 'SELECT * FROM subscriber_notifications ORDER BY id DESC',
-      users:
-        'SELECT id, name, email, phone, status, last_login_at, terms_consent_at, terms_version, marketing_consent_at, created_at FROM users ORDER BY id DESC',
-      site_settings: 'SELECT setting_key, setting_value, updated_at FROM site_settings ORDER BY setting_key',
-      chatbot_chats:
-        'SELECT id, session_id, page, question, answer, created_at FROM chatbot_logs ORDER BY id DESC'
-    };
-    const data = {};
-    const counts = {};
-    for (const [name, sql] of Object.entries(tables)) {
-      try {
-        const [rows] = await pool.query(sql);
-        data[name] = rows;
-        counts[name] = rows.length;
-      } catch (err) {
-        console.error(`Backup table ${name}:`, err.message);
-        data[name] = [];
-        counts[name] = 0;
-      }
-    }
-    // Visitors: summary numbers only, no raw visit rows or IP data.
-    const visitors = {};
-    const summaryQueries = {
-      total_page_views: 'SELECT COUNT(*) AS n FROM page_views WHERE is_bot = 0',
-      unique_visitors: 'SELECT COUNT(DISTINCT visitor_id) AS n FROM page_views WHERE is_bot = 0',
-      push_devices: 'SELECT COUNT(*) AS n FROM push_subscriptions'
-    };
-    for (const [name, sql] of Object.entries(summaryQueries)) {
-      try {
-        const [[row]] = await pool.query(sql);
-        visitors[name] = Number(row.n || 0);
-      } catch { visitors[name] = 0; }
-    }
-    const groupQueries = {
-      views_by_page: 'SELECT page AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY page ORDER BY n DESC LIMIT 50',
-      views_by_device: 'SELECT device AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY device ORDER BY n DESC',
-      views_by_country: 'SELECT country AS name, COUNT(*) AS n FROM page_views WHERE is_bot = 0 GROUP BY country ORDER BY n DESC LIMIT 50',
-      events_by_name: 'SELECT event_name AS name, COUNT(*) AS n FROM analytics_events WHERE is_bot = 0 GROUP BY event_name ORDER BY n DESC'
-    };
-    for (const [name, sql] of Object.entries(groupQueries)) {
-      try {
-        const [rows] = await pool.query(sql);
-        visitors[name] = rows.map((r) => ({ name: r.name || 'Unknown', count: Number(r.n || 0) }));
-      } catch { visitors[name] = []; }
-    }
-    const now = new Date();
-    const stamp = now.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-    const backup = {
-      backup: 'Stacklivo Solution website data',
-      version: 1,
-      exported_at: now.toISOString(),
-      note: 'No secrets are included: no .env values, passwords or password hashes, API keys, unsubscribe tokens, push endpoints, or binary files (CVs/photos/videos). File names and metadata are included where available.',
-      counts,
-      visitors_summary: visitors,
-      data
-    };
-    const json = JSON.stringify(backup, (key, value) => {
-      if (typeof value === 'bigint') return Number(value);
-      if (Buffer.isBuffer(value)) return undefined;
-      return value;
-    }, 2);
+    const { json, filename } = await buildBackup();
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="stacklivo-backup-${stamp}.json"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.setHeader('Cache-Control', 'no-store');
     res.send(json);
   } catch (err) {
@@ -1519,6 +1534,280 @@ app.delete('/api/admin/chatbot-chats/:id', adminLimiter, requireAdmin, async (re
   try{ await initDB(); await pool.query('DELETE FROM chatbot_logs WHERE id=?',[Number(req.params.id)]); res.json({success:true}); }
   catch{ res.status(500).json({error:'Delete nahi ho saka.'}); }});
 
+
+// =========================================================
+// 7. TEAM + CLIENT REVIEWS (ADMIN-MANAGED) + WEEKLY BACKUPS
+// =========================================================
+const cleanPhotoUrl = (v) => {
+  const raw = textField(v, 600);
+  if (!raw) return '';
+  if (/^[a-z0-9][a-z0-9._/-]*\.(jpg|jpeg|png|webp|gif)$/i.test(raw) && !raw.includes('..')) return raw;
+  return cleanHttpUrl(raw);
+};
+const cleanOptionalLink = (v) => {
+  const raw = textField(v, 500);
+  if (!raw) return '';
+  if (/^[a-z0-9][a-z0-9._-]*\.html(#[a-z0-9_-]+)?$/i.test(raw)) return raw;
+  return cleanHttpUrl(raw);
+};
+const sortOrderOf = (v) => Math.min(9999, Math.max(-9999, Math.round(Number(v) || 0)));
+const activeOf = (v) => (v === '0' || v === 0 || v === false ? 0 : 1);
+
+// Shared photo handling for team/review forms (upload wins over URL).
+function photoFromRequest(req, body) {
+  const photoUrl = cleanPhotoUrl(body.photo_url);
+  if (photoUrl === null) return { error: 'Photo URL sahi nahi hai.' };
+  let photoName = null, photoMime = null, photoData = null;
+  if (req.file) {
+    const ext = path.extname(req.file.originalname || '').toLowerCase();
+    if (!ANN_IMAGE[ext] || !ANN_IMAGE[ext].includes(req.file.mimetype) || !annMagicOk(req.file.buffer, ext))
+      return { error: 'Photo JPG/PNG/WEBP/GIF honi chahiye.' };
+    photoName = crypto.randomBytes(12).toString('hex') + (ext === '.jpeg' ? '.jpg' : ext);
+    photoMime = req.file.mimetype; photoData = req.file.buffer;
+  }
+  return { photoUrl: photoUrl || '', photoName, photoMime, photoData };
+}
+const mediaRoute = (table) => async (req, res) => {
+  try {
+    await initDB();
+    const name = String(req.params.name || '');
+    if (!/^[a-f0-9]{24}\.(jpg|png|webp|gif)$/.test(name)) return res.status(404).send('Not Found');
+    const [rows] = await pool.query(`SELECT photo_data, photo_mime FROM ${table} WHERE photo_name = ?`, [name]);
+    if (!rows.length || !rows[0].photo_data) return res.status(404).send('Not Found');
+    res.setHeader('Content-Type', ['image/jpeg','image/png','image/webp','image/gif'].includes(rows[0].photo_mime) ? rows[0].photo_mime : 'image/jpeg');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+    res.send(rows[0].photo_data);
+  } catch { res.status(500).send('Error'); }
+};
+
+// --- Team ---
+const teamPublic = (m) => ({ id: m.id, name: m.name, role: m.role || '', bio: m.bio || '',
+  photo: m.photo_name ? `/api/team/media/${m.photo_name}` : (m.photo_url || ''),
+  photo_url: m.photo_url || '', link: m.link || '', sort_order: m.sort_order || 0,
+  active: !!m.active });
+
+app.get('/api/team', async (req, res) => {
+  try {
+    let team = cacheGet('team');
+    if (!team) {
+      await initDB();
+      const [rows] = await pool.query(
+        'SELECT id,name,role,bio,photo_url,photo_name,link,sort_order,active FROM team_members WHERE active = 1 ORDER BY sort_order ASC, id ASC LIMIT 100');
+      team = cacheSet('team', rows.map(teamPublic), 60 * 1000);
+    }
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.json({ team });
+  } catch (err) { console.error('Team API:', err.message); res.json({ team: [] }); }
+});
+app.get('/api/team/media/:name', mediaRoute('team_members'));
+app.get('/api/admin/team', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const [rows] = await pool.query(
+      'SELECT id,name,role,bio,photo_url,photo_name,link,sort_order,active FROM team_members ORDER BY sort_order ASC, id ASC LIMIT 200');
+    res.json({ team: rows.map(teamPublic) });
+  } catch { res.status(500).json({ error: 'Team load nahi hui.' }); }
+});
+async function saveTeamMember(req, res) {
+  try {
+    await initDB();
+    const b = req.body || {};
+    const name = textField(b.name, 100);
+    if (!name) return res.status(400).json({ error: 'Member ka naam zaroori hai.' });
+    const link = cleanOptionalLink(b.link);
+    if (link === null) return res.status(400).json({ error: 'Link sahi http/https URL hona chahiye.' });
+    const photo = photoFromRequest(req, b);
+    if (photo.error) return res.status(400).json({ error: photo.error });
+    const vals = [name, textField(b.role, 100), textField(b.bio, 1000), photo.photoUrl,
+      link || '', sortOrderOf(b.sort_order), activeOf(b.active)];
+    if (req.params.id) {
+      const id = Number(req.params.id);
+      let sql = 'UPDATE team_members SET name=?,role=?,bio=?,photo_url=?,link=?,sort_order=?,active=?,updated_at=?';
+      const args = [...vals, Date.now()];
+      if (photo.photoData) { sql += ',photo_name=?,photo_mime=?,photo_data=?'; args.push(photo.photoName, photo.photoMime, photo.photoData); }
+      if (b.remove_photo === '1') sql += ',photo_name=NULL,photo_mime=NULL,photo_data=NULL';
+      const [r] = await pool.query(sql + ' WHERE id=?', [...args, id]);
+      if (!r.affectedRows) return res.status(404).json({ error: 'Member nahi mila.' });
+      cacheClear('team');
+      return res.json({ success: true, id });
+    }
+    const id = Date.now();
+    await pool.query(
+      'INSERT INTO team_members (id,name,role,bio,photo_url,link,sort_order,active,photo_name,photo_mime,photo_data,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      [id, ...vals, photo.photoName, photo.photoMime, photo.photoData, Date.now(), Date.now()]);
+    cacheClear('team');
+    res.json({ success: true, id });
+  } catch (err) { console.error('Save team member:', err.message); res.status(500).json({ error: 'Member save nahi ho saka.' }); }
+}
+app.post('/api/admin/team', adminLimiter, requireAdmin, projUploadHandler, saveTeamMember);
+app.put('/api/admin/team/:id', adminLimiter, requireAdmin, projUploadHandler, saveTeamMember);
+app.delete('/api/admin/team/:id', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    await pool.query('DELETE FROM team_members WHERE id = ?', [Number(req.params.id)]);
+    cacheClear('team');
+    res.json({ success: true });
+  } catch { res.status(500).json({ error: 'Delete nahi ho saka.' }); }
+});
+
+// --- Client reviews (real reviews only; no schema markup is generated) ---
+const reviewPublic = (r) => ({ id: r.id, name: r.name, company: r.company || '',
+  city: r.city || '', rating: Math.min(5, Math.max(1, Number(r.rating) || 5)),
+  text: r.text || '',
+  photo: r.photo_name ? `/api/reviews/media/${r.photo_name}` : (r.photo_url || ''),
+  photo_url: r.photo_url || '', project_link: r.project_link || '',
+  sort_order: r.sort_order || 0, active: !!r.active });
+
+app.get('/api/reviews', async (req, res) => {
+  try {
+    let reviews = cacheGet('reviews');
+    if (!reviews) {
+      await initDB();
+      const [rows] = await pool.query(
+        'SELECT id,name,company,city,rating,text,photo_url,photo_name,project_link,sort_order,active FROM client_reviews WHERE active = 1 ORDER BY sort_order ASC, id ASC LIMIT 100');
+      reviews = cacheSet('reviews', rows.map(reviewPublic), 60 * 1000);
+    }
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.json({ reviews });
+  } catch (err) { console.error('Reviews API:', err.message); res.json({ reviews: [] }); }
+});
+app.get('/api/reviews/media/:name', mediaRoute('client_reviews'));
+app.get('/api/admin/reviews', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const [rows] = await pool.query(
+      'SELECT id,name,company,city,rating,text,photo_url,photo_name,project_link,sort_order,active FROM client_reviews ORDER BY sort_order ASC, id ASC LIMIT 200');
+    res.json({ reviews: rows.map(reviewPublic) });
+  } catch { res.status(500).json({ error: 'Reviews load nahi huin.' }); }
+});
+async function saveReview(req, res) {
+  try {
+    await initDB();
+    const b = req.body || {};
+    const name = textField(b.name, 100);
+    const text = textField(b.text, 1000);
+    if (!name || !text) return res.status(400).json({ error: 'Client ka naam aur review text zaroori hai.' });
+    const rating = Math.round(Math.min(5, Math.max(1, Number(b.rating) || 5)) * 10) / 10;
+    const projectLink = cleanOptionalLink(b.project_link);
+    if (projectLink === null) return res.status(400).json({ error: 'Project link sahi http/https URL hona chahiye.' });
+    const photo = photoFromRequest(req, b);
+    if (photo.error) return res.status(400).json({ error: photo.error });
+    const vals = [name, textField(b.company, 120), textField(b.city, 80), rating, text,
+      photo.photoUrl, projectLink || '', sortOrderOf(b.sort_order), activeOf(b.active)];
+    if (req.params.id) {
+      const id = Number(req.params.id);
+      let sql = 'UPDATE client_reviews SET name=?,company=?,city=?,rating=?,text=?,photo_url=?,project_link=?,sort_order=?,active=?,updated_at=?';
+      const args = [...vals, Date.now()];
+      if (photo.photoData) { sql += ',photo_name=?,photo_mime=?,photo_data=?'; args.push(photo.photoName, photo.photoMime, photo.photoData); }
+      if (b.remove_photo === '1') sql += ',photo_name=NULL,photo_mime=NULL,photo_data=NULL';
+      const [r] = await pool.query(sql + ' WHERE id=?', [...args, id]);
+      if (!r.affectedRows) return res.status(404).json({ error: 'Review nahi mila.' });
+      cacheClear('reviews');
+      return res.json({ success: true, id });
+    }
+    const id = Date.now();
+    await pool.query(
+      'INSERT INTO client_reviews (id,name,company,city,rating,text,photo_url,project_link,sort_order,active,photo_name,photo_mime,photo_data,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      [id, ...vals, photo.photoName, photo.photoMime, photo.photoData, Date.now(), Date.now()]);
+    cacheClear('reviews');
+    res.json({ success: true, id });
+  } catch (err) { console.error('Save review:', err.message); res.status(500).json({ error: 'Review save nahi ho saka.' }); }
+}
+app.post('/api/admin/reviews', adminLimiter, requireAdmin, projUploadHandler, saveReview);
+app.put('/api/admin/reviews/:id', adminLimiter, requireAdmin, projUploadHandler, saveReview);
+app.delete('/api/admin/reviews/:id', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    await pool.query('DELETE FROM client_reviews WHERE id = ?', [Number(req.params.id)]);
+    cacheClear('reviews');
+    res.json({ success: true });
+  } catch { res.status(500).json({ error: 'Delete nahi ho saka.' }); }
+});
+
+// --- Weekly automatic backups ---
+// Vercel Cron (vercel.json) calls GET /api/cron/backup every Monday; it must
+// send Authorization: Bearer <CRON_SECRET>, which Vercel does automatically
+// when the CRON_SECRET env var is set. Snapshots live in backup_snapshots
+// (database, not disk) and the newest BACKUP_RETENTION (default 8) are kept.
+const BACKUP_RETENTION = Math.min(52, Math.max(1, Number(process.env.BACKUP_RETENTION || 8) || 8));
+async function createBackupSnapshot(trigger) {
+  const { json, counts, filename } = await buildBackup();
+  const [result] = await pool.query(
+    'INSERT INTO backup_snapshots (created_at, trigger_type, filename, size_bytes, counts, data) VALUES (?,?,?,?,?,?)',
+    [Date.now(), trigger, filename, Buffer.byteLength(json), JSON.stringify(counts), json]);
+  // Retention: keep only the newest snapshots.
+  const [old] = await pool.query(
+    'SELECT id FROM backup_snapshots ORDER BY created_at DESC, id DESC LIMIT 1000 OFFSET ?', [BACKUP_RETENTION]);
+  if (old.length) {
+    await pool.query(`DELETE FROM backup_snapshots WHERE id IN (${old.map(() => '?').join(',')})`,
+      old.map((r) => r.id));
+  }
+  return { id: result.insertId, filename, size_bytes: Buffer.byteLength(json), counts };
+}
+app.get('/api/admin/backups', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const [rows] = await pool.query(
+      'SELECT id, created_at, trigger_type, filename, size_bytes, counts FROM backup_snapshots ORDER BY created_at DESC, id DESC LIMIT 52');
+    res.json({
+      backups: rows.map((r) => ({ ...r, counts: (() => { try { return JSON.parse(r.counts || '{}'); } catch { return {}; } })() })),
+      retention: BACKUP_RETENTION,
+      schedule: 'Every Monday (Vercel Cron). Set CRON_SECRET in Vercel env so the cron can run.',
+      cron_configured: Boolean(process.env.CRON_SECRET)
+    });
+  } catch { res.status(500).json({ error: 'Backups load nahi hue.' }); }
+});
+app.post('/api/admin/backups/run', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const snap = await createBackupSnapshot('manual');
+    res.json({ success: true, backup: snap });
+  } catch (err) {
+    console.error('Manual backup snapshot:', err.message);
+    res.status(500).json({ error: 'Backup snapshot nahi ban saka.' });
+  }
+});
+app.get('/api/admin/backups/:id/download', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    const [rows] = await pool.query('SELECT filename, data FROM backup_snapshots WHERE id = ?', [Number(req.params.id)]);
+    if (!rows.length) return res.status(404).json({ error: 'Backup nahi mila.' });
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${String(rows[0].filename || 'stacklivo-backup.json').replace(/[^a-z0-9._-]/gi, '')}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(rows[0].data);
+  } catch { res.status(500).json({ error: 'Backup download nahi ho saka.' }); }
+});
+app.delete('/api/admin/backups/:id', adminLimiter, requireAdmin, async (req, res) => {
+  try {
+    await initDB();
+    await pool.query('DELETE FROM backup_snapshots WHERE id = ?', [Number(req.params.id)]);
+    res.json({ success: true });
+  } catch { res.status(500).json({ error: 'Delete nahi ho saka.' }); }
+});
+const cronBackup = async (req, res) => {
+  const secret = process.env.CRON_SECRET || '';
+  if (!secret) return res.status(503).json({ error: 'CRON_SECRET is not configured.' });
+  const auth = String(req.headers.authorization || '');
+  if (!safeEqual(auth, `Bearer ${secret}`)) return res.status(401).json({ error: 'Unauthorized.' });
+  try {
+    await initDB();
+    // Weekly dedupe: a retry or double-fire within 6 days is a no-op.
+    const [[latest]] = await pool.query(
+      "SELECT created_at FROM backup_snapshots WHERE trigger_type = 'auto' ORDER BY created_at DESC LIMIT 1");
+    if (latest && Date.now() - Number(latest.created_at) < 6 * 24 * 60 * 60 * 1000)
+      return res.json({ success: true, skipped: true, reason: 'This week\'s automatic backup already exists.' });
+    const snap = await createBackupSnapshot('auto');
+    res.json({ success: true, backup: { id: snap.id, filename: snap.filename, size_bytes: snap.size_bytes } });
+  } catch (err) {
+    console.error('Cron backup:', err.message);
+    res.status(500).json({ error: 'Automatic backup failed.' });
+  }
+};
+app.get('/api/cron/backup', cronBackup);
+app.post('/api/cron/backup', cronBackup);
+
 app.use((req, res) => send404(req, res));
 app.use((err, req, res, next) => {
   console.error('Server Error:', err.message);
@@ -1532,6 +1821,19 @@ if (!process.env.VERCEL) {
     console.log(`🚀 Stacklivo Website, AI & Admin running on http://localhost:${PORT}`);
     initDB().then(() => ensureProjectsSeeded())
       .catch((err) => console.error('Startup DB/projects seed:', err.message));
+    // Local weekly backup: check daily, snapshot when the last automatic
+    // one is a week old (on Vercel, Cron does this instead).
+    const localWeeklyBackup = async () => {
+      try {
+        await initDB();
+        const [[latest]] = await pool.query(
+          "SELECT created_at FROM backup_snapshots WHERE trigger_type = 'auto' ORDER BY created_at DESC LIMIT 1");
+        if (!latest || Date.now() - Number(latest.created_at) >= 7 * 24 * 60 * 60 * 1000)
+          await createBackupSnapshot('auto');
+      } catch (err) { console.error('Local weekly backup:', err.message); }
+    };
+    setTimeout(localWeeklyBackup, 60 * 1000).unref();
+    setInterval(localWeeklyBackup, 24 * 60 * 60 * 1000).unref();
   });
 }
 

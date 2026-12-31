@@ -842,3 +842,90 @@ if (document.readyState === 'loading') {
 
 
 // Footer newsletter subscribe lives in footer.js (one handler on every page).
+
+
+/* =========================================================
+   TEAM + CLIENT REVIEWS — ADMIN-MANAGED CONTENT
+   Static cards in index.html are the fallback. When active
+   admin team members / reviews exist, they replace them.
+   Built with textContent only (no innerHTML from data).
+========================================================= */
+(function loadAdminTeamAndReviews() {
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const safeImg = (src, alt) => {
+    const img = el('img');
+    img.src = src; img.alt = alt || ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.onerror = () => { img.remove(); };
+    return img;
+  };
+
+  const teamGrid = document.getElementById('teamGrid');
+  if (teamGrid) {
+    fetch('/api/team').then((r) => r.json()).then((d) => {
+      const team = (d && d.team) || [];
+      if (!team.length) return; // keep static fallback cards
+      teamGrid.replaceChildren(...team.map((m) => {
+        const card = el('div', 'team-card');
+        const wrap = el('div', 'team-photo-wrap');
+        if (m.photo) wrap.appendChild(safeImg(m.photo, m.name));
+        const info = el('div', 'team-info');
+        info.appendChild(el('h3', 'team-name', m.name));
+        if (m.role) info.appendChild(el('span', 'team-dept', m.role));
+        if (m.bio) info.appendChild(el('p', 'team-bio', m.bio));
+        if (m.link) {
+          const a = el('a', 'team-link', 'View profile');
+          a.href = m.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          info.appendChild(a);
+        }
+        card.append(wrap, info);
+        return card;
+      }));
+    }).catch(() => { /* static fallback stays */ });
+  }
+
+  const reviewsTrack = document.getElementById('reviewsTrack');
+  if (reviewsTrack) {
+    fetch('/api/reviews').then((r) => r.json()).then((d) => {
+      const reviews = (d && d.reviews) || [];
+      if (!reviews.length) return; // keep static fallback cards
+      const cardOf = (r) => {
+        const rating = Math.min(5, Math.max(1, Number(r.rating) || 5));
+        const full = Math.round(rating);
+        const card = el('article', 'review-card');
+        const top = el('div', 'review-top');
+        top.append(el('span', 'review-stars', '★'.repeat(full) + '☆'.repeat(5 - full)),
+                   el('span', 'review-rating', rating.toFixed(1)));
+        const author = el('div', 'review-author');
+        if (r.photo) {
+          const av = el('div', 'author-avatar author-photo');
+          av.appendChild(safeImg(r.photo, r.name));
+          author.appendChild(av);
+        } else {
+          const initials = r.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+          author.appendChild(el('div', 'author-avatar', initials));
+        }
+        const who = el('div');
+        who.appendChild(el('h4', '', r.name));
+        const sub = [r.company, r.city].filter(Boolean).join(', ');
+        if (sub) who.appendChild(el('span', '', sub));
+        if (r.project_link) {
+          const a = el('a', 'review-project-link', 'View project');
+          a.href = r.project_link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          who.appendChild(a);
+        }
+        author.appendChild(who);
+        card.append(top, el('p', 'review-text', '"' + r.text + '"'), author);
+        return card;
+      };
+      const cards = reviews.map(cardOf);
+      // Duplicate once for the seamless marquee loop.
+      const copies = reviews.map((r) => { const c = cardOf(r); c.setAttribute('aria-hidden', 'true'); return c; });
+      reviewsTrack.replaceChildren(...cards, ...copies);
+    }).catch(() => { /* static fallback stays */ });
+  }
+})();

@@ -287,6 +287,74 @@ async function doInitDB() {
     }
   }
 
+  // Team page (admin-managed). Seeded once from the members already shown
+  // on the home page plus the founder; admin can edit/hide/delete any of
+  // them. No invented bios: bio stays empty until admin writes one.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS team_members (
+      id BIGINT PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      role VARCHAR(100) DEFAULT '',
+      bio TEXT,
+      photo_url VARCHAR(600) DEFAULT '',
+      photo_name VARCHAR(80), photo_mime VARCHAR(80), photo_data LONGBLOB,
+      link VARCHAR(500) DEFAULT '',
+      sort_order INT DEFAULT 0,
+      active TINYINT DEFAULT 1,
+      created_at BIGINT, updated_at BIGINT
+    )`);
+  try {
+    const [[tc]] = await pool.query('SELECT COUNT(*) AS n FROM team_members');
+    if (!tc.n) {
+      const now = Date.now();
+      const teamSeed = [
+        ['Fahad Muneer', 'Founder & Owner', 'founder.jpg'],
+        ['Muhammad Raza', 'Full-Stack Development', 'member3.jpg'],
+        ['Muhammad Abdullah', 'Head of Mobile App (Flutter)', 'member2.jpg'],
+        ['Yasir Abass', 'AI & Machine Learning', 'member1.jpg'],
+        ['Fatima Naveed', 'Head of UI/UX Design', 'member4.jpg']
+      ];
+      for (let i = 0; i < teamSeed.length; i++) {
+        await pool.query(
+          'INSERT INTO team_members (id,name,role,bio,photo_url,link,sort_order,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+          [now + i, teamSeed[i][0], teamSeed[i][1], '', teamSeed[i][2], '', i, 1, now, now]);
+      }
+    }
+  } catch (err) { console.error('Team seed:', err.message); }
+
+  // Client reviews (admin-managed, real reviews only). Not seeded: the
+  // static cards on the home page stay as fallback until the first active
+  // admin review exists, then admin reviews replace them.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS client_reviews (
+      id BIGINT PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      company VARCHAR(120) DEFAULT '',
+      city VARCHAR(80) DEFAULT '',
+      rating DECIMAL(2,1) DEFAULT 5.0,
+      text TEXT,
+      photo_url VARCHAR(600) DEFAULT '',
+      photo_name VARCHAR(80), photo_mime VARCHAR(80), photo_data LONGBLOB,
+      project_link VARCHAR(500) DEFAULT '',
+      sort_order INT DEFAULT 0,
+      active TINYINT DEFAULT 1,
+      created_at BIGINT, updated_at BIGINT
+    )`);
+
+  // Weekly automatic backup snapshots (JSON, no secrets/binary files).
+  // Stored in the database so they survive Vercel's ephemeral filesystem;
+  // admin lists/downloads/deletes them from the Backups tab.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS backup_snapshots (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      created_at BIGINT NOT NULL,
+      trigger_type VARCHAR(20) DEFAULT 'auto',
+      filename VARCHAR(120),
+      size_bytes INT DEFAULT 0,
+      counts TEXT,
+      data LONGTEXT
+    )`);
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS site_settings (
       setting_key VARCHAR(80) PRIMARY KEY,
@@ -328,7 +396,12 @@ async function ensureIndexes() {
     ['email_subscribers', 'idx_subscribers_status_created', 'status, created_at'],
     ['email_campaigns', 'idx_campaigns_created', 'created_at'],
     ['page_views', 'idx_views_bot_ts', 'is_bot, ts'],
-    ['analytics_events', 'idx_events_bot_ts', 'is_bot, ts']
+    ['analytics_events', 'idx_events_bot_ts', 'is_bot, ts'],
+    ['team_members', 'idx_team_active_sort', 'active, sort_order, id'],
+    ['team_members', 'idx_team_photo_name', 'photo_name'],
+    ['client_reviews', 'idx_reviews_active_sort', 'active, sort_order, id'],
+    ['client_reviews', 'idx_reviews_photo_name', 'photo_name'],
+    ['backup_snapshots', 'idx_backups_created', 'created_at']
   ];
   for (const [table, name, cols] of indexes) {
     try { await pool.query(`CREATE INDEX ${name} ON ${table} (${cols})`); }
