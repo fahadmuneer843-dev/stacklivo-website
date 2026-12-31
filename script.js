@@ -869,13 +869,13 @@ if (document.readyState === 'loading') {
     fetch('/api/team').then((r) => r.json()).then((d) => {
       const team = (d && d.team) || [];
       if (!team.length) return; // keep static fallback cards
-      const seenNames = new Set(); const seenPhotos = new Set();
+      const seenMembers = new Set(); const seenPhotos = new Set();
       const uniqueTeam = team.filter((m) => {
-        const nameKey = String(m.name || '').trim().toLowerCase();
+        const memberKey = `${String(m.name || '').trim().toLowerCase()}|${String(m.role || '').trim().toLowerCase()}`;
         const photoKey = String(m.photo || '').trim().toLowerCase();
-        if (!nameKey || nameKey === 'fahad muneer' || seenNames.has(nameKey)) return false; // founder photo lives once, on About
+        if (!memberKey.replace('|', '') || seenMembers.has(memberKey)) return false;
         if (photoKey && seenPhotos.has(photoKey)) m = { ...m, photo: '' };
-        seenNames.add(nameKey); if (photoKey) seenPhotos.add(photoKey);
+        seenMembers.add(memberKey); if (photoKey) seenPhotos.add(photoKey);
         return true;
       });
       teamGrid.replaceChildren(...uniqueTeam.slice(0, 4).map((m) => {

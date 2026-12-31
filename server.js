@@ -1589,6 +1589,16 @@ const teamPublic = (m) => ({ id: m.id, name: m.name, role: m.role || '', bio: m.
   photo_url: m.photo_url || '', link: m.link || '', sort_order: m.sort_order || 0,
   active: !!m.active });
 
+const dedupeTeam = (rows) => {
+  const seen = new Set();
+  return rows.filter((m) => {
+    const key = `${String(m.name || '').trim().toLowerCase()}|${String(m.role || '').trim().toLowerCase()}`;
+    if (!key.replace('|', '') || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 app.get('/api/team', async (req, res) => {
   try {
     let team = cacheGet('team');
@@ -1596,7 +1606,7 @@ app.get('/api/team', async (req, res) => {
       await initDB();
       const [rows] = await pool.query(
         'SELECT id,name,role,bio,photo_url,photo_name,link,sort_order,active FROM team_members WHERE active = 1 ORDER BY sort_order ASC, id ASC LIMIT 100');
-      team = cacheSet('team', rows.map(teamPublic), 60 * 1000);
+      team = cacheSet('team', dedupeTeam(rows).map(teamPublic), 60 * 1000);
     }
     res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json({ team });
@@ -1608,7 +1618,7 @@ app.get('/api/admin/team', adminLimiter, requireAdmin, async (req, res) => {
     await initDB();
     const [rows] = await pool.query(
       'SELECT id,name,role,bio,photo_url,photo_name,link,sort_order,active FROM team_members ORDER BY sort_order ASC, id ASC LIMIT 200');
-    res.json({ team: rows.map(teamPublic) });
+    res.json({ team: dedupeTeam(rows).map(teamPublic) });
   } catch { res.status(500).json({ error: 'Team load nahi hui.' }); }
 });
 async function saveTeamMember(req, res) {
@@ -1640,7 +1650,12 @@ async function saveTeamMember(req, res) {
       [id, ...vals, photo.photoName, photo.photoMime, photo.photoData, Date.now(), Date.now()]);
     cacheClear('team');
     res.json({ success: true, id });
-  } catch (err) { console.error('Save team member:', err.message); res.status(500).json({ error: 'Member save nahi ho saka.' }); }
+  } catch (err) {
+    if (err && err.code === 'ER_DUP_ENTRY')
+      return res.status(409).json({ error: 'Ye naam aur role wala member pehle se hai.' });
+    console.error('Save team member:', err.message);
+    res.status(500).json({ error: 'Member save nahi ho saka.' });
+  }
 }
 app.post('/api/admin/team', adminLimiter, requireAdmin, projUploadHandler, saveTeamMember);
 app.put('/api/admin/team/:id', adminLimiter, requireAdmin, projUploadHandler, saveTeamMember);

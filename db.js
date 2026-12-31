@@ -304,6 +304,44 @@ async function doInitDB() {
       created_at BIGINT, updated_at BIGINT
     )`);
   try {
+    // A previous cold-start race could seed the same people more than once:
+    // several serverless instances saw an empty table at the same time and
+    // there was no unique name+role constraint. Remove exact duplicates
+    // (keeping the active/photo-bearing, earliest-sorted row), then make
+    // the seed and future admin saves idempotent with a unique key.
+    const [existingTeam] = await pool.query(
+      `SELECT id,name,role,sort_order,active,
+              (photo_name IS NOT NULL OR COALESCE(photo_url,'') <> '') AS has_photo
+         FROM team_members
+        ORDER BY active DESC, has_photo DESC, sort_order ASC, id ASC`);
+    const seenTeamKeys = new Set();
+    const duplicateTeamIds = [];
+    for (const member of existingTeam) {
+      const key = `${String(member.name || '').trim().toLowerCase()}|${String(member.role || '').trim().toLowerCase()}`;
+      if (seenTeamKeys.has(key)) duplicateTeamIds.push(member.id);
+      else seenTeamKeys.add(key);
+    }
+    if (duplicateTeamIds.length) {
+      await pool.query(
+        `DELETE FROM team_members WHERE id IN (${duplicateTeamIds.map(() => '?').join(',')})`,
+        duplicateTeamIds);
+      console.log(`Team: removed ${duplicateTeamIds.length} duplicate member row(s)`);
+    }
+    try {
+      await pool.query(`ALTER TABLE team_members
+        ADD COLUMN member_key VARCHAR(255)
+        GENERATED ALWAYS AS (CONCAT(LOWER(TRIM(name)), '|', LOWER(TRIM(COALESCE(role, ''))))) STORED`);
+    } catch (err) {
+      if (!/duplicate column/i.test(err.message || ''))
+        console.error('Team member_key column:', err.message);
+    }
+    try {
+      await pool.query('CREATE UNIQUE INDEX uq_team_name_role ON team_members (member_key)');
+    } catch (err) {
+      if (!/duplicate|already exists/i.test(err.message || ''))
+        console.error('Team unique index:', err.message);
+    }
+
     const [[tc]] = await pool.query('SELECT COUNT(*) AS n FROM team_members');
     if (!tc.n) {
       const now = Date.now();
@@ -315,9 +353,12 @@ async function doInitDB() {
         ['Fatima Naveed', 'Head of UI/UX Design', '']
       ];
       for (let i = 0; i < teamSeed.length; i++) {
+        // Fixed seed IDs + ON DUPLICATE KEY make concurrent cold starts safe.
         await pool.query(
-          'INSERT INTO team_members (id,name,role,bio,photo_url,link,sort_order,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
-          [now + i, teamSeed[i][0], teamSeed[i][1], '', teamSeed[i][2], '', i, 1, now, now]);
+          `INSERT INTO team_members (id,name,role,bio,photo_url,link,sort_order,active,created_at,updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?)
+           ON DUPLICATE KEY UPDATE id = id`,
+          [1001 + i, teamSeed[i][0], teamSeed[i][1], '', teamSeed[i][2], '', i, 1, now, now]);
       }
     }
     // Older seeds assigned founder/member placeholder photos to people

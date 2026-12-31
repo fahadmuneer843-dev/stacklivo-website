@@ -430,7 +430,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-<link rel="stylesheet" href="style.css?v=10" />
+<link rel="stylesheet" href="style.css?v=11" />
 <style>
   .pwa-install-popup {
     position: fixed;
@@ -1383,18 +1383,29 @@
 
       <!-- Team Members 4-Column Grid -->
       <div class="team-grid" id="teamGrid">
-        <!-- Member 1 -->
+        <!-- Member 1: founder appears once; dynamic API data replaces this fallback -->
+        <div class="team-card">
+          <div class="team-photo-wrap">
+            <img src="founder.jpg" alt="Fahad Muneer" loading="lazy" decoding="async" width="1254" height="1254" />
+          </div>
+          <div class="team-info">
+            <h3 class="team-name">Fahad Muneer</h3>
+            <span class="team-dept">Founder &amp; Owner</span>
+          </div>
+        </div>
+
+        <!-- Member 2 -->
         <div class="team-card">
           <div class="team-photo-wrap">
             <div class="team-initials" aria-hidden="true">MR</div>
           </div>
           <div class="team-info">
-            <h3 class="team-name"> Muhammad Raza </h3>
+            <h3 class="team-name">Muhammad Raza</h3>
             <span class="team-dept">Full-Stack Development</span>
           </div>
         </div>
 
-        <!-- Member 2 -->
+        <!-- Member 3 -->
         <div class="team-card">
           <div class="team-photo-wrap">
             <div class="team-initials" aria-hidden="true">MA</div>
@@ -1405,7 +1416,7 @@
           </div>
         </div>
 
-        <!-- Member 3 -->
+        <!-- Member 4 -->
         <div class="team-card">
           <div class="team-photo-wrap">
             <div class="team-initials" aria-hidden="true">YA</div>
@@ -1416,16 +1427,6 @@
           </div>
         </div>
 
-        <!-- Member 4 -->
-        <div class="team-card">
-          <div class="team-photo-wrap">
-            <div class="team-initials" aria-hidden="true">FN</div>
-          </div>
-          <div class="team-info">
-            <h3 class="team-name">Fatima Naveed</h3>
-            <span class="team-dept">Head of UI/UX Design</span>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -1720,7 +1721,7 @@
     </div>
   </div>
   
-  <script defer src="script.js?v=4"></script>
+  <script defer src="script.js?v=5"></script>
     <script defer src="footer.js?v=6"></script>
   <script defer src="contact.js?v=2"></script>
   <script defer src="site-search.js?v=2"></script>
