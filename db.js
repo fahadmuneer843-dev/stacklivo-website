@@ -309,10 +309,10 @@ async function doInitDB() {
       const now = Date.now();
       const teamSeed = [
         ['Fahad Muneer', 'Founder & Owner', 'founder.jpg'],
-        ['Muhammad Raza', 'Full-Stack Development', 'member3.jpg'],
-        ['Muhammad Abdullah', 'Head of Mobile App (Flutter)', 'member2.jpg'],
-        ['Yasir Abass', 'AI & Machine Learning', 'member1.jpg'],
-        ['Fatima Naveed', 'Head of UI/UX Design', 'member4.jpg']
+        ['Muhammad Raza', 'Full-Stack Development', ''],
+        ['Muhammad Abdullah', 'Head of Mobile App (Flutter)', ''],
+        ['Yasir Abass', 'AI & Machine Learning', ''],
+        ['Fatima Naveed', 'Head of UI/UX Design', '']
       ];
       for (let i = 0; i < teamSeed.length; i++) {
         await pool.query(
@@ -320,6 +320,13 @@ async function doInitDB() {
           [now + i, teamSeed[i][0], teamSeed[i][1], '', teamSeed[i][2], '', i, 1, now, now]);
       }
     }
+    // Older seeds assigned founder/member placeholder photos to people
+    // who are not Fahad. Clear only those stock URLs; uploaded photos and
+    // real admin-supplied URLs are preserved.
+    await pool.query(`UPDATE team_members SET photo_url=''
+      WHERE LOWER(name) <> 'fahad muneer'
+        AND (LOWER(photo_url) LIKE '%founder.jpg'
+          OR LOWER(photo_url) REGEXP 'member[1-4]\\.jpg$')`);
   } catch (err) { console.error('Team seed:', err.message); }
 
   // Client reviews (admin-managed, real reviews only). Not seeded: the

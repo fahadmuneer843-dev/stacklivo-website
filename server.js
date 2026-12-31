@@ -1583,7 +1583,9 @@ const mediaRoute = (table) => async (req, res) => {
 
 // --- Team ---
 const teamPublic = (m) => ({ id: m.id, name: m.name, role: m.role || '', bio: m.bio || '',
-  photo: m.photo_name ? `/api/team/media/${m.photo_name}` : (m.photo_url || ''),
+  photo: m.photo_name ? `/api/team/media/${m.photo_name}` :
+    ((String(m.name || '').trim().toLowerCase() !== 'fahad muneer' &&
+      /(?:founder\.jpg|member[1-4]\.jpg)(?:\?.*)?$/i.test(m.photo_url || '')) ? '' : (m.photo_url || '')),
   photo_url: m.photo_url || '', link: m.link || '', sort_order: m.sort_order || 0,
   active: !!m.active });
 

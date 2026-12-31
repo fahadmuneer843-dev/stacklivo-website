@@ -869,10 +869,26 @@ if (document.readyState === 'loading') {
     fetch('/api/team').then((r) => r.json()).then((d) => {
       const team = (d && d.team) || [];
       if (!team.length) return; // keep static fallback cards
-      teamGrid.replaceChildren(...team.slice(0, 4).map((m) => {
+      const seenNames = new Set(); const seenPhotos = new Set();
+      const uniqueTeam = team.filter((m) => {
+        const nameKey = String(m.name || '').trim().toLowerCase();
+        const photoKey = String(m.photo || '').trim().toLowerCase();
+        if (!nameKey || nameKey === 'fahad muneer' || seenNames.has(nameKey)) return false; // founder photo lives once, on About
+        if (photoKey && seenPhotos.has(photoKey)) m = { ...m, photo: '' };
+        seenNames.add(nameKey); if (photoKey) seenPhotos.add(photoKey);
+        return true;
+      });
+      teamGrid.replaceChildren(...uniqueTeam.slice(0, 4).map((m) => {
         const card = el('div', 'team-card');
         const wrap = el('div', 'team-photo-wrap');
-        if (m.photo) wrap.appendChild(safeImg(m.photo, m.name));
+        const initials = String(m.name || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+        const avatar = el('div', 'team-initials', initials);
+        avatar.setAttribute('aria-label', m.name || 'Team member');
+        if (m.photo && (!/(?:founder\.jpg|member[1-4]\.jpg)(?:\?.*)?$/i.test(m.photo) || /^fahad muneer$/i.test(String(m.name || '').trim()))) {
+          const img = safeImg(m.photo, m.name);
+          img.onerror = () => img.replaceWith(avatar);
+          wrap.appendChild(img);
+        } else wrap.appendChild(avatar);
         const info = el('div', 'team-info');
         info.appendChild(el('h3', 'team-name', m.name));
         if (m.role) info.appendChild(el('span', 'team-dept', m.role));
